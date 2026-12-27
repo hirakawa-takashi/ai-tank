@@ -24,7 +24,7 @@
   .cam .t{color:#8fa3b8;font-size:12px;margin-bottom:6px}
   .cam img{border-radius:6px;display:block}
   header{display:flex;justify-content:space-between;align-items:center}
-  #diarybtn{background:#16202b;border:1px solid #2c3e50;color:#9fc5e8;border-radius:6px;padding:6px 14px;font-size:13px;cursor:pointer}
+  #diarybtn,#aboutbtn{background:#16202b;border:1px solid #2c3e50;color:#9fc5e8;border-radius:6px;padding:6px 14px;font-size:13px;cursor:pointer;margin-left:6px}
   .modal{position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:20px}
   .modal.hidden{display:none}
   .panel{background:#0f1720;border:1px solid #2c3e50;border-radius:10px;max-width:860px;width:100%;max-height:86vh;overflow:auto;padding:14px 18px}
@@ -32,9 +32,13 @@
   .panel .head{display:flex;justify-content:space-between;align-items:center}
   .panel .head h2{font-size:15px;color:#9fc5e8;margin:0}
   #diaryclose{background:none;border:none;color:#8fa3b8;font-size:20px;cursor:pointer}
-  #diarytabs{margin:8px 0}
-  #diarytabs button{background:#16202b;border:1px solid #2c3e50;color:#8fa3b8;border-radius:6px;padding:4px 10px;margin:0 4px 4px 0;font-size:12px;cursor:pointer}
-  #diarytabs button.active{color:#9fc5e8;border-color:#4a9eda}
+  #diarytabs,#abouttabs{margin:8px 0}
+  #diarytabs button,#abouttabs button{background:#16202b;border:1px solid #2c3e50;color:#8fa3b8;border-radius:6px;padding:4px 10px;margin:0 4px 4px 0;font-size:12px;cursor:pointer}
+  #diarytabs button.active,#abouttabs button.active{color:#9fc5e8;border-color:#4a9eda}
+  #aboutbody{font-size:13px;line-height:1.8}
+  #aboutbody h3{font-size:13px;color:#9fc5e8;margin:10px 0 4px}
+  #aboutbody ul{margin:4px 0 4px 20px}
+  #aboutbody code{background:#223140;border-radius:4px;padding:1px 5px;font-size:12px}
   .diaryday{margin:10px 0}
   .diaryday h3{font-size:13px;color:#e8eef5;margin:6px 0}
   .diaryentry{background:#16202b;border:1px solid #2c3e50;border-radius:8px;padding:8px 12px;margin:6px 0;font-size:13px}
@@ -51,7 +55,7 @@
 <body>
 <header>
   <div><h1>AI-タンク　ダッシュボード</h1><div class="sub" id="sub">読み込み中…</div></div>
-  <button id="diarybtn">開発日記</button>
+  <div><button id="aboutbtn">プロジェクト説明</button><button id="diarybtn">開発日記</button></div>
 </header>
 <div class="grid">
   <div class="card"><div class="t">ホスト名</div><div class="v" id="host">–</div><div class="u" id="ip">–</div></div>
@@ -82,6 +86,15 @@
       <a style="color:#9fc5e8" href="scopen:/files/backplate_v1.0.sc">SC（SolidCraft で開く）</a>
       （ねじ穴 4mm）
     </div>
+  </div>
+</div>
+<div id="about" class="modal hidden">
+  <div class="panel" role="dialog" aria-modal="true" aria-labelledby="abouttitle">
+    <div class="dhead">
+      <div class="head"><h2 id="abouttitle">AI-タンク プロジェクト説明</h2><button id="aboutclose" aria-label="閉じる">×</button></div>
+      <div id="abouttabs"></div>
+    </div>
+    <div id="aboutbody">読み込み中…</div>
   </div>
 </div>
 <div id="diary" class="modal hidden">
@@ -236,6 +249,63 @@ document.getElementById('diarybtn').addEventListener('click', openDiary);
 document.getElementById('diaryclose').addEventListener('click', closeDiary);
 document.getElementById('diary').addEventListener('click', ev => { if (ev.target.id === 'diary') closeDiary(); });
 document.addEventListener('keydown', ev => { if (ev.key === 'Escape') closeDiary(); });
+const ABOUT_TABS = [
+  ['overview', '概要'], ['hardware', 'ハードウェア'], ['print3d', '3D データ'],
+  ['dash', 'ダッシュボード'], ['api', 'Web API'], ['diary', '開発日記'], ['version', 'バージョン'],
+];
+const ABOUT = {
+  overview: '<h3>AI-タンク とは</h3>' +
+    '<ul><li>ボールを追うロボット。LewanSoul DPC-XGL2（tracked）シャーシに Raspberry Pi を載せる。</li>' +
+    '<li>RealSense D435 でカラーと深度を取る。</li>' +
+    '<li>用語: 車体＝シャーシその物。車体の中＝下の箱（ラズパイ）。1 階＝1 階の床の上。2 階＝蓋の上。</li></ul>',
+  hardware: '<h3>ハードウェア</h3>' +
+    '<ul><li>シャーシ: LewanSoul DPC-XGL2。</li>' +
+    '<li> Raspberry Pi: ダッシュボードとカメラ処理。</li>' +
+    '<li> RealSense D435: カラー・深度。</li>' +
+    '<li> 2 階（蓋の上）: LiDAR・GPS・Uno など。GPS はハードウェアは付いたまま、ダッシュボードには出さない。</li></ul>',
+  print3d: '<h3>3D データ</h3>' +
+    '<ul><li>integrated_mount_v1.0: 1 階の置き方（STL レイアウトを正）。バックプレートは含めない。</li>' +
+    '<li>backplate_v1.0: ねじ穴 4mm（2 か所）。</li>' +
+    '<li>.stl は Creality Print で開く／SC は SolidCraft で開く／DL は直接ダウンロード。</li></ul>',
+  dash: '<h3>ダッシュボード</h3>' +
+    '<ul><li>server.py（Python 標準の ThreadingHTTPServer、ポート 8080、@reboot で自動起動）。</li>' +
+    '<li>CPU 温度・負荷率・メモリ・ディスク・稼働時間。</li>' +
+    '<li>カメラ: カラー・深度・合体（MJPEG）。</li></ul>',
+  api: '<h3>Web API</h3>' +
+    '<ul><li><code>/api/status</code>: 状態。</li>' +
+    '<li><code>/api/devlog?days&amp;before&amp;tag</code>: 開発日記（DB から 7 日ずつ）。</li>' +
+    '<li><code>/files/&lt;name&gt;</code>: 3D データのダウンロード。</li>' +
+    '<li><code>/camera/&lt;kind&gt;</code>・<code>/snap/&lt;kind&gt;</code>: カラー・深度・合体。</li></ul>',
+  diary: '<h3>開発日記の仕様</h3>' +
+    '<ul><li>上段のボタンから別画面で開く（AI-CAR と同じ）。</li>' +
+    '<li>データは SQLite に 1 件ずつため、増えた分だけ足す。</li>' +
+    '<li>分類タブ・「もっと見る」（前の 7 日）・PR とコミットのリンク。</li></ul>',
+  version: '<h3>バージョンのルール</h3>' +
+    '<ul><li>日記（コミット）1 件につき 0.01 ずつ上げる。</li>' +
+    '<li>コミット メッセージは「Ver x.yy: …」で始める。</li>' +
+    '<li>CHANGELOG に新しい節を 1 つ加える。</li></ul>',
+};
+let aboutTab = 'overview';
+function renderAbout(){
+  document.querySelectorAll('#abouttabs button').forEach(b => b.classList.toggle('active', b.dataset.id === aboutTab));
+  document.getElementById('aboutbody').innerHTML = ABOUT[aboutTab];
+}
+function openAbout(){
+  document.getElementById('about').classList.remove('hidden');
+  renderAbout();
+}
+function closeAbout(){
+  document.getElementById('about').classList.add('hidden');
+}
+document.getElementById('abouttabs').innerHTML = ABOUT_TABS.map(([id, label]) => '<button data-id="' + id + '">' + label + '</button>').join('');
+document.querySelectorAll('#abouttabs button').forEach(b => b.addEventListener('click', () => {
+  aboutTab = b.dataset.id;
+  renderAbout();
+}));
+document.getElementById('aboutbtn').addEventListener('click', openAbout);
+document.getElementById('aboutclose').addEventListener('click', closeAbout);
+document.getElementById('about').addEventListener('click', ev => { if (ev.target.id === 'about') closeAbout(); });
+document.addEventListener('keydown', ev => { if (ev.key === 'Escape') closeAbout(); });
 tick();
 setInterval(tick, 500);
 </script>
