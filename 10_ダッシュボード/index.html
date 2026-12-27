@@ -72,22 +72,7 @@
   <div class="cam"><div class="t">深度（D435）</div><img id="camdepth" src="/camera/depth" width="320"><div class="u" id="dmx">–</div></div>
   <div class="cam"><div class="t">合体（カラー＋深度）</div><img id="camfused" src="/camera/fused" width="320"></div>
 </div>
-<div class="grid" style="grid-template-columns:1fr">
 
-  <div class="card"><div class="t">3D データ（リンク）</div>
-    <div class="u" style="line-height:2">
-      integrated_mount:
-      <a style="color:#9fc5e8" href="/files/integrated_mount_v1.0.stl" download>.stl DL</a> ／
-      <a style="color:#9fc5e8" href="stlprint:/files/integrated_mount_v1.0.stl">Creality Print で開く</a> ／
-      <a style="color:#9fc5e8" href="scopen:/files/integrated_mount_v1.0.sc">SC（SolidCraft で開く）</a><br>
-      backplate:
-      <a style="color:#9fc5e8" href="/files/backplate_v1.0.stl" download>.stl DL</a> ／
-      <a style="color:#9fc5e8" href="stlprint:/files/backplate_v1.0.stl">Creality Print で開く</a> ／
-      <a style="color:#9fc5e8" href="scopen:/files/backplate_v1.0.sc">SC（SolidCraft で開く）</a>
-      （ねじ穴 4mm）
-    </div>
-  </div>
-</div>
 <div id="about" class="modal hidden">
   <div class="panel" role="dialog" aria-modal="true" aria-labelledby="abouttitle">
     <div class="dhead">
@@ -263,10 +248,16 @@ const ABOUT = {
     '<li> Raspberry Pi: ダッシュボードとカメラ処理。</li>' +
     '<li> RealSense D435: カラー・深度。</li>' +
     '<li> 2 階（蓋の上）: LiDAR・GPS・Uno など。GPS はハードウェアは付いたまま、ダッシュボードには出さない。</li></ul>',
-  print3d: '<h3>3D データ</h3>' +
+  print3d: '<h3>3D データ（リンク）</h3>' +
+    '<div class="u" style="line-height:2">' +
+    'integrated_mount: <a style="color:#9fc5e8" href="/files/integrated_mount_v1.0.stl" download>.stl DL</a> ／ ' +
+    '<a style="color:#9fc5e8" href="stlprint:/files/integrated_mount_v1.0.stl">Creality Print で開く</a> ／ ' +
+    '<a style="color:#9fc5e8" href="scopen:/files/integrated_mount_v1.0.sc">SC（SolidCraft で開く）</a><br>' +
+    'backplate: <a style="color:#9fc5e8" href="/files/backplate_v1.0.stl" download>.stl DL</a> ／ ' +
+    '<a style="color:#9fc5e8" href="stlprint:/files/backplate_v1.0.stl">Creality Print で開く</a> ／ ' +
+    '<a style="color:#9fc5e8" href="scopen:/files/backplate_v1.0.sc">SC（SolidCraft で開く）</a>（ねじ穴 4mm）</div>' +
     '<ul><li>integrated_mount_v1.0: 1 階の置き方（STL レイアウトを正）。バックプレートは含めない。</li>' +
-    '<li>backplate_v1.0: ねじ穴 4mm（2 か所）。</li>' +
-    '<li>.stl は Creality Print で開く／SC は SolidCraft で開く／DL は直接ダウンロード。</li></ul>',
+    '<li>backplate_v1.0: ねじ穴 4mm（2 か所）。</li></ul>',
   dash: '<h3>ダッシュボード</h3>' +
     '<ul><li>server.py（Python 標準の ThreadingHTTPServer、ポート 8080、@reboot で自動起動）。</li>' +
     '<li>CPU 温度・負荷率・メモリ・ディスク・稼働時間。</li>' +
