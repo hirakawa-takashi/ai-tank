@@ -23,6 +23,8 @@ _cam_n = 0
 _cam_t = 0.0
 _cam_id = 0
 _cam_dbg = ''
+_dmin = 0
+_dmax = 0
 
 
 def _depth_gray(depth_arr):
@@ -37,7 +39,7 @@ def _depth_gray(depth_arr):
 
 
 def _cam_loop():
-    global _cam_color, _cam_depth, _cam_fps, _cam_n, _cam_t, _cam_id, _cam_dbg
+    global _cam_color, _cam_depth, _cam_fps, _cam_n, _cam_t, _cam_id, _cam_dbg, _dmin, _dmax
     p = None
     while True:
         try:
@@ -68,6 +70,10 @@ def _cam_loop():
                     bio2 = io.BytesIO()
                     Image.fromarray(_depth_gray(raw)).save(bio2, 'JPEG', quality=70)
                     _cam_dbg = hashlib.md5(raw.tobytes()).hexdigest()[:10]
+                    valid = raw[raw > 0]
+                    if valid.size:
+                        _dmin = int(valid.min())
+                        _dmax = int(valid.max())
                     if _cam_dbg == last_dbg:
                         if time.time() - stuck_since > 5:
                             break  # 深度が 5 秒間ほぼ不変 → 凍結とみなしパイプラインを作り直す
@@ -221,6 +227,8 @@ def status():
     out['hostname'] = socket.gethostname()
     out['time'] = time.strftime('%Y-%m-%d %H:%M:%S')
     out['cam_dbg'] = _cam_dbg
+    out['depth_min_mm'] = _dmin
+    out['depth_max_mm'] = _dmax
     out['cpu_pct'] = cpu_pct()
     out['cam_fps'] = round(_cam_fps, 1)
     with _gps_lock:
