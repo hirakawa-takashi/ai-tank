@@ -21,6 +21,7 @@ _cam_depth = None
 _cam_fps = 0.0
 _cam_n = 0
 _cam_t = 0.0
+_cam_id = 0
 
 
 def _depth_gray(depth_arr):
@@ -35,7 +36,7 @@ def _depth_gray(depth_arr):
 
 
 def _cam_loop():
-    global _cam_color, _cam_depth, _cam_fps, _cam_n, _cam_t
+    global _cam_color, _cam_depth, _cam_fps, _cam_n, _cam_t, _cam_id
     try:
         p = rs.pipeline()
         cfg = rs.config()
@@ -55,6 +56,7 @@ def _cam_loop():
             with _cam_lock:
                 _cam_color = bio.getvalue()
                 _cam_depth = bio2.getvalue()
+            _cam_id += 1
             _cam_n += 1
             now = time.time()
             if _cam_t == 0:
@@ -154,13 +156,17 @@ class H(BaseHTTPRequestHandler):
             self.send_header('Access-Control-Allow-Origin', '*')
             self.end_headers()
             try:
+                last = -1
                 while True:
                     with _cam_lock:
+                        cid = _cam_id
                         b = _cam_color if path.endswith('color') else _cam_depth
-                    if b:
+                    if b and cid != last:
+                        last = cid
                         self.wfile.write(b'--frame\r\nContent-Type: image/jpeg\r\n\r\n' + b + b'\r\n')
-                    self.wfile.flush()
-                    time.sleep(0.2)
+                        self.wfile.flush()
+                    else:
+                        time.sleep(0.005)
             except Exception:
                 pass
             return
