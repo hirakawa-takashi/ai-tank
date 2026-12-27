@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI-タンク ダッシュボード</title>
+<style>
+  body{margin:0;background:#0f1720;color:#e8eef5;font-family:"Meiryo","Yu Gothic",sans-serif}
+  header{padding:14px 18px;border-bottom:1px solid #2c3e50}
+  h1{font-size:17px;margin:0;color:#9fc5e8}
+  .sub{color:#8fa3b8;font-size:12px;margin-top:4px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px;padding:16px}
+  .card{background:#16202b;border:1px solid #2c3e50;border-radius:10px;padding:12px 14px}
+  .card .t{color:#8fa3b8;font-size:12px}
+  .card .v{font-size:26px;margin-top:4px}
+  .card .u{font-size:12px;color:#8fa3b8}
+  .bar{height:8px;background:#223140;border-radius:4px;margin-top:8px;overflow:hidden}
+  .bar i{display:block;height:100%;background:#4a9eda}
+  .warn i{background:#e0a63f}
+  #diary{padding:4px 16px 20px}
+  #diary h2{font-size:14px;color:#9fc5e8;margin:10px 0 6px}
+  .day{margin:10px 0}
+  .day .d{color:#8fa3b8;font-size:12px;margin-bottom:4px}
+  .ent{background:#16202b;border:1px solid #2c3e50;border-radius:8px;padding:8px 12px;margin:4px 0;font-size:13px}
+  .ent .tm{color:#8fa3b8;margin-right:8px}
+  .ent a{color:#4a9eda;text-decoration:none}
+  .tag{display:inline-block;background:#223140;border-radius:4px;padding:1px 6px;margin-left:6px;font-size:11px;color:#9fc5e8}
+  .chg{color:#8fa3b8;font-size:12px;margin-top:2px}
+</style>
+</head>
+<body>
+<header>
+  <h1>AI-タンク　ダッシュボード</h1>
+  <div class="sub" id="sub">読み込み中…</div>
+</header>
+<div class="grid">
+  <div class="card"><div class="t">ホスト名</div><div class="v" id="host">–</div><div class="u" id="ip">–</div></div>
+  <div class="card"><div class="t">CPU 温度</div><div class="v"><span id="temp">–</span> <span class="u">°C</span></div><div class="bar" id="tempbar"><i style="width:0%"></i></div></div>
+  <div class="card"><div class="t">CPU ロード（1/5/15 分）</div><div class="v" id="load">–</div><div class="u">コア数 4 想定</div></div>
+  <div class="card"><div class="t">メモリ</div><div class="v"><span id="mem">–</span> <span class="u">MB</span></div><div class="bar" id="memb"><i style="width:0%"></i></div></div>
+  <div class="card"><div class="t">ディスク（/）</div><div class="v"><span id="disk">–</span> <span class="u">GB</span></div><div class="bar" id="diskb"><i style="width:0%"></i></div></div>
+  <div class="card"><div class="t">稼働時間</div><div class="v" id="up">–</div><div class="u" id="now">–</div></div>
+</div>
+<div id="diary">
+  <h2>開発日記</h2>
+  <div id="diarybody">読み込み中…</div>
+</div>
+<script>
+function fmtUp(s){
+  const d = Math.floor(s/86400), h = Math.floor(s%86400/3600), m = Math.floor(s%3600/60);
+  return (d ? d + ' 日 ' : '') + h + ' 時間 ' + m + ' 分';
+}
+async function tick(){
+  try{
+    const r = await fetch('/api/status');
+    const s = await r.json();
+    document.getElementById('sub').textContent = '最終更新 ' + s.time;
+    document.getElementById('host').textContent = s.hostname;
+    document.getElementById('ip').textContent = s.ip;
+    document.getElementById('temp').textContent = (s.cpu_temp_c == null) ? '–' : s.cpu_temp_c;
+    const tp = s.cpu_temp_c == null ? 0 : Math.min(100, s.cpu_temp_c);
+    const tb = document.getElementById('tempbar');
+    tb.firstElementChild.style.width = tp + '%';
+    tb.className = 'bar' + (tp > 70 ? ' warn' : '');
+    document.getElementById('load').textContent = s.cpu_load.join(' / ');
+    document.getElementById('mem').textContent = s.mem_used_mb + ' / ' + s.mem_total_mb;
+    const mp = Math.round(100 * s.mem_used_mb / s.mem_total_mb);
+    const mb = document.getElementById('memb');
+    mb.firstElementChild.style.width = mp + '%';
+    mb.className = 'bar' + (mp > 85 ? ' warn' : '');
+    document.getElementById('disk').textContent = s.disk_used_gb + ' / ' + s.disk_total_gb;
+    const dp = Math.round(100 * s.disk_used_gb / s.disk_total_gb);
+    const db = document.getElementById('diskb');
+    db.firstElementChild.style.width = dp + '%';
+    db.className = 'bar' + (dp > 85 ? ' warn' : '');
+    document.getElementById('up').textContent = fmtUp(s.uptime_s);
+    document.getElementById('now').textContent = s.time;
+  }catch(e){
+    document.getElementById('sub').textContent = '接続できません（' + e + '）';
+  }
+}
+function esc(s){
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+async function tickDiary(){
+  const box = document.getElementById('diarybody');
+  try{
+    const r = await fetch('/api/devlog?days=7');
+    const d = await r.json();
+    if(!d.available){ box.textContent = d.reason || '開発日記はまだありません。'; return; }
+    if(!d.days.length){ box.textContent = '記録はまだありません。'; return; }
+    let html = '';
+    for(const day of d.days){
+      html += '<div class="day"><div class="d">' + esc(day.date) + '</div>';
+      for(const e of day.entries){
+        html += '<div class="ent"><span class="tm">' + esc(e.time) + '</span>';
+        html += e.url ? '<a href="' + esc(e.url) + '" target="_blank">' + esc(e.title) + '</a>' : esc(e.title);
+        for(const t of (e.tags||[])) html += '<span class="tag">' + esc(t) + '</span>';
+        if(e.changes && e.changes.length) html += '<div class="chg">' + e.changes.map(esc).join(' / ') + '</div>';
+        html += '</div>';
+      }
+      html += '</div>';
+    }
+    box.innerHTML = html;
+  }catch(e){
+    box.textContent = '開発日記を読めません（' + e + '）';
+  }
+}
+tick();
+setInterval(tick, 5000);
+tickDiary();
+setInterval(tickDiary, 60000);
+</script>
+</body>
+</html>

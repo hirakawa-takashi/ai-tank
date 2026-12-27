@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 660" font-family="Yu Gothic, Meiryo, sans-serif">
+  <rect x="0" y="0" width="900" height="660" fill="#f7f7f5"/>
+  <text x="450" y="34" text-anchor="middle" font-size="20" font-weight="bold">2 階 電子部品 構成図（模式・仕様書ベース）</text>
+  <text x="450" y="56" text-anchor="middle" font-size="12" fill="#555">板 270 × 193 mm・配置は模式（実寸は部品寸法どおり）</text>
+
+  <!-- 板 -->
+  <rect x="72" y="80" width="756" height="540" fill="#e8f0e3" stroke="#333" stroke-width="2"/>
+  <text x="838" y="100" text-anchor="end" font-size="12" fill="#555">うしろ</text>
+  <text x="450" y="640" text-anchor="middle" font-size="13" fill="#a02b1e" font-weight="bold">前（カメラは前向き・俯角 20〜25°）</text>
+  <line x1="450" y1="648" x2="450" y2="656" stroke="#a02b1e" stroke-width="2"/>
+
+  <!-- ラズパイは下の箱へ移動 -->
+  <rect x="240" y="192" width="263" height="176" fill="#eeeeea" stroke="#999" stroke-width="1.5" stroke-dasharray="6 4"/>
+  <text x="371" y="272" text-anchor="middle" font-size="13" fill="#777">Raspberry Pi 4</text>
+  <text x="371" y="292" text-anchor="middle" font-size="11" fill="#777">下の箱へ移動</text>
+
+  <!-- Uno R4 -->
+  <rect x="548" y="205" width="190" height="149" fill="#cfe3f7" stroke="#1f5fa7" stroke-width="2"/>
+  <text x="643" y="272" text-anchor="middle" font-size="14" font-weight="bold">Uno R4 WiFi</text>
+  <text x="643" y="292" text-anchor="middle" font-size="11" fill="#333">68.6 × 53.4 mm</text>
+
+  <!-- IMU -->
+  <rect x="324" y="100" width="56" height="56" fill="#cfe3f7" stroke="#1f5fa7" stroke-width="1.5"/>
+  <text x="352" y="132" text-anchor="middle" font-size="11" font-weight="bold">IMU</text>
+  <text x="352" y="230" text-anchor="middle" font-size="0" fill="#333"> </text>
+
+  <!-- レベル変換 -->
+  <rect x="436" y="108" width="84" height="44" fill="#cfe3f7" stroke="#1f5fa7" stroke-width="1.5"/>
+  <text x="478" y="135" text-anchor="middle" font-size="11" font-weight="bold">レベル変換</text>
+
+  <!-- HUSKYLENS 2 は今回不使用 -->
+  <rect x="156" y="420" width="196" height="162" fill="#eeeeea" stroke="#999" stroke-width="1.5" stroke-dasharray="6 4"/>
+  <text x="254" y="495" text-anchor="middle" font-size="13" fill="#777">HUSKYLENS 2</text>
+  <text x="254" y="515" text-anchor="middle" font-size="11" fill="#777">今回は使用しません</text>
+
+  <!-- D435 は 1 階へ移動済み -->
+  <rect x="380" y="480" width="252" height="70" fill="#eeeeea" stroke="#999" stroke-width="1.5" stroke-dasharray="6 4"/>
+  <text x="506" y="510" text-anchor="middle" font-size="13" fill="#777">RealSense D435</text>
+  <text x="506" y="528" text-anchor="middle" font-size="11" fill="#777">1 階へ移動済み</text>
+
+  <!-- 電源スイッチは 1 階へ移動済み -->
+  <rect x="744" y="100" width="62" height="76" fill="#eeeeea" stroke="#999" stroke-width="1.5" stroke-dasharray="6 4"/>
+  <text x="775" y="132" text-anchor="middle" font-size="10" fill="#777">電源スイッチ</text>
+  <text x="775" y="148" text-anchor="middle" font-size="10" fill="#777">1 階へ移動</text>
+  <text x="775" y="92" text-anchor="middle" font-size="10" fill="#777">（XT60 から更新）</text>
+
+  <!-- ふたの上の物（LiDAR・GPS） -->
+  <circle cx="450" cy="300" r="38" fill="none" stroke="#555" stroke-width="1.5" stroke-dasharray="5 4"/>
+  <text x="450" y="296" text-anchor="middle" font-size="12" font-weight="bold" fill="#444">LiDAR</text>
+  <text x="450" y="312" text-anchor="middle" font-size="10" fill="#444">ふたの上・真ん中</text>
+  <rect x="640" y="92" width="70" height="26" fill="none" stroke="#555" stroke-width="1.5" stroke-dasharray="5 4"/>
+  <text x="675" y="109" text-anchor="middle" font-size="10" fill="#444">GPS（うしろ）</text>
+
+  <!-- 注記 -->
+  <rect x="60" y="80" width="0" height="0" fill="none"/>
+  <text x="80" y="330" font-size="11" fill="#555">※ カメラの電源は 1 階の DROK ②（カメラ専用）</text>
+  <text x="80" y="350" font-size="11" fill="#555">※ 配線は内側、振動対策は面ファスナー＋結束</text>
+  <text x="80" y="370" font-size="11" fill="#555">※ 2 階は蓋の上と同じ意味（LiDAR・GPS は蓋の上に載る）</text>
+</svg>

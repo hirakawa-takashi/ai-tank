@@ -1,0 +1,300 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>AI-タンク 全体形状 3D（車体正確版）</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<style>
+  html,body{margin:0;height:100%;background:#0f1720;color:#e8eef5;font-family:"Meiryo","Yu Gothic",sans-serif;overflow:hidden}
+  #app{position:relative;width:100%;height:100%}
+  canvas{display:block}
+  .panel{position:absolute;background:rgba(15,23,32,.86);border:1px solid #2c3e50;border-radius:8px;padding:10px 14px;font-size:12.5px;line-height:1.7}
+  #hdr{top:10px;left:10px}
+  #hdr h1{font-size:15px;margin:0 0 2px;color:#9fc5e8}
+  #hdr .dim{color:#8fa3b8;font-size:11.5px}
+  #ctl{top:10px;right:10px}
+  #ctl label{display:block;cursor:pointer;user-select:none}
+  #legend{bottom:10px;left:10px;max-width:520px}
+  .dot{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+  #hint{bottom:10px;right:10px;color:#8fa3b8;font-size:11px}
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="panel" id="hdr">
+    <h1>AI-タンク　全体の形（3D・車体正確版）</h1>
+    <div class="dim">全長 269.6 × 全幅 193.4 ・ 車体高 92.3 ・ 上板上面 119.4 mm（09_車体調査 寸法図ベース）</div>
+    <div class="dim">定義: 車体の中＝下の箱・1 階＝1 階の床の上・2 階＝蓋の上</div>
+  </div>
+  <div class="panel" id="ctl">
+    <label><input type="checkbox" id="chkBody"> 車体の中（下の箱・ラズパイ）</label>
+    <label><input type="checkbox" id="chkF1"> 1 階（2 段の間・STL レイアウト）</label>
+    <label><input type="checkbox" id="chkF2"> 2 階（＝蓋の上・Uno など）</label>
+    <label><input type="checkbox" id="chkDims"> 寸法表示（269.6 / 193.4 / 92.3 / 119.4）</label>
+    <label><input type="checkbox" id="chkBall" checked> ボール（サイズ3・Ø19 cm）</label>
+    <label><input type="checkbox" id="chkLabel" checked> 部品ラベル</label>
+  </div>
+  <div class="panel" id="legend">
+    <span class="dot" style="background:#23262b"></span>履帯　
+    <span class="dot" style="background:#39424e"></span>車体（下の箱）　
+    <span class="dot" style="background:#465363"></span>上板（2 階＝蓋の上）　<br>
+    <span class="dot" style="background:#1c1f24"></span>LiDAR　
+    <span class="dot" style="background:#c0392b"></span>GPS　
+    <span class="dot" style="background:#4a5568"></span>D435（1 階）　
+    <span class="dot" style="background:#d4a017"></span>電源スイッチ（1 階）<br>
+    <span class="dot" style="background:#e67e22"></span>リポ・内部基板（中身表示）
+  </div>
+  <div class="panel" id="hint">ドラッグ＝回転　／　ホイール＝ズーム　／　右ドラッグ＝移動</div>
+</div>
+<script>
+const app = document.getElementById('app');
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x0f1720);
+scene.fog = new THREE.Fog(0x0f1720, 1600, 3000);
+
+const camera = new THREE.PerspectiveCamera(42, app.clientWidth/app.clientHeight, 1, 6000);
+camera.position.set(700, 480, 660);
+
+const renderer = new THREE.WebGLRenderer({antialias:true});
+renderer.setPixelRatio(window.devicePixelRatio);
+renderer.setSize(app.clientWidth, app.clientHeight);
+renderer.shadowMap.enabled = true;
+app.appendChild(renderer.domElement);
+
+const controls = new THREE.OrbitControls(camera, renderer.domElement);
+controls.target.set(0, 70, 0);
+controls.enableDamping = true;
+controls.maxPolarAngle = Math.PI * 0.495;
+
+scene.add(new THREE.HemisphereLight(0xbfd4e8, 0x223140, 0.85));
+const sun = new THREE.DirectionalLight(0xffffff, 0.9);
+sun.position.set(400, 700, 300);
+sun.castShadow = true;
+sun.shadow.mapSize.set(2048, 2048);
+sun.shadow.camera.left=-600; sun.shadow.camera.right=600;
+sun.shadow.camera.top=600; sun.shadow.camera.bottom=-600;
+scene.add(sun);
+
+const ground = new THREE.Mesh(new THREE.PlaneGeometry(2600, 2600),
+  new THREE.MeshStandardMaterial({color:0x18242f, roughness:1}));
+ground.rotation.x = -Math.PI/2;
+ground.receiveShadow = true;
+scene.add(ground);
+const grid = new THREE.GridHelper(2600, 52, 0x2c3e50, 0x1f2d3a);
+grid.position.y = 0.5;
+scene.add(grid);
+
+const M = (c, o={}) => new THREE.MeshStandardMaterial(Object.assign({color:c, roughness:0.75, metalness:0.08}, o));
+function box(mat, sx, sy, sz, x, y, z, parent){
+  const m = new THREE.Mesh(new THREE.BoxGeometry(sx, sy, sz), mat);
+  m.position.set(x, y, z); m.castShadow = true; m.receiveShadow = true;
+  (parent||scene).add(m); return m;
+}
+function cyl(mat, r, h, x, y, z, parent, rx=0, rz=0){
+  const m = new THREE.Mesh(new THREE.CylinderGeometry(r, r, h, 32), mat);
+  m.position.set(x, y, z); m.rotation.x = rx; m.rotation.z = rz;
+  m.castShadow = true;
+  (parent||scene).add(m); return m;
+}
+function cable(points, color, r=1.6){
+  const curve = new THREE.CatmullRomCurve3(points.map(p => new THREE.Vector3(...p)));
+  const m = new THREE.Mesh(new THREE.TubeGeometry(curve, 40, r, 8),
+    new THREE.MeshStandardMaterial({color, roughness:0.5}));
+  m.castShadow = true;
+  return m;
+}
+
+const labels = [];
+function label(text, x, y, z, parent){
+  const cv = document.createElement('canvas');
+  const ctx = cv.getContext('2d');
+  ctx.font = 'bold 34px Meiryo, sans-serif';
+  const w = Math.ceil(ctx.measureText(text).width) + 26;
+  cv.width = w; cv.height = 52;
+  ctx.font = 'bold 34px Meiryo, sans-serif';
+  ctx.fillStyle = 'rgba(15,23,32,0.82)';
+  ctx.fillRect(0, 0, w, 52);
+  ctx.strokeStyle = '#3d5871'; ctx.strokeRect(0.5, 0.5, w-1, 51);
+  ctx.fillStyle = '#cfe4f7'; ctx.fillText(text, 13, 38);
+  const tex = new THREE.CanvasTexture(cv);
+  const sp = new THREE.Sprite(new THREE.SpriteMaterial({map:tex, transparent:true, depthTest:false}));
+  sp.scale.set(w*0.42, 52*0.42, 1);
+  sp.position.set(x, y, z);
+  (parent||scene).add(sp); labels.push(sp);
+  return sp;
+}
+
+// ============ 寸法（09_車体調査 寸法図・実測より）
+const L = 269.62;          // 全長
+const W = 193.43;          // 全幅
+const TRACK_W = 41.0;      // 履帯幅
+const BODY_W = 101.58;     // 車体幅（履帯の内側）
+const BODY_H = 92.28;      // 車体高
+const TOP_H = 119.39;      // 上板上面の高さ
+const PLATE_T = 3;         // 板厚
+const TRACK_R = 35;        // 履帯スタジアムの半径（高さ 70）
+const DECK1_L = 210.9, DECK1_W = 101.47;   // 1 階デッキ（実測）
+const TOP_L = 270.27, TOP_W = 143.18;      // 上板（スキャン実測）
+const CHAMFER = 20;        // 上板の角 45° chamfer
+
+const tank = new THREE.Group();
+scene.add(tank);
+// 中身は階別グループ（チェックで表示）: 車体の中 / 1 階 / 2 階（＝蓋の上）
+const gBody = new THREE.Group(); gBody.visible = false; tank.add(gBody);
+const gF1 = new THREE.Group(); gF1.visible = false; tank.add(gF1);
+const gF2 = new THREE.Group(); gF2.visible = false; tank.add(gF2);
+
+// ================= 履帯 ×2（スタジアム押し出し）
+const beltMat = M(0x23262b, {roughness:0.95});
+const treadMat = M(0x14161a, {roughness:1});
+for (const zs of [-1, 1]) {
+  const tz = zs * ((W - TRACK_W) / 2);   // 外側 193.43 あわせ
+  const sh = new THREE.Shape();
+  const A = (L - 2 * TRACK_R) / 2;       // 直線半端
+  sh.moveTo(-A, TRACK_R * 2);
+  sh.lineTo(A, TRACK_R * 2);
+  sh.absarc(A, TRACK_R, TRACK_R, Math.PI/2, -Math.PI/2, true);
+  sh.lineTo(-A, 0);
+  sh.absarc(-A, TRACK_R, TRACK_R, -Math.PI/2, Math.PI*1.5, true);
+  const geo = new THREE.ExtrudeGeometry(sh, {depth:TRACK_W, bevelEnabled:false});
+  geo.translate(0, 0, -TRACK_W/2);
+  const belt = new THREE.Mesh(geo, beltMat);
+  belt.position.z = tz; belt.castShadow = true; belt.receiveShadow = true;
+  tank.add(belt);
+  // トレッドの刻み（上面と両端）
+  for (let x = -A; x <= A; x += 14.6) {
+    box(treadMat, 5, 3.5, TRACK_W + 2, x, TRACK_R * 2, tz, tank);
+    box(treadMat, 5, 3.5, TRACK_W + 2, x, 0.0, tz, tank);
+  }
+}
+
+// ================= 車体（下の箱）＋ 1 階デッキ
+const shellMat = M(0x39424e, {roughness:0.6, transparent:true, opacity:1});
+const plateMat = M(0x8b97a5, {metalness:0.3, roughness:0.5});
+// 車体＝下の構造。下の箱は上面 45（＝1 階の床）。1 階はこの上からの空間であり、車体の中ではない。
+box(shellMat, 150, 35, BODY_W, 0, 27.5, 0, tank);                            // 車体（下の箱）上面 45
+box(plateMat, DECK1_L, PLATE_T, DECK1_W, 0, 45 - PLATE_T/2, 0, tank);        // 1 階デッキ 上面 45
+
+// ================= 柱 ×6 ＋ 上板（2 階＝蓋の上）
+for (const x of [-70, 0, 70]) for (const z of [-40, 40]) {
+  cyl(plateMat, 4, TOP_H - PLATE_T - 45, x, 45 + (TOP_H - PLATE_T - 45)/2, z, tank);
+}
+const topMat = M(0x465363, {roughness:0.55, transparent:true, opacity:1});
+{
+  const a = TOP_L/2, b = TOP_W/2, c = CHAMFER;
+  const sh = new THREE.Shape();
+  sh.moveTo(-a + c, -b); sh.lineTo(a - c, -b); sh.lineTo(a, -b + c); sh.lineTo(a, b - c);
+  sh.lineTo(a - c, b); sh.lineTo(-a + c, b); sh.lineTo(-a, b - c); sh.lineTo(-a, -b + c);
+  sh.closePath();
+  const geo = new THREE.ExtrudeGeometry(sh, {depth:PLATE_T, bevelEnabled:false});
+  geo.rotateX(-Math.PI/2);
+  const plate = new THREE.Mesh(geo, topMat);
+  plate.position.y = TOP_H; plate.castShadow = true; plate.receiveShadow = true;
+  tank.add(plate);
+}
+
+// ================= 2 階（＝蓋の上）: LiDAR（真ん中・柱20）＋ GPS（うしろ）
+cyl(plateMat, 8, 20, 0, TOP_H + 10, 0, gF2);
+cyl(M(0x1c1f24, {roughness:0.4}), 32, 30, 0, TOP_H + 20 + 15, 0, gF2);
+cyl(M(0x33404d), 32, 2.5, 0, TOP_H + 51.5, 0, gF2);
+label('LiDAR（STL-27L）', 0, TOP_H + 80, 0, gF2);
+box(M(0xc0392b, {roughness:0.5}), 46, 8, 46, -95, TOP_H + 4, -58, gF2);
+label('GPS（VK-162）', -95, TOP_H + 30, -58, gF2);
+
+// ================= 中身は階別（チェックで表示）
+// 車体の中＝下の箱（ラズパイ）／1 階＝1 階の床の上／2 階＝蓋の上（LiDAR・GPS は上の節で gF2 へ）
+// 1 階: integrated_mount_v1.0 の STL レイアウトにならう
+// （STL の Y 方向＝進行方向 → viewX へ、右側＝受け舟・リポ、左側＝基板類、後端＝バックプレート寄り）
+box(M(0x30363d), 140, 4, 42, -35, 47, 27, gF1);               // 受け舟（battery_tray・右側）
+box(M(0xe67e22, {roughness:0.4}), 133, 27, 43, -35, 45 + 4 + 13.5, 27, gF1); // リポは受け舟の中
+label('リポ＋受け舟', -35, 100, 27, gF1);
+box(M(0x1e7d4e), 51, 3, 37, -70, 46.5, -27, gF1);             // モーター基板（左側）
+box(M(0x2f6fb0), 42, 15, 27, -30, 52.5, -27, gF1);            // DROK①（左側）
+box(M(0x2f6fb0), 42, 15, 27, 10, 52.5, -27, gF1);             // DROK②（左側）
+box(M(0x2456a5), 18, 8, 12, 40, 49, -27, gF1);                // ヒューズ
+box(M(0xd4a017), 20, 8, 12, 55, 49, -27, gF1);                // WAGO
+const d435g = new THREE.Group();
+d435g.position.set(70, 60, -27);
+d435g.rotation.z = -22 * Math.PI/180;
+gF1.add(d435g);
+box(M(0x4a5568, {roughness:0.45}), 25, 25, 90, 0, 0, 0, d435g);
+label('D435（1 階）', 70, 100, -27, gF1);
+box(M(0xd4a017, {roughness:0.4}), 26, 22, 18, 75, 56, 40, gF1);  // 電源スイッチ（1 階・うしろ右）
+label('電源スイッチ（1 階）', 75, 92, 40, gF1);
+// 2 階（＝蓋の上）: Uno R4・IMU・レベル変換（上板上・前寄り）
+box(M(0x18918b), 69, 2, 53, -60, TOP_H + 1 + 1, 20, gF2);
+box(M(0xb9c2cc, {metalness:0.6}), 12, 8, 11, -28, TOP_H + 5, 20, gF2);
+label('Uno R4（2 階）', -60, TOP_H + 30, 20, gF2);
+box(M(0x2f6fb0), 20, 6, 15, -20, TOP_H + 3, -20, gF2);
+label('IMU・レベル変換', -20, TOP_H + 26, -20, gF2);
+// 車体の中（下の箱）: ラズパイ 4
+box(M(0x1e7d4e), 85, 2, 56, 0, 20, 0, gBody);
+box(M(0x0d1319), 20, 2.5, 20, -8, 22.5, 0, gBody);
+box(M(0x8f98a3, {metalness:0.45, roughness:0.4}), 14, 6, 14, -8, 25, 0, gBody);
+label('ラズパイ 4（車体の中・下の箱）', 0, 60, 0, gBody);
+
+// ================= 寸法表示
+const dims = new THREE.Group();
+dims.visible = false;
+scene.add(dims);
+function dimLine(a, b, text, lx, ly, lz){
+  const mat = new THREE.LineBasicMaterial({color:0x6fa8d6});
+  const g = new THREE.BufferGeometry().setFromPoints(
+    [new THREE.Vector3(...a), new THREE.Vector3(...b)]);
+  dims.add(new THREE.Line(g, mat));
+  for (const p of [a, b]) {
+    const t = new THREE.Mesh(new THREE.SphereGeometry(2.4, 12, 8),
+      new THREE.MeshBasicMaterial({color:0x6fa8d6}));
+    t.position.set(...p); dims.add(t);
+  }
+  label(text, lx, ly, lz, dims);
+}
+dimLine([-L/2, 2, 150], [L/2, 2, 150], '全長 269.6 mm', 0, 14, 150);
+dimLine([-200, 2, -W/2], [-200, 2, W/2], '幅 193.4 mm', -200, 14, 0);
+dimLine([-200, 0, 130], [-200, BODY_H, 130], '車体高 92.3 mm', -235, 50, 130);
+dimLine([200, 0, 130], [200, TOP_H, 130], '上板上面 119.4 mm', 235, 62, 130);
+
+// ================= ボール（サイズ3・Ø190mm）
+const ball = new THREE.Mesh(new THREE.SphereGeometry(95, 40, 28),
+  M(0xf2f4f6, {roughness:0.55}));
+ball.position.set(660, 95, 0);
+ball.castShadow = true;
+scene.add(ball);
+const ballLabel = label('ボール（Ø19 cm）', 660, 235, 0);
+
+// ================= UI
+const chkBody = document.getElementById('chkBody');
+const chkF1 = document.getElementById('chkF1');
+const chkF2 = document.getElementById('chkF2');
+chkBody.addEventListener('change', () => {
+  gBody.visible = chkBody.checked;
+  shellMat.opacity = chkBody.checked ? 0.25 : 1;   // 車体の中を見るときは下の箱を透明に
+});
+chkF1.addEventListener('change', () => { gF1.visible = chkF1.checked; });
+chkF2.addEventListener('change', () => { gF2.visible = chkF2.checked; });
+document.getElementById('chkDims').addEventListener('change', e => { dims.visible = e.target.checked; });
+document.getElementById('chkBall').addEventListener('change', e => {
+  ball.visible = e.target.checked;
+  ballLabel.visible = e.target.checked && document.getElementById('chkLabel').checked;
+});
+document.getElementById('chkLabel').addEventListener('change', e => {
+  // 親グループ（中身・寸法）の表示はグループ側で制御されるので、ここでは全部切り替える
+  labels.forEach(l => { l.visible = e.target.checked; });
+  ballLabel.visible = e.target.checked && ball.visible;
+});
+
+window.addEventListener('resize', () => {
+  camera.aspect = app.clientWidth/app.clientHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(app.clientWidth, app.clientHeight);
+});
+(function loop(){
+  requestAnimationFrame(loop);
+  controls.update();
+  renderer.render(scene, camera);
+})();
+</script>
+</body>
+</html>

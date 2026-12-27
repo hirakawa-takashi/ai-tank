@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>外で遊ぶ AI-CAR（クローラー版）Amazon だけで買う一覧表</title>
+<style>
+@page { size: 297mm 210mm; margin: 8mm 9mm; }
+* { box-sizing: border-box; }
+body { font-family: "Meiryo","Yu Gothic","Noto Sans JP",sans-serif; color:#15202b; margin:0; }
+.page { page-break-after: always; page-break-inside: avoid; height: 194mm; overflow:hidden; position:relative; }
+.page:last-child { page-break-after: auto; }
+h1 { font-size: 20px; margin: 0 0 2px 0; }
+h2 { font-size: 15px; margin: 6px 0 3px 0; padding: 3px 7px; border-radius:5px; color:#fff; background:#2e7d32; }
+h2.blue { background:#1565c0; } h2.org { background:#ef6c00; } h2.pur { background:#6a1b9a; } h2.red { background:#c62828; }
+h3 { font-size: 12.5px; margin: 5px 0 2px 0; color:#0d47a1; }
+p, li, td, th { font-size: 10px; line-height: 1.32; }
+p.lead { font-size: 11px; margin: 2px 0 4px 0; }
+table { border-collapse: collapse; width: 100%; }
+th { background:#eceff1; border:1px solid #b0bec5; padding:2px 4px; text-align:left; font-weight:700; }
+td { border:1px solid #cfd8dc; padding:2px 4px; vertical-align:top; }
+tr:nth-child(even) td { background:#f7f9fa; }
+td.num, th.num { text-align:right; }
+.total { background:#fff3e0 !important; font-weight:700; }
+.swap { color:#c62828; font-weight:700; }
+.grid { display:flex; gap:7px; } .grid > div { flex:1; }
+.card { border:1px solid #b0bec5; border-radius:6px; padding:5px 7px; background:#fbfcfd; }
+.card h3 { margin-top:2px; }
+.note { background:#fff8e1; border-left:4px solid #f9a825; padding:4px 7px; margin:4px 0; }
+.safety { background:#ffebee; border-left:4px solid #c62828; padding:4px 7px; margin:4px 0; }
+.ok { background:#e8f5e9; border-left:4px solid #2e7d32; padding:4px 7px; margin:4px 0; }
+ul { margin:2px 0 2px 16px; padding:0; }
+svg { display:block; }
+.foot { position:absolute; bottom:0; left:0; right:0; font-size:9.5px; color:#78909c; text-align:right; }
+.url { font-family:Consolas,monospace; font-size:9.5px; color:#1565c0; }
+</style>
+</head>
+<body>
+
+<!-- ============ PAGE 1 ============ -->
+<div class="page">
+<h1>外で遊ぶ AI-CAR（クローラー版）　Amazon だけで買う一覧表</h1>
+<p class="lead">目的は前の資料と同じ（外で地図を作って自分で歩く。HUSKYLENS 2 に覚えさせた物を探しに行く。頭＝ラズパイ 4、足と安全＝Arduino Uno R4 WiFi、⾞体＝Hiwonder のクローラー）。<b>スイッチサイエンスと秋月電子で買っていた 6 品を、Amazon 品に置き換えました</b>（赤文字）。値段は 2026/11/8 に Amazon で調べた税込み（送料は別・Prime 配送日 11/11）。<span class="swap">置換えた 6 品で 5,295 円安くなります。</span></p>
+<table>
+<tr><th style="width:4%">No</th><th style="width:6%">分け</th><th style="width:26%">部品（Amazon 品名）</th><th style="width:3%">数</th><th class="num" style="width:7%">円</th><th style="width:24%">Amazon のページ</th><th>使う所・メモ</th></tr>
+<tr><td>1</td><td>地図</td><td>LiDAR LDROBOT D800（STL-27L）キット</td><td>1</td><td class="num">19,980</td><td class="url">amazon.co.jp/dp/B0DHX38BXL</td><td>外で使える（日光 60,000 lux）。25m、5V 0.29A、54×46×35 mm</td></tr>
+<tr><td>2</td><td>地図</td><td>GPS VK-162 G-Mouse（u-blox 7、USB）</td><td>1</td><td class="num">2,424</td><td class="url">amazon.co.jp/dp/B01EROIUEW</td><td>±2〜5m。防水 IPX6、線 2m・磁石つき</td></tr>
+<tr class="swap"><td>3</td><td>目</td><td><span class="swap">Gravity: HUSKYLENS 2（6 TOPS AI ビジョンセンサー）</span></td><td>1</td><td class="num">15,155</td><td class="url">amazon.co.jp/dp/B0GDXYHVQ5<br><span style="color:#c62828">残り 8 点（11/8 時点）</span></td><td><span class="swap">SS 19,547 円 → 4,392 円安。同じ DFRobot 品。物体検出・追跡モードでボールや犬を覚える。5V 3W、2.4 インチ画面</span></td></tr>
+<tr class="swap"><td>4</td><td>目</td><td><span class="swap">BNO055 9 軸 IMU（QT / Qwiic インターフェース表記品）</span></td><td>1</td><td class="num">3,567</td><td class="url">amazon.co.jp/dp/B0GS9NT88Q<br>（同等 B0GY5TSPYQ 3,957 円）</td><td><span class="swap">SS 6,270 円 → 2,703 円安。向き・傾きを出す。I2C 番地 0x28。<b>「QT / Qwiic」と書かれた品を選ぶ</b>（GY-BNO055 2,386 円はコネクタが別物のことが多い）</span></td></tr>
+<tr class="swap"><td>5</td><td>線</td><td><span class="swap">I2C Qwiic（Stemma QT）ケーブルキット 4 ピン SH1.0</span></td><td>1</td><td class="num">1,741</td><td class="url">amazon.co.jp/dp/B08HQ1VSVL</td><td><span class="swap">SS 273 円 → 1,468 円高くなるが、長さ違い・片側ブレッドボード用がそろい予備になる。Seeed の GROVE 4 ピン（1,198 円）は<b>形が違うので使えない</b></span></td></tr>
+<tr class="swap"><td>6</td><td>線</td><td><span class="swap">双方向ロジックレベル変換 4 チャンネル（BSS138 型）10 個入り</span></td><td>1</td><td class="num">689</td><td class="url">amazon.co.jp/dp/B08FKR6M6D<br>（6 個入り B086WWCJGQ 559 円）</td><td><span class="swap">SS 968 円（1 個）→ 689 円で 10 個。Uno 5V ⇔ カメラ 3.3V。スペア込みで実質 1 個 69 円</span></td></tr>
+<tr><td>7</td><td>電</td><td>XT60 電源スイッチ 15A</td><td>1</td><td class="num">999</td><td class="url">amazon.co.jp/dp/B0B1C88LSM</td><td>電池のすぐ後ろ</td></tr>
+<tr><td>8</td><td>電</td><td>エーモン 防水平型ヒューズホルダー 2889</td><td>1</td><td class="num">598</td><td class="url">amazon.co.jp/dp/B01LCJB2IG</td><td>＋の線だけ</td></tr>
+<tr><td>9</td><td>電</td><td>エーモン 平型ヒューズ 7.5A（5 個入り）3668</td><td>1</td><td class="num">233</td><td class="url">amazon.co.jp/dp/B086YZQ2LY</td><td>ホルダー用</td></tr>
+<tr><td>10</td><td>電</td><td>DROK 降圧コンバーター 5.2V 5A</td><td>2</td><td class="num">1,976</td><td class="url">amazon.co.jp/dp/B09JKHD3SH</td><td>① ラズパイ 4 用（5V 3A 必要）、② カメラ用</td></tr>
+<tr><td>11</td><td>線</td><td>USB-A → USB-C ケーブル 30cm L 字（2 本組）</td><td>2</td><td class="num">1,500</td><td class="url">amazon.co.jp/dp/B07H95NY5Y</td><td>DROK → ラズパイ 4・カメラ、ラズパイ 4 → Uno</td></tr>
+<tr><td>12</td><td>線</td><td>WAGO 221-415 レバー式（10 個入り）</td><td>1</td><td class="num">1,966</td><td class="url">amazon.co.jp/dp/B08LZD581B</td><td>＋用と−用に 1 個ずつ。室内用の残りがあれば不要</td></tr>
+<tr><td>13</td><td>線</td><td>XT60 オス-メス 線つき 14AWG（2 組）</td><td>1</td><td class="num">999</td><td class="url">amazon.co.jp/dp/B0C9CX16P2</td><td>スイッチの後ろの線</td></tr>
+<tr class="swap"><td>14</td><td>線</td><td><span class="swap">金属皮膜抵抗セット 30 種類 各 20 本（600 本・ケース付き）</span></td><td>1</td><td class="num">519</td><td class="url">amazon.co.jp/dp/B09B6NFDS3</td><td><span class="swap">秋月 200 円 → 319 円高くなるが、100kΩ と 33kΩ が両方そろい、I2C の pull-up（4.7kΩ）や pull-down も作る。電池の電圧を測るのにも使う</span></td></tr>
+<tr class="swap"><td>15</td><td>線</td><td><span class="swap">ELEGOO デュポンジャンパー線 120 本（オス-メス・オス-オス・メス-メス）</span></td><td>1</td><td class="num">792</td><td class="url">amazon.co.jp/dp/B06Y48V9DL</td><td><span class="swap">目安 500 円 → 292 円高。20cm 中心。赤黒の線は 18AWG をはんだで継ぐ分に使います</span></td></tr>
+<tr><td class="total" colspan="4">合計（Amazon のみ・15 品）</td><td class="num total">53,138</td><td class="total" colspan="2">約 5.3 万円（前の資料 58,433 円 → <b>5,295 円安</b>・スイッチサイエンス 0 円・秋月 0 円）</td></tr>
+</table>
+<div class="foot">外で遊ぶ AI-CAR（クローラー版）Amazon だけで買う 1/5</div>
+</div>
+
+<!-- ============ PAGE 2 ============ -->
+<div class="page">
+<h2 class="pur">置き換えた 6 品のからくり（同じ物か、何が違ったか）</h2>
+<table>
+<tr><th style="width:15%">品目</th><th style="width:22%">スイッチサイエンス（前）</th><th style="width:22%">Amazon（今回）</th><th style="width:12%">差額</th><th>見分ける所・買うときの注意</th></tr>
+<tr><td>AI カメラ</td><td>Gravity - HUSKYLENS 2<br><span class="url">switch-science.com/products/10885</span></td><td>Gravity: HUSKYLENS 2（DFRobot 正規）<br><span class="url">amazon.co.jp/dp/B0GDXYHVQ5</span></td><td class="num">−4,392</td><td>同じ DFRobot 品（K230・6 TOPS・20+ モデル・Gravity 4P・UART/I2C 対応）。Amazon の方は在庫が薄い（残り 8 点）。箱の中身（M3 ビス・マウント・Gravity 4P 線・電源アダプタ基板）は同じ系列</td></tr>
+<tr><td>9 軸 IMU</td><td>BNO055（STEMMA QT / Qwiic）6,270 円</td><td>BNO055 QT/Qwiic 表記 3,567 円</td><td class="num">−2,703</td><td>チップは同じ BNO055（内部 MCU あり、向き・傾きを直接出す）。<b>「QT / Qwiic」表記を選ぶ</b>。GY-BNO055（2,162〜2,386 円）は 3 ピンヘッダや PH2.0 のことが多く、Qwiic ケーブルがそのまま差さらない。番地 0x28、3〜5V</td></tr>
+<tr><td>Qwiic 線</td><td>Qwiic ケーブル 200mm 273 円</td><td>Qwiic / Stemma QT ケーブルキット 1,741 円</td><td class="num">＋1,468</td><td>コネクタの形が <b>SH1.0（1mm ピッチ 4 ピン）</b>なら OK。Seeed の「GROVE 4 ピン（2.54mm）」は形が違うので差さらない。キットなので 50mm・100mm・200mm・片側むき出しがそろい、IMU 増設や車載延長に使える</td></tr>
+<tr><td>レベル変換</td><td>BSS138 4ch 968 円（1 個）</td><td>双方向 4 ch レベルシフタ 10 個 689 円</td><td class="num">−279</td><td>同じ BSS138 開きドレイン型。<b>両側に抵抗で pull-up が入っている</b>（UART・I2C 用）。5V 側を HV、3.3V 側を LV に接続。10 個あるので紛失・破損の心配なし</td></tr>
+<tr><td>抵抗</td><td>秋月 100kΩ・33kΩ 各 1 本 200 円</td><td>30 種類 × 20 本（600 本）519 円</td><td class="num">＋319</td><td>30 種類のセットには 33kΩ・100kΩ・4.7kΩ が普通入っている（値の一覧を見て確認）。電池分圧（100kΩ＋33kΩ）と I2C pull-up（4.7kΩ×4）を作る</td></tr>
+<tr><td>ジャンパー線</td><td>家にある物・目安 500 円</td><td>ELEGOO 120 本 792 円</td><td class="num">＋292</td><td>オス-メス 40 本が本体の配線に、オス-オス 40 本がbreadboard 実験に、メス-メス 40 本が延長に回る。20cm が扱いやすい</td></tr>
+<tr><td class="total" colspan="3">差額の合計（6 品・Amazon 品が得）</td><td class="num total">−5,295</td><td class="total">Amazon だけで 53,138 円。配送は Prime で 11/11 到着見込み（LiDAR キットは別売りの有时あり）</td></tr>
+</table>
+<h3>Amazon だけでそろえるときの、いちばん大事な注意 5 本</h3>
+<div class="grid">
+<div class="card"><h3>形（コネクタ）が合っているかを表で確認</h3>
+<table>
+<tr><th>品目</th><th>差す先</th><th>Amazon 品の形</th></tr>
+<tr><td>IMU BNO055</td><td>Uno R4 の Qwiic</td><td>QT / Qwiic（SH1.0 4pin）※表記を見て選ぶ</td></tr>
+<tr><td>レベル変換</td><td>Uno ⇔ HUSKYLENS 2</td><td>ピンヘッダ 2 列（HV/LV）＋ GND</td></tr>
+<tr><td>HUSKYLENS 2</td><td>Uno（UART）</td><td>Gravity 4P（箱に線 30cm が入る）</td></tr>
+<tr><td>抵抗・ジャンパー</td><td>ブレッドボード・はんだ</td><td>リード線・オスメス DuPont</td></tr>
+</table></div>
+<div class="card"><h3>発注の順番（安い所から・届き順に作る）</h3>
+<ul>
+<li><b>①今すぐ</b>：No 7〜15（電源・線・抵抗・ジャンパー・レベル変換）＝ 7,844 円。家の中でのラジコン作りが進む（DROK と USB 線は 1 個・1 組分だけ）</li>
+<li><b>②③用</b>：No 3・4・5（カメラ・IMU・Qwiic 線）＝ 20,463 円。カメラは在庫が薄いうちに押さえる</li>
+<li><b>④地図用</b>：No 1・2（LiDAR・GPS）＋ DROK 2 個目・USB 線 2 組目＝ 24,142 円。①〜③が動いてからでよい</li>
+</ul></div>
+<div class="card"><h3>Amazon 品で気をつける所</h3>
+<ul>
+<li>IMU と Qwiic 線は出品者が中華系のことが多く、<b>届いたらコネクタの形と裏の抵抗を写真で確認</b>（抵抗が無いと I2C が動かない）</li>
+<li>レベル変換は 10 個入り。開きドレインなので <b>5V 側と 3.3V 側の両方に電源が必要</b></li>
+<li>抵抗セットの値の一覧に 33kΩ と 100kΩ があるか、届く前に商品画像で確認</li>
+<li>LiDAR キットは変換基板・USB 線・取付金具が箱に入っているかを商品画像で確認（入っていない品がある）</li>
+<li>「Amazon 販売・Amazon 配送」の物を選ぶ（不良の交換が早い）</li>
+</ul></div>
+</div>
+<div class="foot">外で遊ぶ AI-CAR（クローラー版）Amazon だけで買う 2/5</div>
+</div>
+
+<!-- ============ PAGE 3 ============ -->
+<div class="page">
+<h2 class="blue">持っている物・注文した物（変わっていない所）</h2>
+<table>
+<tr><th style="width:42%">部品</th><th style="width:26%">買った所</th><th class="num" style="width:9%">円</th><th>役割・確かめる所</th></tr>
+<tr><td>Hiwonder クローラー車体 DPC-XGL2（モーター 2 個・モーター基板つき）</td><td>Amazon <span class="url">/dp/B0CTK7YHQK</span></td><td class="num">22,300</td><td>足。モーター基板は SA8870C（5〜15V、1ch 2A・最大 2.5A、5V 1A 出力、逆さ保護あり、I2C）</td></tr>
+<tr><td>Arduino Uno R4 WiFi</td><td>Amazon <span class="url">/dp/B0C8V88Z9D</span></td><td class="num">6,710</td><td>足と安全。VIN 6〜24V、Qwiic（3.3V）、LED 12×8、Wi-Fi</td></tr>
+<tr><td>リポ 3S 11.1V 10000mAh 80C（2 個入りの 1 個）</td><td>室内 AI-CAR で購入中 <span class="url">/dp/B0HBWQDVC9</span></td><td class="num">—</td><td>111Wh、580g、XT60・XH4。⾞体は約 3.2kg 見込み</td></tr>
+<tr><td>リポ充電器（ハイテック X2 AC プラス 200）・燃えにくい袋・リポアラーム</td><td>室内 AI-CAR と共用</td><td class="num">—</td><td>バランス充電は人が見ている所で</td></tr>
+<tr><td>超⾳波センサー HC-SR04 ×2</td><td>持っている</td><td class="num">—</td><td>前の左・右（15° 外向き）。無かったら Amazon に 2 個組あり</td></tr>
+<tr><td>ラズパイ 4（RAM 4GB 以上）・microSD 64GB・ファン付きケース</td><td>持っている（RAM を確かめる）</td><td class="num">—</td><td>頭。Ubuntu 24.04 ＋ ROS 2 Jazzy。5V 3A 必要（DROK 2 個目）</td></tr>
+<tr><td>スマホ・3D プリンター</td><td>持っている</td><td class="num">—</td><td>地図表示・行き先・止まるボタン／カメラ台・ふた・LiDAR 台</td></tr>
+</table>
+<h2 class="org">買う順番（Amazon だけで・金額つき）</h2>
+<table>
+<tr><th style="width:8%">段階</th><th style="width:34%">できること</th><th style="width:22%">買う物（No）</th><th class="num" style="width:9%">この段階の円</th><th>めやすの期間</th></tr>
+<tr><td>① ラジコン</td><td>スマホのブラウザで動かす。エンコーダーでまっすぐ走る。LED に顔と電池</td><td>7〜15（電源・線・抵抗・ジャンパー・レベル変換・DROK 1 個目・USB 線 1 組目）</td><td class="num">7,844</td><td>配線 2 日・プログラム 3 日</td></tr>
+<tr><td>② 安全</td><td>障害物をよける・傾きすぎたら止まる・Wi-Fi が切れたら止まる・ラズパイから 0.5 秒連絡がなければ止まる</td><td>4、5（超⾳波は持っている）</td><td class="num">5,308</td><td>1 週間</td></tr>
+<tr><td>③ AI</td><td>物を覚えて自分で探す・見つけたら近づいて止まる</td><td>3、6</td><td class="num">15,844</td><td>1 週間（屋外で学習）</td></tr>
+<tr><td>④ 地図</td><td>ラズパイ 4 ＋ LiDAR で地図を作る（slam_toolbox）。行き先を決めると障害物をよけて行く（Nav2）。GPS で公園の中の場所を知る</td><td>1、2、10（2 個目）、11（2 組目）</td><td class="num">24,142</td><td>2 週間（屋外で地図）</td></tr>
+<tr><td class="total" colspan="3">4 段階の合計（Amazon のみ）</td><td class="num total">53,138</td><td class="total">①→④ の順に止めないで作る。④ は家の中で地図作り（LiDAR を回す）から始める</td></tr>
+</table>
+<div class="note">④ の LiDAR（STL-27L）は <b>日光 60,000 lux まで</b>。真夏の直射日光（約 10 万 lux）では点が乱れる見込み → 朝夕の走行、木陰の多い公園で練習。GPS は ±2〜5m なので「公園の中の場所」には使えても「歩道の上の 10cm」は使えない → 地図の中の自分の位置は LiDAR ＋ エンコーダー＋IMU で決める（GPS は地図の外側の目印）。</div>
+<div class="foot">外で遊ぶ AI-CAR（クローラー版）Amazon だけで買う 3/5</div>
+</div>
+
+<!-- ============ PAGE 4 ============ -->
+<div class="page">
+<h2 class="blue">Amazon 品が⾞の中に入る所（電源と信号の形）</h2>
+<p class="lead">前の資料のままだが、<span class="swap">置き換えた 6 品</span>の場所を決めた形にしています。赤＝＋、黒＝−、細＝信号。</p>
+<svg viewBox="0 0 1000 205" width="1000" height="205">
+  <defs><marker id="a4" markerWidth="9" markerHeight="9" refX="7" refY="4" orient="auto"><path d="M0,0 L9,4 L0,8 z" fill="#546e7a"/></marker></defs>
+  <g font-size="10.5">
+    <!-- power side -->
+    <text x="14" y="16" font-size="12" fill="#0d47a1">電源（前と同じ）</text>
+    <rect x="14" y="24" width="104" height="34" rx="4" fill="#43a047"/><text x="22" y="40" fill="#fff">リポ 3S 10000</text><text x="22" y="52" fill="#fff">mAh（XT60）</text>
+    <rect x="132" y="24" width="76" height="34" rx="4" fill="#f9a825"/><text x="140" y="40">XT60 スイッチ</text><text x="140" y="52">15A</text>
+    <rect x="222" y="24" width="72" height="34" rx="4" fill="#ef5350"/><text x="230" y="40">ヒューズ</text><text x="230" y="52">7.5A（＋のみ）</text>
+    <rect x="308" y="24" width="86" height="34" rx="4" fill="#8e24aa"/><text x="316" y="40">WAGO ＋／−</text><text x="316" y="52">221-415 ×2</text>
+    <g stroke="#546e7a" stroke-width="2" fill="none"><path d="M118,41 L132,41" marker-end="url(#a4)"/><path d="M208,41 L222,41" marker-end="url(#a4)"/><path d="M294,41 L308,41" marker-end="url(#a4)"/>
+      <path d="M351,58 L351,76 L96,76 L96,92" /><path d="M351,76 L262,76 L262,92"/><path d="M351,76 L560,76 L560,92"/><path d="M351,76 L770,76 L770,92"/></g>
+    <rect x="24" y="92" width="146" height="42" rx="4" fill="#78909c"/><text x="32" y="110">モーター基板（Hiwonder）</text><text x="32" y="124">Power supply ＋／− 5〜15V</text>
+    <rect x="196" y="92" width="132" height="42" rx="4" fill="#00897b"/><text x="204" y="110" fill="#fff">DROK ① 5V 3A〜</text><text x="204" y="124" fill="#fff">→ ラズパイ 4（USB-C）</text>
+    <rect x="486" y="92" width="150" height="42" rx="4" fill="#00897b"/><text x="494" y="110" fill="#fff">DROK ② 5.2V 5A</text><text x="494" y="124" fill="#fff">→ HUSKYLENS 2・LiDAR・IMU</text>
+    <rect x="700" y="92" width="140" height="42" rx="4" fill="#1e88e5"/><text x="708" y="110" fill="#fff">Uno R4 WiFi</text><text x="708" y="124" fill="#fff">VIN（6〜24V）／GND</text>
+    <text x="14" y="150">電池の電圧を測る：＋ → 100kΩ → A0、A0 → 33kΩ → GND（12.6V で A0＝3.1V）※100kΩ・33kΩ は 600 本セットから</text>
+    <text x="14" y="165">I2C の pull-up：SDA・SCL に 4.7kΩ を 1 本ずつ（600 本セットから）※IMU 基板に内蔵のことが多い→不要なら外す</text>
+    <text x="14" y="180">電気の合計（見込み）：モーター 0.2A・カメラ 0.3A・LiDAR 0.29A・ラズパイ 4 最大 3A・Uno・センサー 0.2A → 最大 約 4.5A（ヒューズ 7.5A で守る）</text>
+    <text x="14" y="196">10000mAh で約 3.5〜5 時間（ラズパイ 4 を動かすぶんを引く）</text>
+  </g>
+</svg>
+<svg viewBox="0 0 1000 205" width="1000" height="205">
+  <g font-size="10.5">
+    <text x="14" y="16" font-size="12" fill="#0d47a1">信号（置き換え品が⾞の中でつながる所）</text>
+    <rect x="14" y="24" width="150" height="58" rx="4" fill="#1e88e5"/><text x="22" y="40" fill="#fff">Arduino Uno R4 WiFi</text><text x="22" y="54" fill="#fff">D0/D1 UART・D2〜D5 超音波</text><text x="22" y="68" fill="#fff">A0 電圧・Qwiic・SDA/SCL</text>
+    <rect x="220" y="24" width="130" height="46" rx="4" fill="#ffb300"/><text x="228" y="40">レベル変換 4ch 10 個</text><text x="228" y="54">HV=5V ／ LV=3.3V</text><text x="228" y="66">（TX・RX 2 本を使う）</text>
+    <rect x="410" y="24" width="150" height="46" rx="4" fill="#ff9800"/><text x="418" y="40" fill="#fff">HUSKYLENS 2（置き換え）</text><text x="418" y="54" fill="#fff">Gravity 4P・UART・箱の線 30cm</text><text x="418" y="66" fill="#fff">電気は DROK ② の USB-A→C</text>
+    <rect x="220" y="92" width="130" height="40" rx="4" fill="#26a69a"/><text x="228" y="108" fill="#fff">IMU BNO055（置き換え）</text><text x="228" y="122" fill="#fff">Qwiic ケーブルキット 1 本</text>
+    <rect x="410" y="92" width="150" height="40" rx="4" fill="#78909c"/><text x="418" y="108" fill="#fff">モーター基板（Hiwonder 4ch）</text><text x="418" y="122" fill="#fff">IIC port（SDA・SCL・GND）</text>
+    <rect x="620" y="24" width="150" height="46" rx="4" fill="#5e35b1"/><text x="628" y="40" fill="#fff">ラズパイ 4（頭）</text><text x="628" y="54" fill="#fff">LiDAR・GPS は USB</text><text x="628" y="66" fill="#fff">Uno へ USB ケーブルで命令・数字</text>
+    <rect x="620" y="92" width="150" height="40" rx="4" fill="#455a64"/><text x="628" y="108" fill="#fff">LiDAR D800（STL-27L）</text><text x="628" y="122" fill="#fff">ふたのいちばん上・360° 回る</text>
+    <rect x="820" y="92" width="140" height="40" rx="4" fill="#37474f"/><text x="828" y="108" fill="#fff">GPS VK-162</text><text x="828" y="122" fill="#fff">磁石でふたの上・USB</text>
+    <g stroke="#546e7a" stroke-width="2" fill="none">
+      <path d="M164,40 L220,40" marker-end="url(#a4)"/><path d="M350,47 L410,47" marker-end="url(#a4)"/>
+      <path d="M164,60 L192,60 L192,112 L220,112" marker-end="url(#a4)"/>
+      <path d="M164,72 L184,72 L184,132 L485,132 L485,132" marker-end="url(#a4)"/>
+      <path d="M620,47 L560,47" marker-end="url(#a4)"/>
+      <path d="M695,70 L695,92" marker-end="url(#a4)"/>
+      <path d="M770,112 L820,112" marker-end="url(#a4)"/>
+    </g>
+    <text x="170" y="34" fill="#2e7d32">TX・RX（緑・白）</text>
+    <text x="170" y="126" fill="#1565c0">SDA・SCL・GND（青・黄・黒）</text>
+    <text x="230" y="150" fill="#37474f">Qwiic 線（1mm 4pin）で IMU ⇔ Uno の Qwiic。モーター基板の I2C は Uno の SDA・SCL に枝分かれでつなぐ</text>
+    <text x="640" y="150" fill="#37474f">LiDAR と GPS は ラズパイ 4 の USB だけ（Uno を通さない）</text>
+    <text x="14" y="172" fill="#c62828">置き換え品 6 つの場所：レベル変換＝ Uno とカメラの間／IMU＝ Uno の Qwiic／Qwiic 線＝ IMU につける／抵抗セット＝ 電池分圧と I2C pull-up／ジャンパー線＝ 試作と延長／カメラ＝ ふたの前の台</text>
+    <text x="14" y="188" fill="#37474f">つなぐ順番：スイッチを切る → − の線 → ＋ の線 → テスターで WAGO ＋ が 11〜12.6V → ラズパイの電源を入れる → Uno を USB でつなぐ前にスイッチを入れる</text>
+  </g>
+</svg>
+<div class="foot">外で遊ぶ AI-CAR（クローラー版）Amazon だけで買う 4/5</div>
+</div>
+
+<!-- ============ PAGE 5 ============ -->
+<div class="page">
+<h2 class="red">買う前に決めること・届いたら確かめること</h2>
+<div class="grid">
+<div class="card"><h3>発注前で確かめる（15 品・Amazon）</h3>
+<ul>
+<li>No 3 HUSKYLENS 2：<b>残り 8 点（11/8）</b>。買うなら今。公式（DFRobot 表記）かを確認</li>
+<li>No 4 BNO055：商品名に「QT / Qwiic」があるか。写真に 4pin のコネクタが写っているか</li>
+<li>No 5 Qwiic 線：コネクタが SH1.0（1mm）か。Seeed の GROVE（2.54mm）は不可</li>
+<li>No 6 レベル変換：10 個入りで 689 円。両側電源式（HV・LV に VCC が必要）</li>
+<li>No 14 抵抗：30 種の値の一覧に 33kΩ・100kΩ・4.7kΩ があるか（画像に表がある）</li>
+<li>No 1 LiDAR キット：変換基板・USB 線・取付金具が同梱か（品により異なる）</li>
+<li>No 2 GPS VK-162：USB のみ。u-blox 7 世代は古いが ±2〜5m なので外では十分</li>
+</ul></div>
+<div class="card"><h3>届いたら確かめる（前の資料からの続き）</h3>
+<ul>
+<li>モーター基板「Power supply port」の形（ネジ端子かコネクタか）→ 写真で見て線の付け方を決める</li>
+<li>リポの XT60 がオスかメスか → スイッチの向きを合わせる</li>
+<li>HUSKYLENS 2 が 5V の信号のままで大丈夫か → 大丈夫ならレベル変換は使わなくてよい（10 個あるので無駄にならない）</li>
+<li>IMU（中華系 BNO055）の I2C 番地が 0x28 か、pull-up が付いているか → テスターと見本プログラムで確認</li>
+<li>LiDAR の窓（青い部分）がふたの中で 360° 見えるか（柱・配線が写りこまないか）</li>
+<li>純正履帯の円周・幅（mm）→ 砂利で滑るならゴム履帯（円周 約 92cm・幅 約 4.1cm・2,059 円／amazon.co.jp/dp/B0HD413MTR）に打ち替え ※Amazon 品</li>
+</ul></div>
+</div>
+<div class="grid" style="margin-top:6px">
+<div class="card"><h3>足し算の案（砂利で遊ぶなら追加・全部 Amazon）</h3>
+<table>
+<tr><th style="width:38%">品目</th><th class="num" style="width:12%">円</th><th>Amazon</th></tr>
+<tr><td>ゴム製 戦車履帯（滑り止め・円周 約 92cm 幅 約 4.1cm）</td><td class="num">2,059</td><td class="url">/dp/B0HD413MTR</td></tr>
+<tr><td>ACS712 5A 電流センサー（2 個組）＝ボールを押した検知・失速検知</td><td class="num">749</td><td class="url">/dp/B07KD3BWBK</td></tr>
+<tr><td>サッカーボール 3 号（赤・黄）＋ 反射テープ（ボールに巻く）</td><td class="num">2,100</td><td class="url">/dp/B0F4DGTQCS ＋ 反射テープ</td></tr>
+<tr><td class="total" colspan="2">追加 4,908 円（予備 ESP32-CAM 不要・カメラは HUSKYLENS 2 で足ります）</td><td class="total">Amazon 合計 58,046 円（約 5.8 万円）</td></tr>
+</table>
+<div class="ok">追加品を入れても <b>全部 Amazon のみ</b>。家の中での作業分（抵抗・ジャンパー・レベル変換・Qwiic 線）は 1 回そろえれば次の⾞にも使えます。</div></div>
+<div class="card"><h3>安全のきまり（外で遊ぶ・前と同じ）</h3>
+<ul>
+<li>人が前に来たら必ず止まる（超音波 30cm・スマホの「止まる」ボタン・傾き 25°・ラズパイ 0.5 秒無通信）</li>
+<li>速さは人が歩くより遅く（時速 1.5km 未満）。⾞重 約 3.2kg。人にボールが当たる距離は 3m 以上</li>
+<li>走る所を「人の来ない所」と決める。公道は走らせない。公園は占用の許可を見る</li>
+<li>走前行動：履帯の増し締め・電池 11.5V 以上・ヒューズ確認・LiDAR 窓の拭き・カメラ台のねじの増し締め</li>
+<li>充電は人が見ている所で・燃えにくい袋の中で。膨らんだ電池は使わない</li>
+</ul></div>
+</div>
+<div class="ok" style="margin-top:5px"><b>まとめ</b>：スイッチサイエンスと秋月で買っていた 6 品（HUSKYLENS 2・BNO055・Qwiic 線・レベル変換・抵抗・ジャンパー）は、<b>Amazon の同じ品（または同格の品）でそろえられて、合計 53,138 円（5,295 円安）</b>になりました。置き換えで形が変わるのは Qwiic 線のコネクタ（SH1.0）と IMU の型だけなので、発注前に上の 5 本を見てください。追加品（ゴム履帯・電流センサー・ボール 3 号）も全部 Amazon です。</div>
+<div class="foot">外で遊ぶ AI-CAR（クローラー版）Amazon だけで買う 5/5</div>
+</div>
+
+</body>
+</html>

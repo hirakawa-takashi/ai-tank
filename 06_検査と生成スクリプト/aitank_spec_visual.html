@@ -1,0 +1,1031 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>AI-タンク 仕様書 図解版</title>
+<style>
+  @page { size: A4; margin: 0; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; font-family: "Meiryo", "Yu Gothic", sans-serif; color: #1b2733; }
+  .page {
+    width: 210mm; height: 296.5mm; overflow: hidden;
+    page-break-after: always; position: relative; background: #ffffff;
+    padding: 12mm 13mm 14mm 13mm;
+  }
+  .page:last-child { page-break-after: auto; }
+
+  /* ---------- 見出し ---------- */
+  .head { display: flex; align-items: center; gap: 4mm; margin-bottom: 5mm; }
+  .head .num {
+    flex: 0 0 auto; width: 12mm; height: 12mm; border-radius: 3mm;
+    display: flex; align-items: center; justify-content: center;
+    color: #fff; font-size: 17pt; font-weight: bold;
+  }
+  .head h2 { margin: 0; font-size: 15.5pt; }
+  .head .sub { font-size: 8.5pt; color: #6a7787; margin-top: 0.5mm; }
+  .foot {
+    position: absolute; bottom: 6mm; left: 13mm; right: 13mm;
+    display: flex; justify-content: space-between; font-size: 7.5pt; color: #93a1b0;
+    border-top: 0.4mm solid #e3eaf2; padding-top: 1.5mm;
+  }
+
+  /* ---------- 共通部品 ---------- */
+  .note {
+    border-radius: 2.5mm; padding: 2.5mm 3.5mm; font-size: 8.5pt; line-height: 1.55;
+    margin-top: 3mm;
+  }
+  .note.warn { background: #fff6e8; border-left: 1.5mm solid #e8590c; }
+  .note.safe { background: #eef7f1; border-left: 1.5mm solid #2e8b57; }
+  .note.info { background: #eef4fb; border-left: 1.5mm solid #2472a8; }
+  .cards { display: flex; gap: 3.5mm; flex-wrap: wrap; }
+  .card {
+    flex: 1 1 0; border-radius: 3mm; padding: 3.5mm; font-size: 8.5pt; line-height: 1.5;
+    background: #f7f9fb; border-top: 1.5mm solid #2472a8;
+  }
+  .card h3 { margin: 0 0 1.5mm 0; font-size: 10.5pt; }
+  .card ul { margin: 0; padding-left: 4.5mm; }
+  .card li { margin-bottom: 0.8mm; }
+
+  table { border-collapse: collapse; width: 100%; font-size: 8.5pt; }
+  th, td { border: 0.3mm solid #d8e0ea; padding: 1.6mm 2.2mm; text-align: left; vertical-align: top; }
+  th { color: #fff; font-weight: bold; }
+  td.c, th.c { text-align: center; }
+  tr:nth-child(even) td { background: #f4f8fc; }
+
+  .tag { display: inline-block; border-radius: 1.5mm; color: #fff; font-size: 7.5pt; padding: 0.3mm 1.8mm; font-weight: bold; }
+
+  /* ---------- 表紙 ---------- */
+  .cover { background: linear-gradient(135deg, #0e2a44 0%, #16324a 45%, #2472a8 100%); color: #fff; padding: 0; }
+  .cover .inner { padding: 26mm 16mm 0 16mm; }
+  .cover .kicker { font-size: 10pt; letter-spacing: 0.3em; color: #9fd0f5; margin-bottom: 4mm; }
+  .cover h1 { font-size: 34pt; margin: 0 0 3mm 0; line-height: 1.25; }
+  .cover .lead { font-size: 10.5pt; color: #d7e8f7; line-height: 1.7; margin-bottom: 9mm; }
+  .stats { display: flex; gap: 4mm; margin-bottom: 8mm; }
+  .stat {
+    flex: 1; background: rgba(255,255,255,0.12); border-radius: 3mm;
+    padding: 4mm; text-align: center; border-top: 1.2mm solid;
+  }
+  .stat .big { font-size: 16pt; font-weight: bold; }
+  .stat .small { font-size: 8pt; color: #cfe3f4; margin-top: 1mm; line-height: 1.4; }
+  .cover .statusbox {
+    background: rgba(255,255,255,0.94); color: #1b2733; border-radius: 3mm;
+    padding: 5mm 6mm; font-size: 9pt;
+  }
+  .cover .statusbox h3 { margin: 0 0 2.5mm 0; font-size: 11.5pt; color: #16324a; }
+  .cover .foot { color: #8fb4d4; border-top-color: rgba(255,255,255,0.25); }
+  .pill { display: inline-block; border-radius: 99px; padding: 0.6mm 3mm; font-size: 8pt; font-weight: bold; color: #fff; margin-right: 1.5mm; }
+
+  .legend { display: flex; gap: 5mm; font-size: 8pt; margin-top: 2mm; flex-wrap: wrap; }
+  .legend span { display: inline-flex; align-items: center; gap: 1.5mm; }
+  .swatch { display: inline-block; width: 7mm; height: 1.2mm; border-radius: 1mm; }
+
+  .steps { counter-reset: st; margin: 0; padding: 0; list-style: none; }
+  .steps li {
+    counter-increment: st; position: relative; padding-left: 9mm; margin-bottom: 2.2mm;
+    font-size: 8.5pt; line-height: 1.55;
+  }
+  .steps li::before {
+    content: counter(st); position: absolute; left: 0; top: 0.3mm;
+    width: 6.5mm; height: 6.5mm; border-radius: 50%; background: #e8590c; color: #fff;
+    display: flex; align-items: center; justify-content: center; font-size: 9pt; font-weight: bold;
+  }
+  code { font-family: "MS Gothic", monospace; background: #f0f4f8; border-radius: 1mm; padding: 0 1mm; font-size: 8pt; }
+  pre code { background: transparent; color: inherit; padding: 0; font-size: inherit; }
+  pre {
+    background: #10233a; color: #d9e6f2; border-radius: 2.5mm; padding: 3mm 4mm;
+    font-family: "MS Gothic", monospace; font-size: 7.8pt; line-height: 1.6; overflow: hidden;
+  }
+</style>
+</head>
+<body>
+
+<!-- ================= P1 表紙 ================= -->
+<div class="page cover">
+  <div class="inner">
+    <div class="kicker">屋外 AI-CAR（履帯シャーシ）</div>
+    <h1>AI-タンク<br>仕様書 図解版</h1>
+    <div class="lead">
+      屋外（砂利・広場）で地図を作り、自分で走り、覚えさせた物を探しに行く履帯（タンク）シャーシの AI-CAR。<br>
+      ゴールポストにボールを押し込んで得点します。本文は仕様書 v1.6（2026-12-07）に 1 階実測（2026-12-23）を反映した内容です。
+    </div>
+    <div class="stats">
+      <div class="stat" style="border-color:#ffb84d"><div class="big" style="color:#ffd28a">約 7.8 万円</div><div class="small">17 品（16品＋リポ）の合計<br>16品だけで ¥72,763</div></div>
+      <div class="stat" style="border-color:#69db7c"><div class="big" style="color:#9df2ab">約 3.0 kg</div><div class="small">車体 1.9 kg ＋ 積載<br>稼働時間の見込み 1.5〜2 時間</div></div>
+      <div class="stat" style="border-color:#74c0fc"><div class="big" style="color:#a5d8ff">4 段階</div><div class="small">① ラジコン → ② 安全<br>→ ③ AI → ④ 地図で自動運転</div></div>
+      <div class="stat" style="border-color:#ff8787"><div class="big" style="color:#ffc9c9">270×193×231</div><div class="small">大きさ（mm）<br>2段・アルミ 2mm・ばね8本</div></div>
+    </div>
+    <div class="statusbox">
+      <h3>現在の状況（2026-12-23 時点）</h3>
+      <span class="pill" style="background:#2e8b57">設計 確定済み</span>
+      <span class="pill" style="background:#2e8b57">車体・リポ 購入済み</span>
+      <span class="pill" style="background:#2e8b57">D435 購入済み</span>
+      <span class="pill" style="background:#2e8b57">1 階実測 反映済み</span>
+      <span class="pill" style="background:#e8590c">実測（Phase 0）残り 未着手</span>
+      <span class="pill" style="background:#e8590c">ソフト 未作成</span>
+      <div style="margin-top:3mm">
+        <b>次の一手:</b> ① Phase 0 実測の残り（チェックシートを埋める） → ② 実測値を反映して v1.7 へ。<br>
+        構成・接続・電源・BOM・安全・段階計画・ゴール入れ（10節）は v1.1（2026-11-10）で確定済み。
+      </div>
+    </div>
+  </div>
+  <div class="foot"><span>AI-タンク 仕様書 図解版（出典: v1.6 / 2026-12-07 ＋ 1 階実測 2026-12-23）</span><span>— 1 —</span></div>
+</div>
+
+<!-- ================= P2 ねらいと役割分担 ================= -->
+<div class="page">
+  <div class="head">
+    <div class="num" style="background:#2472a8">1</div>
+    <div><h2>ねらいと役割分担</h2><div class="sub">頭・足・目・電源を分けて、どれが止まっても安全に止まる</div></div>
+  </div>
+
+  <p style="font-size:9.5pt;line-height:1.7;margin-top:0">
+    外で地図を作って自分で走り、HUSKYLENS 2 に覚えさせた物を探しに行くことをねらいとします。
+    <b style="color:#7048e8">頭はラズパイ 4</b>（地図と道決め）、<b style="color:#c0392b">足と安全は Arduino Uno R4 WiFi</b>、
+    <b style="color:#e8590c">足まわりは Hiwonder の履帯シャーシ</b>です。
+    ラズパイ 4 が止まっても、Uno が <b>0.5 秒</b>で車を止めます。
+  </p>
+
+  <div class="cards">
+    <div class="card" style="border-color:#7048e8;background:#f6f3ff">
+      <h3 style="color:#7048e8">🧠 頭 — ラズパイ 4</h3>
+      <ul>
+        <li>Ubuntu 24.04 ＋ ROS 2 Jazzy</li>
+        <li>LiDAR で地図（slam_toolbox）</li>
+        <li>行き先までの道（Nav2）</li>
+        <li>場所の合わせ込み（エンコーダ＋IMU＋GPS の robot_localization）</li>
+        <li>スマホ画面・録画・Tailscale</li>
+      </ul>
+    </div>
+    <div class="card" style="border-color:#c0392b;background:#fdf3f2">
+      <h3 style="color:#c0392b">🦵 足と安全 — Uno R4 WiFi</h3>
+      <ul>
+        <li>ラズパイの命令でモーターを回す</li>
+        <li>エンコーダの数を返す</li>
+        <li>前方 30cm の物・傾き 25° で停止</li>
+        <li>0.5 秒の通信断で停止</li>
+        <li>スマホの「止まる」で停止</li>
+      </ul>
+    </div>
+    <div class="card" style="border-color:#2e8b57;background:#f2faf5">
+      <h3 style="color:#2e8b57">👀 目 — センサー</h3>
+      <ul>
+        <li><b>HUSKYLENS 2</b>: 物を覚えて、見つけたら近づいて止まる（UART ＋レベル変換 3.3V）</li>
+        <li><b>D435</b>: 距離と地形（段差・穴）を読む（USB 3.0・11節）</li>
+        <li><b>LiDAR STL-27L</b>: 0.03〜25m（黒 10m）・日光 60k lux まで</li>
+        <li><b>GPS VK-162</b>・<b>IMU BNO055</b>・<b>超音波 ×2</b></li>
+      </ul>
+    </div>
+    <div class="card" style="border-color:#e8590c;background:#fff8f0">
+      <h3 style="color:#e8590c">⚙️ 足まわりと電源</h3>
+      <ul>
+        <li>Hiwonder 4ch モーター基板（I2C 番地 0x34）</li>
+        <li>12V ギアードモーター ×2（JGB3865・ホールエンコーダ付）</li>
+        <li>リポ 3S 5200mAh（57.7Wh・XT60）</li>
+        <li>ヒューズ 7.5A ＋ DROK 降圧 ×2</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="note info" style="margin-top:5mm">
+    <b>設計のポイント:</b> 「考える」と「止める」を別の機器に分けておく。
+    頭（ラズパイ）がフリーズしても、足（Uno）がセンサー断で 0.5 秒以内に止めるフェイルセーフを第一にしています。
+  </div>
+
+  <div class="foot"><span>AI-タンク 仕様書 図解版</span><span>— 2 —</span></div>
+</div>
+
+<!-- ================= P3 全体のつながり ================= -->
+<div class="page">
+  <div class="head">
+    <div class="num" style="background:#7048e8">2</div>
+    <div><h2>全体のつながり（図）</h2><div class="sub">赤＝電気・安全系　青＝I2C　緑＝UART　紫＝USB　点線＝Wi-Fi</div></div>
+  </div>
+
+  <svg viewBox="0 0 720 490" style="width:100%;height:auto">
+    <defs>
+      <marker id="ar" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0,0 L7,3 L0,6 Z" fill="#556"/></marker>
+    </defs>
+
+    <!-- 電源の連鎖（左） -->
+    <rect x="14" y="16" width="118" height="46" rx="8" fill="#ffe8cc" stroke="#e8590c" stroke-width="2"/>
+    <text x="73" y="35" text-anchor="middle" font-size="12" font-weight="bold" fill="#8a4b08">リポ 3S 5200mAh</text>
+    <text x="73" y="51" text-anchor="middle" font-size="10" fill="#8a4b08">11.1V・XT60</text>
+
+    <line x1="73" y1="62" x2="73" y2="86" stroke="#c0392b" stroke-width="3"/>
+    <rect x="14" y="86" width="118" height="40" rx="8" fill="#ffe3e3" stroke="#c0392b" stroke-width="2"/>
+    <text x="73" y="103" text-anchor="middle" font-size="11" font-weight="bold" fill="#a02b1e">XT60 スイッチ 15A</text>
+    <text x="73" y="118" text-anchor="middle" font-size="9" fill="#a02b1e">物理キル</text>
+
+    <line x1="73" y1="126" x2="73" y2="150" stroke="#c0392b" stroke-width="3"/>
+    <rect x="14" y="150" width="118" height="40" rx="8" fill="#ffe3e3" stroke="#c0392b" stroke-width="2"/>
+    <text x="73" y="167" text-anchor="middle" font-size="11" font-weight="bold" fill="#a02b1e">ヒューズ 7.5A</text>
+    <text x="73" y="182" text-anchor="middle" font-size="9" fill="#a02b1e">＋の線だけ</text>
+
+    <line x1="73" y1="190" x2="73" y2="214" stroke="#c0392b" stroke-width="3"/>
+    <rect x="14" y="214" width="118" height="40" rx="8" fill="#ffe3e3" stroke="#c0392b" stroke-width="2"/>
+    <text x="73" y="231" text-anchor="middle" font-size="11" font-weight="bold" fill="#a02b1e">WAGO ＋／− ×2</text>
+    <text x="73" y="246" text-anchor="middle" font-size="9" fill="#a02b1e">− は5本とも集合</text>
+
+    <!-- 配電バー（赤） -->
+    <line x1="132" y1="234" x2="176" y2="234" stroke="#c0392b" stroke-width="3"/>
+    <line x1="176" y1="120" x2="176" y2="330" stroke="#c0392b" stroke-width="3"/>
+
+    <!-- 分岐1: DROK① → ラズパイ -->
+    <line x1="176" y1="120" x2="214" y2="120" stroke="#c0392b" stroke-width="2.5"/>
+    <rect x="214" y="94" width="128" height="52" rx="8" fill="#fff0e0" stroke="#e8590c" stroke-width="2"/>
+    <text x="278" y="115" text-anchor="middle" font-size="11" font-weight="bold" fill="#8a4b08">DROK ①</text>
+    <text x="278" y="131" text-anchor="middle" font-size="9.5" fill="#8a4b08">5.2V→5.0V に調整</text>
+    <line x1="342" y1="120" x2="376" y2="120" stroke="#c0392b" stroke-width="2.5"/>
+
+    <rect x="376" y="86" width="170" height="68" rx="8" fill="#f3f0ff" stroke="#7048e8" stroke-width="2.5"/>
+    <text x="461" y="106" text-anchor="middle" font-size="12" font-weight="bold" fill="#5f3dc4">ラズパイ 4（頭）</text>
+    <text x="461" y="122" text-anchor="middle" font-size="9.5" fill="#5f3dc4">Ubuntu 24.04＋ROS 2 Jazzy</text>
+    <text x="461" y="137" text-anchor="middle" font-size="9.5" fill="#5f3dc4">地図・道・スマホ画面</text>
+
+    <!-- 分岐2: DROK② → HUSKYLENS -->
+    <line x1="176" y1="191" x2="214" y2="191" stroke="#c0392b" stroke-width="2.5"/>
+    <rect x="214" y="168" width="128" height="46" rx="8" fill="#fff0e0" stroke="#e8590c" stroke-width="2"/>
+    <text x="278" y="186" text-anchor="middle" font-size="11" font-weight="bold" fill="#8a4b08">DROK ② 5V 5A</text>
+    <text x="278" y="202" text-anchor="middle" font-size="9" fill="#8a4b08">HUSKYLENS 2 専用</text>
+    <line x1="342" y1="191" x2="376" y2="191" stroke="#c0392b" stroke-width="2.5"/>
+    <rect x="376" y="168" width="140" height="46" rx="8" fill="#ebfaf0" stroke="#2e8b57" stroke-width="2.5"/>
+    <text x="446" y="186" text-anchor="middle" font-size="10.5" font-weight="bold" fill="#1f6b43">HUSKYLENS 2（探索役）</text>
+    <text x="446" y="202" text-anchor="middle" font-size="9" fill="#1f6b43">物を覚えて探す・AI カメラ</text>
+
+    <!-- 分岐3: VIN → Uno -->
+    <line x1="176" y1="290" x2="376" y2="290" stroke="#c0392b" stroke-width="2.5"/>
+    <text x="182" y="282" font-size="9" fill="#a02b1e">VIN 6〜24V（Uno へ）</text>
+    <rect x="376" y="274" width="170" height="64" rx="8" fill="#ffe3e3" stroke="#c0392b" stroke-width="2.5"/>
+    <text x="461" y="294" text-anchor="middle" font-size="12" font-weight="bold" fill="#a02b1e">Uno R4 WiFi（足と安全）</text>
+    <text x="461" y="310" text-anchor="middle" font-size="9.5" fill="#a02b1e">命令でモーター・数を返す</text>
+    <text x="461" y="325" text-anchor="middle" font-size="9.5" fill="#a02b1e">0.5秒 連絡断で即停止</text>
+
+    <!-- 分岐4: モーター基板 → モーター -->
+    <line x1="176" y1="330" x2="214" y2="330" stroke="#c0392b" stroke-width="2.5"/>
+    <rect x="214" y="304" width="128" height="52" rx="8" fill="#fff0e0" stroke="#e8590c" stroke-width="2"/>
+    <text x="278" y="325" text-anchor="middle" font-size="11" font-weight="bold" fill="#8a4b08">モーター基板 Hiwonder</text>
+    <text x="278" y="341" text-anchor="middle" font-size="9.5" fill="#8a4b08">I2C 0x34・1ch 2A</text>
+    <path d="M300,356 V416 H376" stroke="#c0392b" stroke-width="2.5" fill="none"/>
+    <rect x="376" y="390" width="128" height="52" rx="8" fill="#e9ecef" stroke="#868e96" stroke-width="2"/>
+    <text x="440" y="411" text-anchor="middle" font-size="11" font-weight="bold" fill="#495057">モーター ×2</text>
+    <text x="440" y="427" text-anchor="middle" font-size="9.5" fill="#495057">JGB3865 12V 45:1</text>
+
+    <!-- USB: ラズパイ ⇄ Uno（右 corridors を通す） -->
+    <line x1="532" y1="154" x2="532" y2="274" stroke="#7048e8" stroke-width="2.5" marker-end="url(#ar)"/>
+    <text x="538" y="205" font-size="9.5" fill="#5f3dc4">USB</text>
+    <text x="538" y="218" font-size="8.5" fill="#5f3dc4">命令↓ 数↑</text>
+
+    <!-- UART: HUSKYLENS → Uno -->
+    <line x1="420" y1="214" x2="420" y2="274" stroke="#2e8b57" stroke-width="2" marker-end="url(#ar)"/>
+    <text x="412" y="240" text-anchor="end" font-size="9" fill="#1f6b43">UART（D0・D1）</text>
+    <text x="412" y="253" text-anchor="end" font-size="9" fill="#1f6b43">＋レベル変換 3.3V</text>
+
+    <!-- I2C: Uno → モーター基板（間の通し道から） -->
+    <path d="M376,306 H356 V348 H342" stroke="#1971c2" stroke-width="2" fill="none"/>
+    <text x="306" y="372" font-size="8.5" fill="#1864ab">I2C 0x34</text>
+
+    <!-- センサー（USB の束ね線） -->
+    <line x1="546" y1="120" x2="571" y2="120" stroke="#7048e8" stroke-width="2"/>
+    <line x1="571" y1="80" x2="571" y2="176" stroke="#7048e8" stroke-width="2"/>
+    <line x1="571" y1="80" x2="596" y2="80" stroke="#7048e8" stroke-width="2"/>
+    <line x1="571" y1="128" x2="596" y2="128" stroke="#7048e8" stroke-width="2"/>
+    <line x1="571" y1="176" x2="596" y2="176" stroke="#7048e8" stroke-width="2"/>
+    <rect x="596" y="60" width="110" height="40" rx="8" fill="#e7f5ff" stroke="#1971c2" stroke-width="2"/>
+    <text x="651" y="77" text-anchor="middle" font-size="10.5" font-weight="bold" fill="#1864ab">LiDAR STL-27L</text>
+    <text x="651" y="92" text-anchor="middle" font-size="9" fill="#1864ab">USB → ラズパイ</text>
+    <rect x="596" y="108" width="110" height="40" rx="8" fill="#e7f5ff" stroke="#1971c2" stroke-width="2"/>
+    <text x="651" y="125" text-anchor="middle" font-size="10.5" font-weight="bold" fill="#1864ab">GPS VK-162</text>
+    <text x="651" y="140" text-anchor="middle" font-size="9" fill="#1864ab">USB（NMEA）</text>
+    <rect x="596" y="156" width="110" height="40" rx="8" fill="#ebfaf0" stroke="#2e8b57" stroke-width="2"/>
+    <text x="651" y="173" text-anchor="middle" font-size="10.5" font-weight="bold" fill="#1f6b43">D435</text>
+    <text x="651" y="188" text-anchor="middle" font-size="9" fill="#1f6b43">USB 3.0・距離と地形</text>
+
+    <!-- IMU（I2C） -->
+    <rect x="596" y="252" width="110" height="42" rx="8" fill="#e7f5ff" stroke="#1971c2" stroke-width="2"/>
+    <text x="651" y="269" text-anchor="middle" font-size="10.5" font-weight="bold" fill="#1864ab">IMU BNO055</text>
+    <text x="651" y="284" text-anchor="middle" font-size="9" fill="#1864ab">I2C 0x28・傾き25°で停止</text>
+    <path d="M546,290 H571 V273 H596" stroke="#1971c2" stroke-width="2" fill="none"/>
+
+    <!-- 超音波（結線） -->
+    <rect x="596" y="310" width="110" height="42" rx="8" fill="#fff4e6" stroke="#e8590c" stroke-width="2"/>
+    <text x="651" y="327" text-anchor="middle" font-size="10.5" font-weight="bold" fill="#8a4b08">超音波 ×2</text>
+    <text x="651" y="342" text-anchor="middle" font-size="9" fill="#8a4b08">前30cm・15°外向き</text>
+    <path d="M546,318 H571 V331 H596" stroke="#e8590c" stroke-width="2" fill="none"/>
+
+    <!-- スマホ（Wi-Fi 点線） -->
+    <rect x="406" y="14" width="120" height="40" rx="8" fill="#e3fafc" stroke="#0c8599" stroke-width="2"/>
+    <text x="466" y="31" text-anchor="middle" font-size="10.5" font-weight="bold" fill="#0b7285">スマホ（Wi-Fi）</text>
+    <text x="466" y="46" text-anchor="middle" font-size="9" fill="#0b7285">地図・映像・「止まる」</text>
+    <line x1="466" y1="54" x2="466" y2="86" stroke="#0c8599" stroke-width="2" stroke-dasharray="5 4"/>
+
+    <text x="14" y="462" font-size="10" fill="#556">ラズパイ 4 が止まっても Uno が 0.5 秒で止める。モーター基板は I2C 番地 0x34、IMU は 0x28 で同じ線にぶら下がる。</text>
+    <text x="14" y="480" font-size="10" fill="#556">5V はモーター基板につながらない（I2C の 3 本だけ）。レベル変換を挟んでから HUSKYLENS 2 へ接続する。</text>
+  </svg>
+
+  <div class="legend">
+    <span><i class="swatch" style="background:#c0392b"></i>電気系・安全系</span>
+    <span><i class="swatch" style="background:#1971c2"></i>I2C</span>
+    <span><i class="swatch" style="background:#2e8b57"></i>UART</span>
+    <span><i class="swatch" style="background:#7048e8"></i>USB</span>
+    <span><i class="swatch" style="background:#e8590c"></i>超音波の結線</span>
+    <span><i class="swatch" style="background:#0c8599"></i>Wi-Fi（点線）</span>
+  </div>
+
+  <div class="foot"><span>AI-タンク 仕様書 図解版</span><span>— 3 —</span></div>
+</div>
+
+<!-- ================= P4 電源のつくりかた ================= -->
+<div class="page">
+  <div class="head">
+    <div class="num" style="background:#e8590c">3</div>
+    <div><h2>電源のつくりかた</h2><div class="sub">11.1V の太い線は 1 階だけで終わらせる。ヒューズは＋の線だけに入れる</div></div>
+  </div>
+
+  <svg viewBox="0 0 720 330" style="width:100%;height:auto">
+    <!-- メイン連鎖 -->
+    <rect x="10" y="30" width="105" height="52" rx="8" fill="#ffe8cc" stroke="#e8590c" stroke-width="2"/>
+    <text x="62" y="52" text-anchor="middle" font-size="11" font-weight="bold" fill="#8a4b08">リポ 3S</text>
+    <text x="62" y="68" text-anchor="middle" font-size="9" fill="#8a4b08">1.5〜2 時間 見込み</text>
+
+    <line x1="115" y1="56" x2="140" y2="56" stroke="#c0392b" stroke-width="3"/>
+    <rect x="140" y="30" width="105" height="52" rx="8" fill="#ffe3e3" stroke="#c0392b" stroke-width="2"/>
+    <text x="192" y="52" text-anchor="middle" font-size="11" font-weight="bold" fill="#a02b1e">XT60 スイッチ</text>
+    <text x="192" y="68" text-anchor="middle" font-size="9" fill="#a02b1e">15A・止めるときはここ</text>
+
+    <line x1="245" y1="56" x2="270" y2="56" stroke="#c0392b" stroke-width="3"/>
+    <rect x="270" y="30" width="105" height="52" rx="8" fill="#ffe3e3" stroke="#c0392b" stroke-width="2"/>
+    <text x="322" y="52" text-anchor="middle" font-size="11" font-weight="bold" fill="#a02b1e">ヒューズ 7.5A</text>
+    <text x="322" y="68" text-anchor="middle" font-size="9" fill="#a02b1e">エーモン 2889・＋だけ</text>
+
+    <line x1="375" y1="56" x2="400" y2="56" stroke="#c0392b" stroke-width="3"/>
+    <rect x="400" y="30" width="105" height="52" rx="8" fill="#ffe3e3" stroke="#c0392b" stroke-width="2"/>
+    <text x="452" y="52" text-anchor="middle" font-size="11" font-weight="bold" fill="#a02b1e">WAGO ＋／−</text>
+    <text x="452" y="68" text-anchor="middle" font-size="9" fill="#a02b1e">− は 5 本ともまとめる</text>
+
+    <!-- 分岐先 -->
+    <path d="M505,56 L545,56" stroke="#c0392b" stroke-width="3"/>
+    <path d="M545,56 L545,26" stroke="#c0392b" stroke-width="2.5"/>
+    <path d="M545,56 L545,90" stroke="#c0392b" stroke-width="2.5"/>
+    <path d="M545,56 L545,154" stroke="#c0392b" stroke-width="2.5"/>
+    <path d="M545,56 L545,222" stroke="#c0392b" stroke-width="2.5"/>
+
+    <line x1="545" y1="26" x2="570" y2="26" stroke="#c0392b" stroke-width="2.5"/>
+    <rect x="570" y="8" width="140" height="38" rx="7" fill="#fff0e0" stroke="#e8590c" stroke-width="2"/>
+    <text x="640" y="24" text-anchor="middle" font-size="10.5" font-weight="bold" fill="#8a4b08">モーター基板</text>
+    <text x="640" y="38" text-anchor="middle" font-size="8.5" fill="#8a4b08">Power port 5〜15V・1ch 2A</text>
+
+    <line x1="545" y1="90" x2="570" y2="90" stroke="#c0392b" stroke-width="2.5"/>
+    <rect x="570" y="66" width="140" height="48" rx="7" fill="#fff0e0" stroke="#e8590c" stroke-width="2"/>
+    <text x="640" y="84" text-anchor="middle" font-size="10.5" font-weight="bold" fill="#8a4b08">DROK ① 5.2V</text>
+    <text x="640" y="99" text-anchor="middle" font-size="8.5" fill="#8a4b08">5.0V に調整 → USB-C</text>
+    <text x="640" y="110" text-anchor="middle" font-size="8.5" fill="#8a4b08">ラズパイ 4 へ</text>
+
+    <line x1="545" y1="154" x2="570" y2="154" stroke="#c0392b" stroke-width="2.5"/>
+    <rect x="570" y="132" width="140" height="44" rx="7" fill="#fff0e0" stroke="#e8590c" stroke-width="2"/>
+    <text x="640" y="150" text-anchor="middle" font-size="10.5" font-weight="bold" fill="#8a4b08">DROK ② 5.2V 5A</text>
+    <text x="640" y="165" text-anchor="middle" font-size="8.5" fill="#8a4b08">HUSKYLENS 2 だけ</text>
+
+    <line x1="545" y1="222" x2="570" y2="222" stroke="#c0392b" stroke-width="2.5"/>
+    <rect x="570" y="200" width="140" height="44" rx="7" fill="#ffe3e3" stroke="#c0392b" stroke-width="2"/>
+    <text x="640" y="218" text-anchor="middle" font-size="10.5" font-weight="bold" fill="#a02b1e">Uno R4: VIN/GND</text>
+    <text x="640" y="233" text-anchor="middle" font-size="8.5" fill="#a02b1e">6〜24V・A0 で電圧監視</text>
+
+    <text x="10" y="290" font-size="10" fill="#556">赤＝＋11.1V、黒（−）は 5 本とも WAGO − へ。5V は 2 個の DROK に分ける（1 個だと 5A 超の心配）。</text>
+    <text x="10" y="308" font-size="10" fill="#556">合計 約 5A → ヒューズ 7.5A で守る。DROK ① は組み込み前にテスターで 4.75〜5.25V を確かめる。</text>
+  </svg>
+
+  <table style="margin-top:4mm">
+    <tr><th style="background:#e8590c">使うもの</th><th class="c" style="background:#e8590c">ふつう</th><th class="c" style="background:#e8590c">最大</th><th style="background:#e8590c">どこから</th></tr>
+    <tr><td>モーター 2 個</td><td class="c">0.1 A ×2</td><td class="c">ストール 1.5 A ×2</td><td>モーター基板（5〜15V）</td></tr>
+    <tr><td>ラズパイ 4</td><td class="c">約 1.0 A</td><td class="c">15 W（約 1.4 A）</td><td>DROK ① → USB-C</td></tr>
+    <tr><td>LiDAR（STL-27L）</td><td class="c">5V 0.29 A</td><td class="c">起動 0.54 A</td><td>ラズパイ 4 の USB</td></tr>
+    <tr><td>HUSKYLENS 2</td><td class="c">約 0.3 A</td><td class="c">3 W</td><td>DROK ②（カメラ専用）</td></tr>
+    <tr><td>Uno R4 ＋ センサー</td><td class="c">約 0.2 A</td><td class="c">—</td><td>VIN（6〜24V）</td></tr>
+    <tr><td><b>合計</b></td><td class="c">—</td><td class="c"><b>約 5 A</b></td><td><b>ヒューズ 7.5 A で守る</b></td></tr>
+  </table>
+
+  <div class="note warn">
+    <b>なぜ DROK を 2 個?</b> 5V を 1 個の DROK にまとめると合計 5A を超える心配があるため。
+    ① はラズパイ 4 と LiDAR・GPS・Uno の信号側、② は HUSKYLENS 2 だけを専用で供給します。
+  </div>
+
+  <div class="foot"><span>AI-タンク 仕様書 図解版</span><span>— 4 —</span></div>
+</div>
+
+<!-- ================= P5 Uno R4 の接続 ================= -->
+<div class="page">
+  <div class="head">
+    <div class="num" style="background:#c0392b">4</div>
+    <div><h2>Uno R4 WiFi の接続</h2><div class="sub">色分け: 赤＝電源　緑＝UART　青＝I2C　だいだい＝超音波　紫＝USB</div></div>
+  </div>
+
+  <table>
+    <tr><th style="background:#c0392b">ピン</th><th style="background:#c0392b">つなぐ先</th><th class="c" style="background:#c0392b">線の色</th><th style="background:#c0392b">メモ</th></tr>
+    <tr>
+      <td><span class="tag" style="background:#c0392b">電源</span></td>
+      <td>VIN / GND ← WAGO ＋／−（11.1V）</td><td class="c">赤／黒</td>
+      <td>電源 6〜24V。A0 で電池電圧（100kΩ／33kΩ 間、12.6V → 3.1V）</td>
+    </tr>
+    <tr>
+      <td><span class="tag" style="background:#2e8b57">UART</span></td>
+      <td>D0 (RX) / D1 (TX) ⇄ レベル変換（BSS138）⇄ HUSKYLENS 2</td><td class="c">白／緑</td>
+      <td>Serial1。3.3V 側は LV へ。Uno（5V）と HUSKYLENS（3.3V）の間に<b>必ず</b>レベル変換</td>
+    </tr>
+    <tr>
+      <td><span class="tag" style="background:#e8590c">超音波</span></td>
+      <td>D2 / D3 ← 左 TRIG / ECHO</td><td class="c">だいだい／むらさき</td>
+      <td>HC-SR04（前 30cm 検知）</td>
+    </tr>
+    <tr>
+      <td><span class="tag" style="background:#e8590c">超音波</span></td>
+      <td>D4 / D5 ← 右 TRIG / ECHO</td><td class="c">だいだい／むらさき</td>
+      <td>HC-SR04（15° ずつ外向き）</td>
+    </tr>
+    <tr>
+      <td><span class="tag" style="background:#1971c2">I2C</span></td>
+      <td>SDA / SCL ← モーター基板（0x34）＋ IMU GY-BNO055（0x28）</td><td class="c">青／黄</td>
+      <td>Wire で共用。モーター基板の IIC ポートは 5V をつながらない（SCL/SDA/GND の 3 本）</td>
+    </tr>
+    <tr>
+      <td><span class="tag" style="background:#7048e8">USB</span></td>
+      <td>USB-C ← ラズパイ 4 の USB-A</td><td class="c">—</td>
+      <td>命令は下り、エンコーダの数は上り</td>
+    </tr>
+    <tr>
+      <td><span class="tag" style="background:#c0392b">電源</span></td>
+      <td>5V / 3.3V / GND → 超音波 VCC×2・レベル変換の HV／LV・各 GND</td><td class="c">赤／ピンク／黒（細）</td>
+      <td>5V はモーター基板につながらない</td>
+    </tr>
+  </table>
+
+  <div class="note safe" style="margin-top:5mm">
+    <b>配線の守り:</b> ① レベル変換を必ず挟む ② モーター基板の I2C は 5V 非接続 ③ 配線は 15cm 以内・100kHz・5V 給電
+    （同梱ドライバは I2C で、数分おきのタイムアウト報告があるため）。
+  </div>
+
+  <div class="head" style="margin-top:6mm">
+    <div class="num" style="background:#1971c2">5</div>
+    <div><h2>部品の数字（メーカー資料より）</h2><div class="sub">押さえておきたい仕様値</div></div>
+  </div>
+
+  <table>
+    <tr><th style="background:#1971c2">品物</th><th style="background:#1971c2">押さえる数字</th></tr>
+    <tr><td><b>モーター</b></td><td>JGB3865-520R45-12 ×2: 12V（7〜13V）・減速 45:1・150 回転/分・ふつう 0.1A・ストール 1.5A・ホールエンコーダ・PH2.0 6ピン</td></tr>
+    <tr><td><b>モーター基板</b></td><td>Hiwonder 4ch: SA8870C・電源 5〜15V・1ch 2A（最大 2.5A）・5V 出力 1A・逆接続保護・I2C 0x34</td></tr>
+    <tr><td><b>車体</b></td><td>Hiwonder DPC-XGL2: 27×19.4cm・2 層で約 1.9kg・アルミ 2mm・ばね 8 本・1 階デッキ実測 210.9×101.5mm（穴 68・スロット 9）<br>履帯（円周・幅は現物測定待ち）</td></tr>
+    <tr><td><b>LiDAR</b></td><td>LDROBOT D800（STL-27L）: dToF・0.03〜25m（黒い物 10m）・日光 60,000 lux まで・10 回転/秒・5V 0.29A（起動 0.54A）</td></tr>
+    <tr><td><b>GPS</b></td><td>VK-162（u-blox 7 G7020）: USB（NMEA）・横 2.5m 以内・コールド起動 約 29 秒</td></tr>
+    <tr><td><b>ラズパイ 4</b></td><td>モデル B 4GB: 5V 3A（最大 15W）・ROS 2 Jazzy は Ubuntu 24.04・地図計算は Pi5 の 1/2〜1/3</td></tr>
+    <tr><td><b>HUSKYLENS 2</b></td><td>3.3〜5V・1.5〜3W・70×58×19mm・90g・UART / I2C・200 万画素 60 コマ/秒</td></tr>
+    <tr><td><b>RealSense D435</b></td><td>ステレオ深度・ベースライン 50mm・深度 FOV 87°×58°・RGB 1920×1080・理想範囲 0.3〜3m・USB 3.0・約 72g（5V 約 0.5A）</td></tr>
+    <tr><td><b>IMU</b></td><td>GY-BNO055: 3〜5V・I2C 0x28。SDA・SCL が 3.3V 引き上げかをテスターで確認</td></tr>
+    <tr><td><b>リポ</b></td><td>HOOVO 3S 5200mAh 80C: 57.7Wh・133×43×27mm・351g・XT60＋バランス XH 4ピン。車全体 約 3.0kg の見込み</td></tr>
+  </table>
+
+  <div class="foot"><span>AI-タンク 仕様書 図解版</span><span>— 5 —</span></div>
+</div>
+
+<!-- ================= P6 積載の置き場所 ================= -->
+<div class="page">
+  <div class="head">
+    <div class="num" style="background:#2e8b57">6</div>
+    <div><h2>積載の置き場所（案 A）</h2><div class="sub">全体の大きさ: 長さ 270 × 幅 193 × 高さ 約 231 mm</div></div>
+  </div>
+
+  <svg viewBox="0 0 720 400" style="width:100%;height:auto">
+    <!-- 地面 -->
+    <line x1="10" y1="330" x2="710" y2="330" stroke="#adb5bd" stroke-width="2"/>
+    <text x="12" y="352" font-size="9.5" fill="#868e96">地面（砂利）</text>
+
+    <!-- 履帯 -->
+    <rect x="70" y="288" width="560" height="42" rx="21" fill="#495057"/>
+    <rect x="82" y="298" width="536" height="22" rx="11" fill="#ced4da"/>
+    <circle cx="120" cy="309" r="16" fill="#868e96"/><circle cx="230" cy="309" r="16" fill="#868e96"/>
+    <circle cx="340" cy="309" r="16" fill="#868e96"/><circle cx="450" cy="309" r="16" fill="#868e96"/>
+    <circle cx="560" cy="309" r="16" fill="#868e96"/><circle cx="600" cy="309" r="13" fill="#868e96"/>
+
+    <!-- 1階 -->
+    <rect x="100" y="222" width="500" height="64" rx="6" fill="#fff0e0" stroke="#e8590c" stroke-width="2.5"/>
+    <text x="112" y="242" font-size="12" font-weight="bold" fill="#8a4b08">1 階（2段の間・柱 50mm・床 210.9×101.5mm 実測）</text>
+    <rect x="112" y="250" width="120" height="28" rx="4" fill="#ffe8cc" stroke="#e8590c"/>
+    <text x="172" y="268" text-anchor="middle" font-size="10" fill="#8a4b08">リポ＋受け舟</text>
+    <rect x="242" y="250" width="88" height="28" rx="4" fill="#ffe8cc" stroke="#e8590c"/>
+    <text x="286" y="268" text-anchor="middle" font-size="10" fill="#8a4b08">モーター基板</text>
+    <rect x="340" y="250" width="60" height="28" rx="4" fill="#ffe8cc" stroke="#e8590c"/>
+    <text x="370" y="268" text-anchor="middle" font-size="10" fill="#8a4b08">DROK①②</text>
+    <rect x="410" y="250" width="56" height="28" rx="4" fill="#ffe3e3" stroke="#c0392b"/>
+    <text x="438" y="268" text-anchor="middle" font-size="10" fill="#a02b1e">ヒューズ</text>
+    <rect x="476" y="250" width="70" height="28" rx="4" fill="#ffe3e3" stroke="#c0392b"/>
+    <text x="511" y="268" text-anchor="middle" font-size="10" fill="#a02b1e">WAGO ×2</text>
+
+    <!-- 2階 -->
+    <rect x="100" y="140" width="500" height="76" rx="6" fill="#f3f0ff" stroke="#7048e8" stroke-width="2.5"/>
+    <text x="112" y="160" font-size="12" font-weight="bold" fill="#5f3dc4">2 階（板 270×193mm・ふたの中）</text>
+    <rect x="112" y="168" width="150" height="38" rx="4" fill="#e5dbff" stroke="#7048e8"/>
+    <text x="187" y="184" text-anchor="middle" font-size="10" fill="#5f3dc4">ラズパイ 4＋ケース</text>
+    <text x="187" y="198" text-anchor="middle" font-size="9" fill="#5f3dc4">94×63×25mm</text>
+    <rect x="272" y="168" width="110" height="38" rx="4" fill="#ffe3e3" stroke="#c0392b"/>
+    <text x="327" y="184" text-anchor="middle" font-size="10" fill="#a02b1e">Uno R4</text>
+    <text x="327" y="198" text-anchor="middle" font-size="9" fill="#a02b1e">68.6×53.4mm</text>
+    <rect x="392" y="168" width="80" height="38" rx="4" fill="#e7f5ff" stroke="#1971c2"/>
+    <text x="432" y="190" text-anchor="middle" font-size="10" fill="#1864ab">IMU・変換</text>
+    <text x="500" y="182" font-size="9.5" fill="#5f3dc4">ラズパイは幅 56.5mm で</text>
+    <text x="500" y="196" font-size="9.5" fill="#5f3dc4">1 階に入らない → 2 階</text>
+
+    <!-- 2階前 -->
+    <rect x="26" y="150" width="64" height="56" rx="6" fill="#ebfaf0" stroke="#2e8b57" stroke-width="2"/>
+    <text x="58" y="170" text-anchor="middle" font-size="9.5" font-weight="bold" fill="#1f6b43">HUSKYLENS</text>
+    <text x="58" y="183" text-anchor="middle" font-size="9.5" font-weight="bold" fill="#1f6b43">2</text>
+    <text x="58" y="197" text-anchor="middle" font-size="8.5" fill="#1f6b43">俯角20〜25°</text>
+    <rect x="26" y="212" width="64" height="42" rx="6" fill="#ebfaf0" stroke="#2e8b57" stroke-width="2"/>
+    <text x="58" y="229" text-anchor="middle" font-size="9.5" font-weight="bold" fill="#1f6b43">D435</text>
+    <text x="58" y="243" text-anchor="middle" font-size="8.5" fill="#1f6b43">横に隣り合わせ</text>
+    <rect x="604" y="232" width="68" height="36" rx="6" fill="#ffe3e3" stroke="#c0392b" stroke-width="2"/>
+    <text x="638" y="247" text-anchor="middle" font-size="8.5" font-weight="bold" fill="#a02b1e">XT60 スイッチ</text>
+    <text x="638" y="260" text-anchor="middle" font-size="8" fill="#a02b1e">2階 前／右うしろ</text>
+
+    <!-- ふたの上 -->
+    <rect x="180" y="86" width="90" height="42" rx="6" fill="#e7f5ff" stroke="#1971c2" stroke-width="2.5"/>
+    <text x="225" y="103" text-anchor="middle" font-size="10.5" font-weight="bold" fill="#1864ab">LiDAR</text>
+    <text x="225" y="118" text-anchor="middle" font-size="9" fill="#1864ab">まん中・柱 20mm</text>
+    <line x1="225" y1="128" x2="225" y2="140" stroke="#1971c2" stroke-width="2"/>
+    <rect x="440" y="86" width="90" height="42" rx="6" fill="#e7f5ff" stroke="#1971c2" stroke-width="2"/>
+    <text x="485" y="103" text-anchor="middle" font-size="10.5" font-weight="bold" fill="#1864ab">GPS</text>
+    <text x="485" y="118" text-anchor="middle" font-size="9" fill="#1864ab">うしろ・直射を避ける</text>
+    <line x1="485" y1="128" x2="485" y2="140" stroke="#1971c2" stroke-width="2"/>
+    <text x="300" y="70" font-size="10" fill="#556">ふたの上: LiDAR（中央）… GPS（うしろ）。日光で点が乱れるので直射を避ける配置</text>
+
+    <!-- 超音波 -->
+    <rect x="30" y="264" width="60" height="26" rx="5" fill="#e7f5ff" stroke="#1971c2" stroke-width="2"/>
+    <text x="60" y="281" text-anchor="middle" font-size="9" fill="#1864ab">HC-SR04 ×2</text>
+    <path d="M30,272 L12,264 M30,282 L12,290" stroke="#1971c2" stroke-width="1.5"/>
+    <text x="14" y="308" font-size="9" fill="#1864ab">15° ずつ外向き・前 30cm</text>
+
+    <!-- 寸法線 -->
+    <line x1="70" y1="372" x2="630" y2="372" stroke="#495057" stroke-width="1.5"/>
+    <line x1="70" y1="366" x2="70" y2="378" stroke="#495057" stroke-width="1.5"/>
+    <line x1="630" y1="366" x2="630" y2="378" stroke="#495057" stroke-width="1.5"/>
+    <text x="350" y="390" text-anchor="middle" font-size="11" font-weight="bold" fill="#495057">長さ 270 mm</text>
+    <line x1="684" y1="86" x2="684" y2="330" stroke="#495057" stroke-width="1.5"/>
+    <line x1="678" y1="86" x2="690" y2="86" stroke="#495057" stroke-width="1.5"/>
+    <line x1="678" y1="330" x2="690" y2="330" stroke="#495057" stroke-width="1.5"/>
+    <text x="698" y="212" font-size="11" font-weight="bold" fill="#495057" transform="rotate(90 698 212)">高さ 約 231 mm</text>
+  </svg>
+
+  <div class="cards" style="margin-top:3mm">
+    <div class="card" style="border-color:#e8590c">
+      <h3 style="color:#e8590c">1 階（下から見た順）</h3>
+      [モーター] 電池舟 ← 右側へ引き出す | モーター基板 | DROK① | DROK② | ヒューズ | WAGO＋／−<br>
+      受け舟＝床2＋stand-off3.5＋電池27＋バンド2＝34.5mm → 上のすき間 約 13mm。<b>11.1V の太い線はここで終わる</b><br>
+      デッキ実測の穴 68・スロット 9 は <b>first_floor_plate_holes.csv</b>（09_車体調査）。向きはデッキの −Y 端を奥と仮定。<br>
+      受け舟とヒューズ群はスロット F054・F064〜F066 の上に載る（配線の通り道が要るなら少しずらす）
+    </div>
+    <div class="card" style="border-color:#7048e8">
+      <h3 style="color:#7048e8">2 階（中・前・右うしろ）</h3>
+      中: ラズパイ 4＋ケース | Uno R4 WiFi | IMU | レベル変換<br>
+      前／右うしろ: HUSKYLENS 2・D435（俯角 20〜25°）／ XT60 電源スイッチ
+    </div>
+    <div class="card" style="border-color:#2e8b57">
+      <h3 style="color:#2e8b57">3D データ（08_3Dデータ\・2026-12-23 実測穴に合わせ済み）</h3>
+      <b>battery_tray.stl</b> 受け舟: 右側 (0,51.5)〜(140,101.3)。M3×4＝F014・F031・F044・F057＋stand-off 輪<br>
+      <b>floor1_plate_a.stl</b> DROK×2: 132×44。(0,2)〜(132,46)。M3×4＝F006・F007・F026・F027<br>
+      <b>floor1_plate_b.stl</b> モーター基板: 64×46。(142,2)〜(206,48)。M3×3＝F069・F072・F073（counterbore）<br>
+      <b>floor1_plate_c.stl</b> ヒューズ＋WAGO: 68×44。(142,50)〜(210,98)。M3×4＝F063・F070・F071・F074。WAGO 2 台目は結束線<br>
+      <b>d435_mount.stl</b>／<b>floor1_layout.stl</b>（置き場所の参考模型）も同じフォルダ。すべて .scad で位置可変
+    </div>
+  </div>
+
+  <div class="foot"><span>AI-タンク 仕様書 図解版</span><span>— 6 —</span></div>
+</div>
+
+<!-- ================= P7 安全 ================= -->
+<div class="page">
+  <div class="head">
+    <div class="num" style="background:#c0392b">7</div>
+    <div><h2>安全（フェイルセーフ）と電池のあつかい</h2><div class="sub">止まる条件を「だれが」行うかを必ず決めてある</div></div>
+  </div>
+
+  <table>
+    <tr><th style="background:#c0392b">止まる条件</th><th style="background:#c0392b">だれが</th><th style="background:#c0392b">備考</th></tr>
+    <tr><td>🚧 前 30cm に物がある（超音波 ×2）</td><td><b>Uno R4</b></td><td>HC-SR04 は 15° ずつ外向き</td></tr>
+    <tr><td>🕳️ 段差・穴・低い物（D435 の深度で予知）</td><td><b>ラズパイ 4 → Uno</b></td><td>LiDAR（2 次元）が見ない立体物を補う（11 節）</td></tr>
+    <tr><td>📐 傾き 25°（走ってよいのは 15° まで）</td><td><b>Uno R4</b></td><td>IMU で監視</td></tr>
+    <tr><td>📡 ラズパイ 4 から 0.5 秒 連絡がない</td><td><b>Uno R4</b></td><td><b>ラズパイが止まっても止まる</b></td></tr>
+    <tr><td>📱 スマホの「止まる」ボタン</td><td><b>Uno R4（Wi-Fi 経由）</b></td><td>物理スイッチも別にあり</td></tr>
+    <tr><td>🔋 電池が低い（A0 で電圧監視）</td><td><b>Uno R4 → ラズパイ</b></td><td>10.8V 減速／10.2V 停止を既定</td></tr>
+    <tr><td>🔌 物理キル（XT60 スイッチ 15A）</td><td><b>人が操作</b></td><td>止めるときはここを切る</td></tr>
+  </table>
+
+  <div class="cards" style="margin-top:5mm">
+    <div class="card" style="border-color:#e8590c;flex:1.1">
+      <h3 style="color:#e8590c">電池を出す手順（充電のとき）</h3>
+      <ol class="steps">
+        <li>XT60 電源スイッチを OFF にする</li>
+        <li>XT60 を抜く（黄色い本体を両手で 1 つずつ持ってまっすぐ。線を持たない。<b>ペンチ禁止</b>）</li>
+        <li>バランスの口（XH 4 ピン）にアラームが付いていれば外す（黒い線がはしの向き）</li>
+        <li>面ファスナーをはがして、電池を横へ約 10cm 引き出す</li>
+        <li>充電は燃えにくい袋の中で、XT60 とバランスの口の両方をさす（3S・1.0C＝5.2A まで・目の届く所で）</li>
+      </ol>
+      戻すときは逆順 ④→③→②→①。XT60 は最後まで押しこみ、すき間がないこと。
+    </div>
+    <div class="card" style="border-color:#2e8b57">
+      <h3 style="color:#2e8b57">つなぐ順番（守ること）</h3>
+      <ol class="steps">
+        <li>スイッチを切る</li>
+        <li>− の線</li>
+        <li>＋ の線</li>
+        <li>テスターで WAGO ＋ が 11〜12.6V を確認</li>
+        <li>Uno を USB でつなぐ前にスイッチを入れる</li>
+      </ol>
+      逆接続・過電流から先に守ります。
+    </div>
+  </div>
+
+  <div class="note warn" style="margin-top:4mm">
+    <b>砂利運用の弱点:</b> 履帯グリップ・サスの硬さ・I2C タイムアウト（配線 15cm 以内・5V 給電必須）。
+    LiPo とピンを繋ぐケーブル、R4／Pi の取付ネジは同梱されません。
+  </div>
+
+  <div class="foot"><span>AI-タンク 仕様書 図解版</span><span>— 7 —</span></div>
+</div>
+
+<!-- ================= P8 進め方と買い物 ================= -->
+<div class="page">
+  <div class="head">
+    <div class="num" style="background:#0c8599">8</div>
+    <div><h2>進め方と買い物の順番</h2><div class="sub">5 段階。各段階で「できるようになること」と「買う物」を決めてある</div></div>
+  </div>
+
+  <!-- タイムライン -->
+  <svg viewBox="0 0 720 190" style="width:100%;height:auto">
+    <line x1="30" y1="40" x2="700" y2="40" stroke="#ced4da" stroke-width="4" stroke-linecap="round"/>
+    <g font-weight="bold">
+      <circle cx="90" cy="40" r="15" fill="#e8590c"/><text x="90" y="45" text-anchor="middle" font-size="12" fill="#fff">①</text>
+      <text x="90" y="76" text-anchor="middle" font-size="11.5" fill="#8a4b08">ラジコン</text>
+      <circle cx="222" cy="40" r="15" fill="#c0392b"/><text x="222" y="45" text-anchor="middle" font-size="12" fill="#fff">②</text>
+      <text x="222" y="76" text-anchor="middle" font-size="11.5" fill="#a02b1e">安全</text>
+      <circle cx="354" cy="40" r="15" fill="#7048e8"/><text x="354" y="45" text-anchor="middle" font-size="12" fill="#fff">③</text>
+      <text x="354" y="76" text-anchor="middle" font-size="11.5" fill="#5f3dc4">AI</text>
+      <circle cx="486" cy="40" r="15" fill="#1971c2"/><text x="486" y="45" text-anchor="middle" font-size="12" fill="#fff">④</text>
+      <text x="486" y="76" text-anchor="middle" font-size="11.5" fill="#1864ab">地図で自動運転</text>
+      <circle cx="620" cy="40" r="15" fill="#2e8b57"/><text x="620" y="45" text-anchor="middle" font-size="12" fill="#fff">⑤</text>
+      <text x="620" y="76" text-anchor="middle" font-size="11.5" fill="#1f6b43">ゴール入れ</text>
+    </g>
+    <g font-size="9.3" fill="#333">
+      <text x="90" y="98" text-anchor="middle">スマホで動かす・</text>
+      <text x="90" y="112" text-anchor="middle">エンコーダで直進・</text>
+      <text x="90" y="126" text-anchor="middle">LED に顔と電池</text>
+      <text x="222" y="98" text-anchor="middle">障害物回避・傾き停止・</text>
+      <text x="222" y="112" text-anchor="middle">Wi-Fi 断で停止</text>
+      <text x="354" y="98" text-anchor="middle">物を覚えて自分で探す・</text>
+      <text x="354" y="112" text-anchor="middle">D435 で距離を直接読む</text>
+      <text x="486" y="98" text-anchor="middle">LiDAR で地図・</text>
+      <text x="486" y="112" text-anchor="middle">スマホで行き先決定・</text>
+      <text x="486" y="126" text-anchor="middle">段差は D435 で予知</text>
+      <text x="620" y="98" text-anchor="middle">ゴール検出 → 整列・</text>
+      <text x="620" y="112" text-anchor="middle">捕捉・押し出し・</text>
+      <text x="620" y="126" text-anchor="middle">得点表示（10 節）</text>
+    </g>
+    <g font-size="9" fill="#6a7787">
+      <text x="90" y="152" text-anchor="middle">買う物: No 8〜14</text>
+      <text x="222" y="152" text-anchor="middle">No 6（超音波は既にある）</text>
+      <text x="354" y="152" text-anchor="middle">No 5、7（D435 購入済み）</text>
+      <text x="486" y="152" text-anchor="middle">No 1〜4、11×2・12×2組</text>
+      <text x="620" y="152" text-anchor="middle">追加 約 ¥3,500〜4,900</text>
+    </g>
+    <rect x="30" y="168" width="670" height="18" rx="4" fill="#f7f9fb"/>
+    <text x="365" y="181" text-anchor="middle" font-size="9.5" fill="#556">目標: ④ までで「公園内で地図を作り、スマホで行き先を決めて進む」 ⑤ で「ゴールにボールを押し込んで得点」</text>
+  </svg>
+
+  <table style="margin-top:3mm">
+    <tr><th class="c" style="background:#0c8599">No</th><th class="c" style="background:#0c8599">分け前</th><th style="background:#0c8599">品物</th><th class="c" style="background:#0c8599">円</th></tr>
+    <tr><td class="c">1</td><td class="c"><span class="tag" style="background:#1971c2">地図</span></td><td>LiDAR LDROBOT D800（STL-27L）キット</td><td class="c">19,980</td></tr>
+    <tr><td class="c">2</td><td class="c"><span class="tag" style="background:#1971c2">地図</span></td><td>GPS VK-162（u-blox 7 G7020・USB）</td><td class="c">1,499</td></tr>
+    <tr><td class="c">3</td><td class="c"><span class="tag" style="background:#7048e8">頭</span></td><td>ラズパイ 4 モデル B 4GB（RS・OKdo 版）</td><td class="c">21,920</td></tr>
+    <tr><td class="c">4</td><td class="c"><span class="tag" style="background:#7048e8">頭</span></td><td>GeeekPi アルミケース（ファンなし）</td><td class="c">1,999</td></tr>
+    <tr><td class="c">5</td><td class="c"><span class="tag" style="background:#2e8b57">目</span></td><td>HUSKYLENS 2（AI カメラ）</td><td class="c">15,155</td></tr>
+    <tr><td class="c">6</td><td class="c"><span class="tag" style="background:#2e8b57">目</span></td><td>GY-BNO055 9 軸 IMU</td><td class="c">2,400</td></tr>
+    <tr><td class="c">7</td><td class="c"><span class="tag" style="background:#0c8599">線</span></td><td>レベル変換 4ch（BSS138・10 個入り）</td><td class="c">799</td></tr>
+    <tr><td class="c">8</td><td class="c"><span class="tag" style="background:#c0392b">電</span></td><td>XT60 電源スイッチ 15A</td><td class="c">999</td></tr>
+    <tr><td class="c">9</td><td class="c"><span class="tag" style="background:#c0392b">電</span></td><td>エーモン 防水ヒューズホルダー 2889</td><td class="c">598</td></tr>
+    <tr><td class="c">10</td><td class="c"><span class="tag" style="background:#c0392b">電</span></td><td>エーモン 平型ヒューズ 7.5A（5 個入り）</td><td class="c">233</td></tr>
+    <tr><td class="c">11</td><td class="c"><span class="tag" style="background:#c0392b">電</span></td><td>DROK 降圧 5.2V 5A（2 個）</td><td class="c">1,976</td></tr>
+    <tr><td class="c">12</td><td class="c"><span class="tag" style="background:#0c8599">線</span></td><td>USB-A → USB-C 30cm L 字（2 本組）</td><td class="c">1,500</td></tr>
+    <tr><td class="c">13</td><td class="c"><span class="tag" style="background:#0c8599">線</span></td><td>ワゴジャパン WFR-5BP（5 個入り）</td><td class="c">764</td></tr>
+    <tr><td class="c">14</td><td class="c"><span class="tag" style="background:#0c8599">線</span></td><td>XT60 オス-メス 線つき 14AWG（2 組）</td><td class="c">999</td></tr>
+    <tr><td class="c">15</td><td class="c"><span class="tag" style="background:#e8590c">電池</span></td><td>面ファスナーのベルト 2.5cm × 5m</td><td class="c">899</td></tr>
+    <tr><td class="c">16</td><td class="c"><span class="tag" style="background:#e8590c">電池</span></td><td>ゴムシート 20mm × 2mm × 3m（のり付き）</td><td class="c">1,043</td></tr>
+    <tr style="background:#fff3e8"><td class="c" colspan="3"><b>16 品の合計</b></td><td class="c"><b>72,763</b></td></tr>
+    <tr style="background:#ffe8cc"><td class="c">＋</td><td class="c"><span class="tag" style="background:#e8590c">電池</span></td><td>リポ HOOVO 3S 5200mAh 80C XT60</td><td class="c">5,399</td></tr>
+    <tr style="background:#16324a"><td class="c" colspan="3" style="color:#fff"><b>リポ込みの合計（約 7.8 万円）</b></td><td class="c" style="color:#fff"><b>78,162</b></td></tr>
+  </table>
+  <p style="font-size:8pt;color:#6a7787;margin-top:2mm">すでに持っている物: Uno R4 WiFi・充電器（ハイテック X2 AC プラス）200・燃えにくい袋・リポアラーム・HC-SR04 ×2・100kΩ／33kΩ・ジャンパー線・microSD 512GB・3D プリンター。ラズパイ 3（1GB）は地図には力不足なので使いません。購入済み: 車体（Hiwonder）とリポ（2026-12-07 報告）。</p>
+
+  <div class="foot"><span>AI-タンク 仕様書 図解版</span><span>— 8 —</span></div>
+</div>
+
+<!-- ================= P9 ゴール入れ ================= -->
+<div class="page">
+  <div class="head">
+    <div class="num" style="background:#2e8b57">9</div>
+    <div><h2>ゴール入れ（ボールを押し込んで得点する）</h2><div class="sub">ねらいは「ける」のではなく、捕捉して直進で押すこと</div></div>
+  </div>
+
+  <svg viewBox="0 0 720 330" style="width:100%;height:auto">
+    <!-- ゴール -->
+    <rect x="230" y="20" width="260" height="70" rx="6" fill="#fff4e6" stroke="#e8590c" stroke-width="2.5" stroke-dasharray="7 5"/>
+    <line x1="230" y1="90" x2="230" y2="20" stroke="#e8590c" stroke-width="6"/>
+    <line x1="490" y1="90" x2="490" y2="20" stroke="#e8590c" stroke-width="6"/>
+    <rect x="222" y="20" width="16" height="70" rx="3" fill="#ff922b"/>
+    <rect x="482" y="20" width="16" height="70" rx="3" fill="#ff922b"/>
+    <text x="360" y="45" text-anchor="middle" font-size="13" font-weight="bold" fill="#8a4b08">ゴール幅 100cm（推奨）</text>
+    <text x="360" y="63" text-anchor="middle" font-size="10" fill="#8a4b08">ポストはオレンジテープ（検出しやすい）</text>
+    <text x="360" y="106" text-anchor="middle" font-size="9.5" fill="#6a7787">±11°（2m 地点で左右 ±40cm の余裕）</text>
+
+    <!-- 扇 -->
+    <path d="M360,290 L235,95 A 220 220 0 0 1 485,95 Z" fill="#2e8b57" opacity="0.13"/>
+    <path d="M360,290 L235,95" stroke="#2e8b57" stroke-width="1.5" stroke-dasharray="4 4"/>
+    <path d="M360,290 L485,95" stroke="#2e8b57" stroke-width="1.5" stroke-dasharray="4 4"/>
+
+    <!-- 整列後の実線 -->
+    <line x1="360" y1="282" x2="360" y2="98" stroke="#2e8b57" stroke-width="3"/>
+
+    <!-- ボール -->
+    <circle cx="360" cy="190" r="26" fill="#ffd43b" stroke="#f08c00" stroke-width="2.5"/>
+    <text x="360" y="186" text-anchor="middle" font-size="10" font-weight="bold" fill="#8a4b08">ボール</text>
+    <text x="360" y="200" text-anchor="middle" font-size="9" fill="#8a4b08">Ø19cm</text>
+    <text x="398" y="188" font-size="10" fill="#1f6b43">θb（ボールの方位角）</text>
+
+    <!-- タンク -->
+    <rect x="316" y="262" width="88" height="34" rx="7" fill="#495057"/>
+    <rect x="322" y="268" width="76" height="22" rx="5" fill="#ced4da"/>
+    <text x="360" y="284" text-anchor="middle" font-size="10" font-weight="bold" fill="#fff">タンク</text>
+    <circle cx="360" cy="256" r="5" fill="#2e8b57"/>
+    <text x="414" y="258" font-size="10" fill="#5f3dc4">カメラ（前部マスト）</text>
+    <text x="414" y="272" font-size="10" fill="#5f3dc4">θg（ゴール中心の方位角）</text>
+
+    <!-- 整列前の破線 -->
+    <line x1="352" y1="262" x2="300" y2="100" stroke="#adb5bd" stroke-width="2" stroke-dasharray="6 5"/>
+    <text x="252" y="150" font-size="10" fill="#868e96">整列前: θb − θg ≠ 0</text>
+    <text x="252" y="164" font-size="10" fill="#868e96">→ その場で旋回</text>
+
+    <!-- ルール -->
+    <rect x="530" y="140" width="180" height="120" rx="8" fill="#ebfaf0" stroke="#2e8b57" stroke-width="2"/>
+    <text x="620" y="164" text-anchor="middle" font-size="12" font-weight="bold" fill="#1f6b43">整列の規則</text>
+    <text x="620" y="192" text-anchor="middle" font-size="16" font-weight="bold" fill="#c0392b">θb ＝ θg</text>
+    <text x="620" y="216" text-anchor="middle" font-size="9.5" fill="#1f6b43">2 つの方位角が揃うまで旋回</text>
+    <text x="620" y="231" text-anchor="middle" font-size="9.5" fill="#1f6b43">揃ったら直進だけ</text>
+    <text x="620" y="248" text-anchor="middle" font-size="9.5" fill="#1f6b43">地図も測距も不要</text>
+
+    <text x="14" y="320" font-size="9.5" fill="#6a7787">図は模式的（タンクとゴールの距離は縮尺が違います）。緑の扇＝ゴールに入る角度の余裕。</text>
+  </svg>
+
+  <table style="margin-top:2mm">
+    <tr><th class="c" style="background:#2e8b57">ゴール幅</th><th class="c" style="background:#2e8b57">通る余裕</th><th class="c" style="background:#2e8b57">許す角度（2m 地点）</th><th style="background:#2e8b57">評価</th></tr>
+    <tr><td class="c"><b>100cm（推奨）</b></td><td class="c">左右 ±40.5cm</td><td class="c">±11°</td><td>エンコーダ＋IMU の直進精度 ±3° なら、ねらいは楽</td></tr>
+    <tr><td class="c">120cm（練習用）</td><td class="c">左右 ±50.5cm</td><td class="c">±14°</td><td>いちばん楽。屋外の初めの練習はここから</td></tr>
+    <tr><td class="c">60cm（小型）</td><td class="c">左右 ±20.5cm</td><td class="c">±5.9°</td><td>狙えるが砂利ではばらつく。成功したら上げる</td></tr>
+  </table>
+
+  <div class="cards" style="margin-top:3mm">
+    <div class="card" style="border-color:#2e8b57">
+      <h3 style="color:#2e8b57">やり方の要点</h3>
+      <ul>
+        <li>整列は方位角の一致だけ。θb と θg が揃えばタンク・ボール・ゴールが同一直線上</li>
+        <li><b>旋回中は前進しない</b>（履帯の滑りがボールを横へ押す）。整列 → 直進の順を厳守</li>
+        <li>捕捉は INA226 の電流上昇で接触を確かめる</li>
+        <li>押し出しは IMU の yaw で直進ロック（±3°）・加速度 0.4 m/s² 制限</li>
+        <li>ゴールの手前 25cm で押し終わり。タンクはゴールに入りません</li>
+        <li>得点はカメラだけ: ゴール枠内に入り面積が小さくなるのを 5 フレーム見て GOAL 表示</li>
+      </ul>
+    </div>
+    <div class="card" style="border-color:#e8590c">
+      <h3 style="color:#e8590c">追加で買うもの（ゴール入れだけ）</h3>
+      <ul>
+        <li>ゴール（組立式・ネット付き 幅100×高さ60cm）¥2,500〜3,500（塩ビ管自作でも可）</li>
+        <li>オレンジ・白のテープ（ポスト巻／地面の目印 0.5/1/2/3m）約 ¥600</li>
+        <li><b>追加合計 約 ¥3,100〜4,100</b>（既存 BOM に足す）</li>
+      </ul>
+      <h3 style="color:#e8590c;margin-top:2mm">段階</h3>
+      <ul>
+        <li>Phase 3.5（1〜2日）: ゴール検出（θg がスマホ映像に出ることを確認）</li>
+        <li>Phase 5（3〜5日）: 得点（擬似コードを Arduino 側とラズパイ側に分けて実装）</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="note warn">
+    <b>限界:</b> 砂利はボールを横に逸らすため、押し直しが前提の成功率になります。合板・短芝・平らなアスファルトなら段違いに安定。
+    真夏の直射日光（約 10 万 lux）では検出が乱れるので、HSV は屋外実光でスマホ調整を行ってから決めてください。
+  </div>
+
+  <div class="foot"><span>AI-タンク 仕様書 図解版</span><span>— 9 —</span></div>
+</div>
+
+<!-- ================= P10 D435 ================= -->
+<div class="page">
+  <div class="head">
+    <div class="num" style="background:#2e8b57">10</div>
+    <div><h2>D435 の活用（2026-12-07 購入）</h2><div class="sub">探索役は HUSKYLENS 2 のまま。D435 は「距離と地形」を持つ</div></div>
+  </div>
+
+  <p style="font-size:9.5pt;line-height:1.7;margin-top:0">
+    Intel RealSense D435（ステレオ深度カメラ）を 2 階の前、HUSKYLENS 2 の隣に据え付けます。
+    <b>追加費用は 0 円</b>（購入済み・ブラケットは 3D プリント）。USB 3.0 をラズパイ 4 の青いポートに直挿しするだけで、電気もデータも USB から賄えます（消費 5V 約 0.5A 級）。
+  </p>
+
+  <table>
+    <tr><th style="background:#2e8b57">役割分担</th><th style="background:#2e8b57">使い道</th><th style="background:#2e8b57">D435 で得られること</th><th class="c" style="background:#2e8b57">反映する段階</th></tr>
+    <tr><td>🎯 ボール・ゴールの距離</td><td>深度画像から距離を直接読む（理想範囲 0.3〜3m）</td><td>10 節の面積↔距離の校正（d = k/√A）は検算用に格下げ</td><td class="c">③ AI<br>Phase 3</td></tr>
+    <tr><td>🕳️ 段差・穴・低い物・転石</td><td>LiDAR（地面の 1 平面）が見ない立体物を深度で補う</td><td>7 節の安全表に追加済み（ラズパイ 4 → Uno）</td><td class="c">④ 自動運転<br>Phase 4</td></tr>
+    <tr><td>🥅 ゴールまでの距離制御</td><td>θb = θg の整列に距離を足して押し込み距離を制御</td><td>Phase 5（得点）の精度を上げる</td><td class="c">⑤ ゴール入れ<br>Phase 5</td></tr>
+    <tr><td>🔍 探索役（変更不要）</td><td>HUSKYLENS 2 が覚えた物探しを続け役</td><td>UART・レベル変換・DROK ② の配線はそのまま据え置き</td><td class="c">据え置き</td></tr>
+  </table>
+
+  <div class="cards" style="margin-top:4mm">
+    <div class="card" style="border-color:#7048e8;flex:1.2">
+      <h3 style="color:#7048e8">ソフトの入り口（ROS 2 Jazzy）</h3>
+      <pre><code># ラズパイ 4（Ubuntu 24.04 / ROS 2 Jazzy）
+sudo apt install ros-jazzy-realsense2-camera
+ros2 launch realsense2_camera rs_launch.py
+
+# ボールの距離: カラー画像の bbox 中央ピクセルの
+# 深度値を mm でそのまま読む
+d_ball = aligned_depth_at(ball_bbox_center)
+
+# 地形: 点群の下側で地面を当て、
+# 前 1m の段差・穴（しきい 30mm）を検出
+#   → 回避命令を Uno へ</code></pre>
+    </div>
+    <div class="card" style="border-color:#1971c2">
+      <h3 style="color:#1971c2">USB の計算と配線の注意</h3>
+      <ul>
+        <li>Pi 4 の USB 合計は <b>1.2A が上限</b></li>
+        <li>LiDAR 0.29 ＋ GPS 約 0.1 ＋ D435 約 0.5 ≈ <b>0.9A</b> でおさまります</li>
+        <li>ケーブルは 1m 以内・面ファスナー＋結束で振動から守る</li>
+        <li>不安定になったら 5V 給電付き USB 3.0 ハブ（約 ¥2,000）を DROK ② から供給するのが次善の策</li>
+      </ul>
+    </div>
+    <div class="card" style="border-color:#e8590c">
+      <h3 style="color:#e8590c">屋外の注意</h3>
+      <ul>
+        <li>直射日光下では深度が乱れがち（能動 IR が弱まるため）</li>
+        <li>ボールの探索・検出は HUSKYLENS 2（HSV）をメインに残す</li>
+        <li>D435 は距離と段差の読み取りに回す</li>
+        <li>深度の実測は Phase 3 で砂利上で行う</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="head" style="margin-top:6mm">
+    <div class="num" style="background:#e8590c">11</div>
+    <div><h2>届いてから確かめること（Phase 0 で測る項目）</h2><div class="sub">記入欄は 05_実測メモ\Phase0_チェックシート.md</div></div>
+  </div>
+  <div class="cards">
+    <div class="card" style="border-color:#c0392b">
+      <h3 style="color:#c0392b">電源・基板</h3>
+      <ul>
+        <li>モーター基板の「Power supply port」の形（ネジ端子かコネクタか）</li>
+        <li>リポの XT60 がオスかメスか → スイッチの向きを合わせる</li>
+        <li>DROK ① の出力が 4.75〜5.25V か（テスター）</li>
+        <li>GY-BNO055 の SDA・SCL が 3.3V 引き上げか</li>
+        <li>モーター基板の I2C 番地（見込み 0x34）</li>
+      </ul>
+    </div>
+    <div class="card" style="border-color:#1971c2">
+      <h3 style="color:#1971c2">センサー・積載</h3>
+      <ul>
+        <li>HUSKYLENS 2 が 5V 信号のままで大丈夫か → ならレベル変換不要</li>
+        <li>電池の置き場所: 柱 50mm で 1 階に入るか・すき間 15mm・受け舟ねじ穴（M3×3）位置</li>
+        <li>LiDAR キットに USB 変換基板が入っているか／GPS チップ名（G7020 か）</li>
+        <li>エンコーダの 1 回転あたりの数 → 1m 走らせて数える</li>
+      </ul>
+    </div>
+    <div class="card" style="border-color:#2e8b57">
+      <h3 style="color:#2e8b57">運用</h3>
+      <ul>
+        <li>ラズパイ 4 の熱（夏は 80℃ 接近で遅くなる）→ 温度を見て風の通る所へ</li>
+        <li>草・坂: LiDAR が地面や草を「物」と見ることがある → 最初は平らな道・広場で</li>
+        <li>純正履帯の円周と幅 → ゴム履帯（92cm 級・41mm 級）の適合を確認</li>
+        <li>ゴール設置面の凹凸 → 目印を置いて押し距離の上限を決める。ゴール幅は 100cm から始める</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="foot"><span>AI-タンク 仕様書 図解版</span><span>— 10 —</span></div>
+</div>
+
+<!-- ================= P11 1階プレート穴マップ ================= -->
+<div class="page">
+  <div class="head">
+    <div class="num" style="background:#0c8599">12</div>
+    <div><h2>1 階プレート穴マップ（実測）</h2><div class="sub">実測図面（2026-12-23）。座標と個数は CSV を正とする</div></div>
+  </div>
+  <div style="display:flex;gap:5mm;align-items:flex-start">
+    <img src="../09_車体調査/first_floor_plate_drawing.png" style="height:212mm;width:auto;border:1px solid #dee2e6;border-radius:2mm">
+    <div style="flex:1">
+      <div class="card" style="border-color:#1971c2">
+        <h3 style="color:#1971c2">実測の数字</h3>
+        デッキ実寸: 幅 101.47 × 長さ 210.90mm<br>
+        青＝丸穴 68 個／赤＝スロットと開口 9 か所<br>
+        座標は CSV（09_車体調査\first_floor_plate_holes.csv）、原点はプレート中心
+      </div>
+      <div class="card" style="border-color:#e8590c;margin-top:3mm">
+        <h3 style="color:#e8590c">つかいかた</h3>
+        −Y 端を車体後部と仮定して 5・6 節の配置とあわせる<br>
+        受け舟・ヒューズ群はスロット F054・F064〜F066 の上に載る<br>
+        同じ穴パターンの 3D ファイル: floor1_layout.stl（08_3Dデータ）
+      </div>
+    </div>
+  </div>
+  <div class="foot"><span>AI-タンク 仕様書 図解版（出典: v1.6 / 2026-12-07 ＋ 1 階実測 2026-12-23）</span><span>— 11 —</span></div>
+</div>
+
+<!-- ================= P12 2階ベースプレート図面 ================= -->
+<div class="page">
+  <div class="head">
+    <div class="num" style="background:#5f3dc4">13</div>
+    <div><h2>2 階ベースプレート図面（fig6 推定）</h2><div class="sub">公式図面（fig6）と推定寸法。1 階は実測を正とする</div></div>
+  </div>
+  <img src="../09_車体調査/dims_fig6.jpg" style="width:100%;height:auto;border:1px solid #dee2e6;border-radius:2mm">
+  <div class="cards" style="margin-top:3mm">
+    <div class="card" style="border-color:#7048e8">
+      <h3 style="color:#5f3dc4">図から読める数字</h3>
+      全長 269.94（269.62）／全幅 193.43／履帯あいだ 101.58／履帯幅 41.00mm<br>
+      縦の目盛 92.28／119.39／279.94mm<br>
+      上段プレート（2 階）: 約 233×98mm・スロット約 55・座ぐり穴 4 か所（±2〜3mm）
+    </div>
+    <div class="card" style="border-color:#e8590c">
+      <h3 style="color:#e8590c">つかいかた</h3>
+      1 階デッキは実測済み（210.90×101.47・穴 68／スロット 9）。この図面は 2 階プレートの下書き用。<br>
+      推定値は配置作成の目安。確定前に実機で測り直す（Phase 0）。くわしくは 09_車体調査\調査レポート_DPC-XGL2.md 付録 A
+    </div>
+  </div>
+  <div class="foot"><span>AI-タンク 仕様書 図解版（出典: v1.6 / 2026-12-07 ＋ 1 階実測 2026-12-23）</span><span>— 12 —</span></div>
+</div>
+
+<!-- ================= P12 付録・出典 ================= -->
+<div class="page">
+  <div class="head">
+    <div class="num" style="background:#868e96">14</div>
+    <div><h2>付録: ボール追跡と出典・改訂</h2><div class="sub">同じ車体で先に遊ぶ走らせ方（2026-11-07 提案・ESP32-CAM ＋ Uno R4 WiFi）</div></div>
+  </div>
+
+  <div class="cards">
+    <div class="card" style="border-color:#7048e8;flex:1.15;padding:2mm 3mm;font-size:7.6pt">
+      <h3 style="color:#7048e8">ボール追跡の制御（要約）</h3>
+      <ul>
+        <li><b>検出:</b> HSV 二値化（赤: H&lt;10 or H&gt;170・S&gt;90・V&gt;90）→ 最大連結成分 → 面積 A・重心 (cx, cy)</li>
+        <li><b>距離:</b> d = k / √A（0.5/1/2/3m に目印を置いて k を校正）</li>
+        <li><b>狙い:</b> ボール現在位置 ＋ 20〜30cm 先回り（砂利では不規則に転がる）</li>
+        <li>|yaw_err| &gt; 25° なら v = 0（その場で旋回）。以内なら v = Kp_dist×(d − d_target)、vmax = 0.25 m/s</li>
+        <li>d &lt; 0.25m: 押出モード。INA226 の電流上昇で「ボールを押した」を検知</li>
+        <li>未検出 5 秒: 旋回探索（30°/s）→ さらに 5 秒で停止して合図</li>
+        <li><b>フェイルセーフ:</b> UART 200ms 断で停止・I2C 3 連続失敗で停止・10.8V 減速／10.2V 停止</li>
+      </ul>
+    </div>
+    <div class="card" style="border-color:#e8590c;padding:2mm 3mm;font-size:7.6pt">
+      <h3 style="color:#e8590c">ボールと砂利対策</h3>
+      <ul>
+        <li>ボールは赤か黄色のサッカーボール サイズ 3（周長 56〜60cm・径 約 19cm・470〜520g）。黒白は砂利上で検出困難</li>
+        <li>砂利特化の誤検出対策: 面積下限・フレーム間 2 倍変化の無視・3 秒移動量制限</li>
+        <li>着地点は Lv2＝砂利上でボールを 3〜5m 押し出して運ぶ</li>
+      </ul>
+    </div>
+  </div>
+
+  <table style="margin-top:2mm;font-size:7.4pt">
+    <tr><th style="background:#868e96">とった資料</th><th style="background:#868e96">場所</th><th style="background:#868e96">生かした節</th></tr>
+    <tr><td>購入一覧 v5（2026-11-08）</td><td>01_購入一覧\outdoor_ai_car_v5.pdf</td><td>役割分担、16品＋リポの金額、部品の数字、積載案 A、電源・信号の配線、買う順番、未確認事項</td></tr>
+    <tr><td>ボール追跡 提案 v3（2026-11-07）</td><td>02_提案書\PROPOSAL_final.md</td><td>HSV 検出、制御則、BOM 約 ¥47,600、砂利の弱点、Phase 0〜4</td></tr>
+    <tr><td>Phase 0 チェックシート（2026-11-10）</td><td>05_実測メモ\Phase0_チェックシート.md</td><td>届いてから測る欄の記入先</td></tr>
+    <tr><td>ゴール入れの追加提案（2026-11-10）</td><td>本仕様の 10 節</td><td>整列の規則、ゴール幅の余裕、追加 BOM、Phase 3.5／5</td></tr>
+    <tr><td>D435（2026-12-07 購入）</td><td>ユーザー購入の報告＋Intel 公表仕様（D400 シリーズ）</td><td>11 節の役割分担・深度範囲・取り付け・消費電力</td></tr>
+    <tr><td>1 階プレート実測（2026-12-23）</td><td>09_車体調査（CSV＋図面）</td><td>5・6 節のデッキ実寸と穴スロット</td></tr>
+    <tr><td>寸法図面 fig6（公式）</td><td>09_車体調査\dims_fig6.jpg</td><td>12 節の 2 階図面と推定</td></tr>
+  </table>
+
+  <table style="margin-top:1.5mm;font-size:7.4pt">
+    <tr><th class="c" style="background:#16324a">版</th><th class="c" style="background:#16324a">日付</th><th style="background:#16324a">内容</th></tr>
+    <tr><td class="c">v1.0</td><td class="c">2026-11-10</td><td>購入一覧 v5 と提案 v3 を統合。未確認点を 8 節に</td></tr>
+    <tr><td class="c">v1.1</td><td class="c">2026-11-10</td><td>10 節「ゴール入れ」を追加。表記を「サッカー」に統一</td></tr>
+    <tr><td class="c">v1.2</td><td class="c">2026-12-07</td><td>現状スナップショット（設計内容の変更なし）</td></tr>
+    <tr><td class="c">v1.3</td><td class="c">2026-12-07</td><td>11 節「D435 の活用」を追加</td></tr>
+    <tr><td class="c">v1.4</td><td class="c">2026-12-07</td><td>押さえ金（漏斗）を削除。D435 の図を図 4 に繰り上げ</td></tr>
+    <tr><td class="c">v1.5</td><td class="c">2026-12-07</td><td>車体とリポは購入済みとして状況を反映</td></tr>
+    <tr><td class="c">v1.6</td><td class="c">2026-12-07</td><td>3D データを実ファイルに差し替え（battery_tray.stl・d435_mount.stl）</td></tr>
+    <tr style="background:#e7f5ff"><td class="c"><b>図解版</b></td><td class="c"><b>2026-12-23</b></td><td><b>v1.6 を色と図で読み直した図解版。次に v1.7 で Phase 0 実測値を反映予定</b></td></tr>
+    <tr style="background:#e7f5ff"><td class="c"><b>図解版 2 刷</b></td><td class="c"><b>2026-12-23</b></td><td><b>1 階実測反映: デッキ 210.9×101.5・穴 68・スロット 9・重なり明記</b></td></tr>
+    <tr style="background:#e7f5ff"><td class="c"><b>図解版 3 刷</b></td><td class="c"><b>2026-12-23</b></td><td><b>2 階ベースプレート図面（fig6 推定）を追加</b></td></tr>
+    <tr style="background:#e7f5ff"><td class="c"><b>図解版 4 刷・5 刷</b></td><td class="c"><b>2026-12-23</b></td><td><b>1 階プレート穴マップを追加。受け舟＋プレート 3 種の STL を実測穴位置で出力</b></td></tr>
+  </table>
+
+  <div class="note info" style="margin-top:1.5mm;font-size:7pt;padding:1.5mm 2mm">
+    <b>この PDF:</b> 本文は v1.6 ＋ 1 階実測（2026-12-23）。文字化け検査済み。作り方は <code>docs\PDF_作り方の約束.md</code>。
+  </div>
+
+  <div class="foot"><span>AI-タンク 仕様書 図解版（出典: v1.6 / 2026-12-07 ＋ 1 階実測 2026-12-23）</span><span>— 13 —</span></div>
+</div>
+
+</body>
+</html>

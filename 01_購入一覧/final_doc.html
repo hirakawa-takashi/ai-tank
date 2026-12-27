@@ -1,0 +1,599 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>外で遊ぶ AI-CAR（クローラー版）最終版</title>
+<style>
+@page { size: 297mm 210mm; margin: 8mm 9mm; }
+* { box-sizing: border-box; }
+body { font-family: "Meiryo","Yu Gothic","Noto Sans JP",sans-serif; color:#15202b; margin:0; }
+.page { page-break-after: always; page-break-inside: avoid; height: 194mm; overflow:hidden; position:relative; }
+.page:last-child { page-break-after: auto; }
+h1 { font-size: 20px; margin: 0 0 2px 0; }
+h2 { font-size: 15px; margin: 5px 0 3px 0; padding: 3px 7px; border-radius:5px; color:#fff; background:#2e7d32; }
+h2.blue { background:#1565c0; } h2.org { background:#ef6c00; } h2.pur { background:#6a1b9a; } h2.red { background:#c62828; }
+h3 { font-size: 12.5px; margin: 4px 0 2px 0; color:#0d47a1; }
+p, li, td, th { font-size: 10px; line-height: 1.32; }
+p.lead { font-size: 11px; margin: 2px 0 4px 0; }
+table { border-collapse: collapse; width: 100%; }
+th { background:#eceff1; border:1px solid #b0bec5; padding:2px 4px; text-align:left; font-weight:700; }
+td { border:1px solid #cfd8dc; padding:2px 4px; vertical-align:top; }
+tr:nth-child(even) td { background:#f7f9fa; }
+td.num, th.num { text-align:right; }
+.total { background:#fff3e0 !important; font-weight:700; }
+.new { color:#c62828; font-weight:700; }
+.grid { display:flex; gap:7px; } .grid > div { flex:1; }
+.card { border:1px solid #b0bec5; border-radius:6px; padding:5px 7px; background:#fbfcfd; }
+.note { background:#fff8e1; border-left:4px solid #f9a825; padding:4px 7px; margin:4px 0; }
+.safety { background:#ffebee; border-left:4px solid #c62828; padding:4px 7px; margin:4px 0; }
+.ok { background:#e8f5e9; border-left:4px solid #2e7d32; padding:4px 7px; margin:4px 0; }
+ul,ol { margin:2px 0 2px 16px; padding:0; }
+svg { display:block; }
+.foot { position:absolute; bottom:0; left:0; right:0; font-size:9.5px; color:#78909c; text-align:right; }
+.url { font-family:Consolas,monospace; font-size:9.5px; color:#1565c0; }
+</style>
+</head>
+<body>
+
+<!-- ============ PAGE 1 ============ -->
+<div class="page">
+<h1>外で遊ぶ AI-CAR（クローラー版）　最終版・Amazon だけで買う表</h1>
+<p class="lead">目的：外で地図を作って自分で歩く。HUSKYLENS 2 に覚えさせたボールを探しに行く。頭＝ラズパイ 4、足と安全＝Arduino Uno R4 WiFi、車体＝Hiwonder のクローラー。値段は 2026/11/8 に Amazon で实物のページを開けて確かめた税込み（送料は別・Prime で 11/11 到着の見込み）。<b>雨の中では使わないので防水の要求は入れていません</b>。16 品すべて Amazon でそろいます。</p>
+<table>
+<tr><th style="width:4%">No</th><th style="width:5%">分け</th><th style="width:25%">部品</th><th style="width:3%">数</th><th class="num" style="width:7%">円</th><th style="width:24%">Amazon のページ</th><th>使う所・確かめたこと</th></tr>
+<tr><td>1</td><td>地図</td><td>LiDAR LDROBOT D800（STL-27L）キット</td><td>1</td><td class="num">19,980</td><td class="url">amazon.co.jp/dp/B0DHX38BXL</td><td>0.03〜25 m（黒い物は 10 m）、日光 60,000 lux まで、10 回転/秒、5V 0.29A（起動 0.54A）、54×46×35 mm。USB 変換基板・USB 線が箱に入る（商品説明）</td></tr>
+<tr><td>2</td><td>地図</td><td>GPS VK-162 形（u-blox 7 系列 G7020、USB）</td><td>1</td><td class="num">1,499</td><td class="url">amazon.co.jp/dp/B0FR9SKYQ9</td><td>説明欄に「チップ：G7020」「水平 2.5 m 未満」「コールド 平均 29 秒」「56 チャンネル」。38×49×16 mm・USB 線 2 m・磁石。防水の記載なし→ふたの中</td></tr>
+<tr><td>3</td><td>頭</td><td>ラズパイ 4 モデル B 4GB（RS・OKdo 版、技適あり）</td><td>1</td><td class="num">21,920</td><td class="url">amazon.co.jp/dp/B081YD3VL5</td><td>地図・道決め（ROS 2 Jazzy ＋ Ubuntu 24.04）。5V 3A（最大 15W）。<b>在庫あり</b></td></tr>
+<tr><td>4</td><td>頭</td><td>GeeekPi アルミケース（ファンなし・ヒートシンク兼用）</td><td>1</td><td class="num">1,999</td><td class="url">amazon.co.jp/dp/B09MTGPV7C</td><td>砂から守る・風が入りにくい。<b>残り 6 点</b></td></tr>
+<tr><td>5</td><td>目</td><td>Gravity: HUSKYLENS 2（DFRobot・AI カメラ）</td><td>1</td><td class="num">15,155</td><td class="url">amazon.co.jp/dp/B0GDXYHVQ5</td><td>物を覚える・見つける。3.3〜5V、1.5〜3W、70×58×19 mm・90 g・UART/I2C・2.4 インチ画面。<b>残り 8 点（11/8）</b></td></tr>
+<tr><td>6</td><td>目</td><td>GY-BNO055 9 軸 IMU（Amazon 発送の物）</td><td>1</td><td class="num">2,400</td><td class="url">amazon.co.jp/s?k=GY-BNO055</td><td>向き・傾き。3〜5V、I2C 番地 0x28。Uno の SDA・SCL（5V の線）に線 4 本</td></tr>
+<tr><td>7</td><td>線</td><td>レベル変換 4ch 双方向（BSS138 形・10 個入り）</td><td>1</td><td class="num">799</td><td class="url">amazon.co.jp/dp/B07RDHR315</td><td>Uno（5V）⇔ カメラ（3.3V）。残りは IMU の 3.3V 版と予備。<b>残り 10 点</b>・ページにチップ名の記載なし→届いて基板で確認</td></tr>
+<tr><td>8</td><td>電</td><td>XT60 電源スイッチ 15A</td><td>1</td><td class="num">999</td><td class="url">amazon.co.jp/dp/B0B1C88LSM</td><td>電池のすぐ後ろ（止めるのはここ）</td></tr>
+<tr><td>9</td><td>電</td><td>エーモン 防水平型ヒューズホルダー 2889</td><td>1</td><td class="num">598</td><td class="url">amazon.co.jp/dp/B01LCJB2IG</td><td>＋の線だけ</td></tr>
+<tr><td>10</td><td>電</td><td>エーモン 平型ヒューズ 7.5A（5 個入り）3668</td><td>1</td><td class="num">233</td><td class="url">amazon.co.jp/dp/B086YZQ2LY</td><td>ホルダー用</td></tr>
+<tr><td>11</td><td>電</td><td>DROK 降圧コンバーター 5.2V 5A</td><td>2</td><td class="num">1,976</td><td class="url">amazon.co.jp/dp/B09JKHD3SH</td><td>① ラズパイ 4 用（<b>5.0〜5.1V に合わせてから差す</b>）、② カメラ用（0.6A まで）</td></tr>
+<tr><td>12</td><td>線</td><td>USB-A → USB-C ケーブル 30cm L 字（2 本組）</td><td>2</td><td class="num">1,500</td><td class="url">amazon.co.jp/dp/B07H95NY5Y</td><td>DROK → ラズパイ 4・カメラ、ラズパイ 4 → Uno（命令とエンコーダーの数）</td></tr>
+<tr><td>13</td><td>線</td><td>ワゴジャパン WFR-5BP（221-415 と同じ物・5 本用・5 個入り）</td><td>1</td><td class="num">764</td><td class="url">amazon.co.jp/dp/B08KKG81NH</td><td>＋用と−用に 1 個ずつ（32A・7.5mm² まで）。在庫あり</td></tr>
+<tr><td>14</td><td>線</td><td>XT60 オス-メス 線つき 14AWG（2 組）</td><td>1</td><td class="num">999</td><td class="url">amazon.co.jp/dp/B0C9CX16P2</td><td>スイッチの後ろの線（はんだで継ぐ）</td></tr>
+<tr><td>15</td><td>電池</td><td>YOKELLMUX 面ファスナーのベルト 2.5cm×5m（バックル 25 個）</td><td>1</td><td class="num">899</td><td class="url">amazon.co.jp/dp/B0DFHB4KC4</td><td>約 30 cm に切って 2 本で電池を押さえる。在庫あり</td></tr>
+<tr><td>16</td><td>電池</td><td>ゴムシート 幅 20mm×厚さ 2mm×3m（のり付き）</td><td>1</td><td class="num">1,043</td><td class="url">amazon.co.jp/dp/B0CQ2CCZXT</td><td>受け皿の底に 172 mm に切って 2 本並べて貼る滑り止め。在庫あり</td></tr>
+<tr><td class="total" colspan="4">合計（すべて Amazon・16 品）</td><td class="num total">72,763</td><td class="total" colspan="2">約 7.3 万円。＋ 車体 22,300 円（購入中）＝ 約 9.5 万円。買い物の表の足し算は 16 品すべて検証済み</td></tr>
+</table>
+<div class="foot">外で遊ぶ AI-CAR（クローラー版）最終版 1/9</div>
+</div>
+
+<!-- ============ PAGE 2 ============ -->
+<div class="page">
+<h2 class="blue">持っている物・注文した物（変わっていない所）</h2>
+<table>
+<tr><th style="width:42%">部品</th><th style="width:24%">買った所</th><th class="num" style="width:9%">円</th><th>役割・確かめる所</th></tr>
+<tr><td>Hiwonder クローラー車体 DPC-XGL2（モーター 2 個・モーター基板つき）</td><td>Amazon（購入中）<br><span class="url">/dp/B0CTK7YHQK</span></td><td class="num">22,300</td><td>足。270×193 mm・アルミ 2 mm・ばね 8 本・約 1.9 kg（実測で決める）。基板は SA8870C、5〜15V、1ch 2A（最大 2.5A）、5V 1A 出力、逆さ保護あり、I2C（標準 0x34）</td></tr>
+<tr><td>Arduino Uno R4 WiFi（ABX00087）</td><td>持っている</td><td class="num">—</td><td>足と安全。<b>VIN 6〜24V、5V ピンは最大 1.2A</b>、LED 12×8、Wi-Fi・Bluetooth、I2C が 2 系統（下の 9 ページ）</td></tr>
+<tr><td>リポ 3S 11.1V 10000mAh 80C（2 個入りの 1 個）</td><td>室内 AI-CAR で購入中<br><span class="url">/dp/B0HBWQDVC9</span></td><td class="num">—</td><td>111Wh、170×47×31 mm、580 g、XT60・バランス XH 4 ピン</td></tr>
+<tr><td>リポ充電器（ハイテック X2 AC プラス 200）・燃えにくい袋・リポアラーム</td><td>室内 AI-CAR と共用</td><td class="num">—</td><td>3S・1.0C＝10A まで、目届く所で、燃えにくい袋の中で</td></tr>
+<tr><td>超音波センサー HC-SR04 ×2</td><td>持っている</td><td class="num">—</td><td>前の左・右（15° 外向き）。ECHO は 5V 出力 → Uno の 5V のピン（D2〜D5）で読める</td></tr>
+<tr><td>抵抗 100kΩ・33kΩ ／ ジャンパー線 オス-メス</td><td>持っている</td><td class="num">—</td><td>電池の電圧を測る（12.6V → 3.1V）と試作の配線</td></tr>
+<tr><td>ラズパイ 3 モデル B（RAM 1GB）・microSD 512GB・3D プリンター・スマホ</td><td>持っている</td><td class="num">—</td><td>ラズパイ 3 は地図には力不足なので使わない。プリンターはカメラ台・ふた・LiDAR 台・電池受け皿</td></tr>
+</table>
+<h2 class="org">買う順番（予算の制限は外して 4 段階ぜんぶ作る）</h2>
+<table>
+<tr><th style="width:9%">段階</th><th style="width:33%">できること</th><th style="width:24%">買う物（No）</th><th class="num" style="width:9%">この段階の円</th><th>めど・期間</th></tr>
+<tr><td>① ラジコン</td><td>スマホのブラウザで動かす。エンコーダーでまっすぐ走る。LED に顔と電池。電池を受け皿＋ベルトで固定</td><td>8〜16（DROK・USB 線は 1 個・1 組目）</td><td class="num">7,273</td><td>11/11 着・配線 2 日・プログラム 3 日</td></tr>
+<tr><td>② 安全</td><td>障害物をよける・傾きすぎたら止まる・Wi-Fi が切れたら止まる・ラズパイから 0.5 秒連絡がなければ止まる</td><td>6（超音波は持っている）</td><td class="num">2,400</td><td>1 週間</td></tr>
+<tr><td>③ AI</td><td>ボールを覚えて自分で探す・見つけたら近づいて止まる</td><td>5、7</td><td class="num">15,954</td><td>1 週間（<b>カメラは残り 8 点のうちに</b>）</td></tr>
+<tr><td>④ 地図</td><td>ラズパイ 4 ＋ LiDAR で地図を作る（slam_toolbox）。行き先を決めると障害物をよけて行く（Nav2）。GPS で公園の中の場所を知る</td><td>1、2、3、4、11（2 個目）、12（2 組目）</td><td class="num">47,136</td><td>2 週間（家の中の地図作りから始める）</td></tr>
+<tr><td class="total" colspan="3">4 段階の合計（Amazon のみ）</td><td class="num total">72,763</td><td class="total">①→④ の順に止めないで作る。④ の前に①〜③が動いていることが条件</td></tr>
+</table>
+<h2 class="pur">部品の大事な数字（メーカーの資料で確かめた物だけ）</h2>
+<table>
+<tr><th style="width:19%">部品</th><th>数字（出典）</th></tr>
+<tr><td>モーター JGB3865-520R45-12（2 個）</td><td>12V（7〜13V）、減速 45:1、150 回転/分、ふつう 0.1A、止められた時 1.5A、ホールエンコーダー、PH2.0 6 ピン。※基板の対応表にこの型番がない → 1 回転あたりのエンコーダーの数は 1 m 走らせて数える</td></tr>
+<tr><td>モーター基板（Hiwonder 4ch）</td><td>チップ SA8870C、VM 電源 5〜15V、1ch 2A（最大 2.5A）、5V 出力 1A、逆接続保護あり、I2C 標準番地 0x34（PX4 の資料）、内部の MCU は 3.3V（STM32）</td></tr>
+<tr><td>Arduino Uno R4 WiFi</td><td>VIN 6〜24V、5V ピンは VIN から 1.2A まで（サーボ等は 5V ピンから取るな）、信号 5V、LED 12×8、Wi-Fi・Bluetooth。<b>UART（D0・D1）は Serial1</b>。<b>Qwiic の口は「セカンダリ I2C（Wire1）」で 3.3V 専用</b>（header の SDA・SCL＝Wire とは別回線）</td></tr>
+<tr><td>リポ 3S 10000mAh</td><td>111Wh、170×47×31 mm、580 g、80C。車全体は約 3.2 kg 見込み（車体 1.9 ＋ 電池 0.58 ＋ 他 約 0.7）</td></tr>
+<tr><td>LiDAR STL-27L（D800）</td><td>dToF、0.03〜25 m（<b>黒い物・反射 10% 以下は約 10 m</b>）、日光 60,000 lux まで（真夏の直射 約 10 万 lux は点が乱れる）、10 回転/秒、21,600 計測/秒、5V 0.29A（起動 0.54A）</td></tr>
+<tr><td>GPS G7020 形</td><td>u-blox 7 系列、USB（NMEA）、56 チャンネル、水平 2.5 m 未満、コールド 平均 29 秒、−162 dBm 追跡、動 −40〜85℃</td></tr>
+<tr><td>ラズパイ 4</td><td>5V 3A（最大 15W）。ROS 2 Jazzy は Ubuntu 24.04 で動く（2029 年までサポート）。地図と道の計算はラズパイ 5 より遅い（約 1/2〜1/3）</td></tr>
+<tr><td>HUSKYLENS 2</td><td>3.3〜5V、1.5〜3W、70×58×19 mm、90 g、UART / I2C、2.4 インチ画面、200 万画素 60 コマ/秒</td></tr>
+</table>
+<div class="foot">外で遊ぶ AI-CAR（クローラー版）最終版 2/9</div>
+</div>
+
+<!-- ============ PAGE 3 ============ -->
+<div class="page">
+<h2 class="blue">イメージ図（完成したときの形・大きさは寸法図から）</h2>
+<p class="lead">前は右。電池は 2 段の間（柱を 50 mm に替える）。ふたの上にラズパイ 4（アルミケース）と LiDAR。点線の箱＝ふた（3D プリント・砂よけ・雨では使わない）。GPS は防水の記載がないのでふたの中に置く。</p>
+<div class="grid">
+<div style="flex:0 0 620px">
+<svg viewBox="0 0 620 212" width="620" height="212">
+<defs><marker id="m3" markerWidth="9" markerHeight="9" refX="7" refY="4" orient="auto"><path d="M0,0 L9,4 L0,8 z" fill="#546e7a"/></marker></defs>
+<g font-size="10.5">
+  <rect x="12" y="14" width="330" height="22" rx="3" fill="#b3e5fc"/><text x="18" y="29">ふた（砂よけ）・GPS は中</text>
+  <rect x="150" y="40" width="200" height="20" rx="3" fill="#ffb300"/><text x="156" y="54">DROK 5V ×2</text>
+  <path d="M46,60 L46,54 L148,54 L148,60" stroke="#2e7d32" stroke-width="2" fill="none" stroke-dasharray="4 3"/>
+  <text x="358" y="54" fill="#2e7d32">ベルト 2 本</text>
+  <rect x="46" y="62" width="176" height="30" rx="3" fill="#66bb6a"/><text x="52" y="76" fill="#fff">リポ 3S 10000mAh</text><text x="52" y="89" fill="#fff" font-size="9.5">580 g</text>
+  <rect x="46" y="96" width="180" height="18" rx="3" fill="#a5d6a7"/><text x="52" y="109">受け皿＋ゴム 2 mm</text>
+  <rect x="240" y="86" width="102" height="26" rx="3" fill="#8e24aa"/><text x="246" y="103" fill="#fff" font-size="10">スイッチ・ヒューズ</text>
+  <rect x="12" y="118" width="330" height="16" rx="2" fill="#b0bec5"/><text x="16" y="129">柱 50 mm ×4（予定）</text>
+  <rect x="12" y="136" width="330" height="40" rx="3" fill="#cfd8dc"/><text x="18" y="152">車体の箱（モーター 2 個）</text>
+  <rect x="22" y="158" width="310" height="15" rx="6" fill="#90a4ae"/><text x="28" y="168" fill="#fff">履帯 270 mm</text>
+  <rect x="360" y="136" width="150" height="28" rx="3" fill="#1e88e5"/><text x="366" y="154" fill="#fff">Uno R4（LED 窓）</text>
+  <rect x="360" y="100" width="150" height="28" rx="3" fill="#455a64"/><text x="366" y="118" fill="#fff">ラズパイ 4（箱）</text>
+  <rect x="524" y="100" width="88" height="28" rx="3" fill="#43a047"/><text x="530" y="118" fill="#fff">LiDAR 台</text>
+  <rect x="524" y="136" width="88" height="28" rx="3" fill="#ef6c00"/><text x="530" y="154" fill="#fff">カメラ台</text>
+  <rect x="524" y="172" width="88" height="24" rx="3" fill="#795548"/><text x="530" y="188" fill="#fff">超音波 ×2</text>
+  <g stroke="#546e7a" stroke-width="2" fill="none">
+    <path d="M435,136 L435,130" marker-end="url(#m3)"/>
+    <path d="M510,114 L524,114" marker-end="url(#m3)"/>
+    <path d="M510,150 L524,150" marker-end="url(#m3)"/>
+    <path d="M435,164 L490,164 L490,184 L524,184" marker-end="url(#m3)"/>
+  </g>
+  <text x="12" y="208">全長 270 × 幅 193 × 高さ 約 256 mm・約 3.2 kg</text>
+</g>
+</svg>
+</div>
+<div class="card" style="flex:1">
+<h3>置き場所（予定）</h3>
+<ul>
+<li>LiDAR：いちばん上（360° 回る・窓は走行後に拭く）</li>
+<li>ラズパイ 4：ケースごと風の通る所・日かげ側</li>
+<li>カメラ：前の台（高さ 30 cm・前下がり 20°）</li>
+<li>GPS：ふたの中（磁石で・防水の記載なし）</li>
+<li>Uno R4：ふたの横（LED 12×8 が見える所）</li>
+<li>電池：1 階の受け皿・ベルト 2 本で押さえる</li>
+<li>スイッチ・ヒューズ：電池のすぐ後ろ</li>
+<li>超音波：前の左右（15° ずつ外向き）</li>
+</ul>
+<div class="note">重さ：車体 1.9 ＋ 電池 0.58 ＋ ラズパイ 4・LiDAR・GPS・カメラ・基板・台 約 0.7 ＝ 約 3.2 kg。高さ 256 mm で重心が高い → 傾いて走行は 15° まで。</div>
+</div>
+</div>
+<svg viewBox="0 0 1000 132" width="1000" height="132">
+<g font-size="10.5">
+  <text x="12" y="12" font-size="11.5" fill="#0d47a1">上から見た図（右が前）</text>
+  <rect x="12" y="18" width="520" height="90" rx="4" fill="none" stroke="#607d8b" stroke-width="2" stroke-dasharray="5 3"/>
+  <text x="18" y="32">ふた 197 × 150</text>
+  <rect x="150" y="40" width="94" height="58" rx="3" fill="#455a64"/><text x="156" y="62" fill="#fff">ラズパイ 4</text><text x="156" y="76" fill="#fff">の箱</text>
+  <circle cx="300" cy="70" r="19" fill="#212121"/><text x="300" y="74" fill="#fff" text-anchor="middle" font-size="9.5">LiDAR</text>
+  <text x="266" y="34">ふたの上の台</text>
+  <rect x="372" y="44" width="76" height="44" rx="3" fill="#ef6c00"/><text x="378" y="62" fill="#fff">カメラ台</text><text x="378" y="76" fill="#fff">（前）</text>
+  <rect x="462" y="34" width="40" height="22" rx="3" fill="#795548"/><text x="468" y="49" fill="#fff" font-size="9.5">US 左</text>
+  <rect x="462" y="74" width="40" height="22" rx="3" fill="#795548"/><text x="468" y="89" fill="#fff" font-size="9.5">US 右</text>
+  <rect x="620" y="18" width="368" height="90" rx="4" fill="#e3f2fd" stroke="#1565c0"/>
+  <text x="628" y="32">1 階（板の下・柱 50 mm）</text>
+  <rect x="636" y="38" width="176" height="32" rx="3" fill="#66bb6a"/><text x="642" y="58" fill="#fff">リポ 3S（受け皿にのる）</text>
+  <rect x="822" y="38" width="76" height="32" rx="3" fill="#8e24aa"/><text x="828" y="58" fill="#fff">スイッチ</text>
+  <rect x="906" y="38" width="74" height="32" rx="3" fill="#c0ca33"/><text x="912" y="58">WAGO</text>
+  <rect x="636" y="76" width="76" height="22" rx="3" fill="#b0bec5"/><text x="642" y="91" font-size="9.5">DROK ×2</text>
+  <rect x="722" y="76" width="86" height="22" rx="3" fill="#78909c"/><text x="728" y="91" fill="#fff" font-size="9.5">モーター基板</text>
+  <rect x="818" y="76" width="60" height="22" rx="3" fill="#26a69a"/><text x="824" y="91" fill="#fff" font-size="9.5">IMU</text>
+  <rect x="888" y="76" width="92" height="22" rx="3" fill="#1e88e5"/><text x="894" y="91" fill="#fff" font-size="9.5">Uno R4 WiFi</text>
+  <text x="12" y="126">超音波は 15° ずつ外を向けて、左と右の障害物を分けて見る。置き場所は予定（届いた物で組み直してよい）。線は電池を出す側（横）に出しておく。</text>
+</g>
+</svg>
+<div class="foot">外で遊ぶ AI-CAR（クローラー版）最終版 3/9</div>
+</div>
+<!-- ============ PAGE 4 ============ -->
+<div class="page">
+<h2 class="blue">寸法の一覧（メーカーの資料。推定は届いてから測る）</h2>
+<table>
+<tr><th style="width:30%">物</th><th style="width:24%">大きさいちばん大事</th><th>メモ</th></tr>
+<tr><td>車体（クローラー）</td><td>270 × 193 mm、2 層</td><td>トラック 270 mm・上の板 270 mm。柱を 50 mm に替えて 1 階を広げる</td></tr>
+<tr><td>リポ 3S 10000mAh</td><td>170 × 47 × 31 mm</td><td>受け皿 177 × 51.5 × 19 mm（3D プリント）＋ゴム 2 mm＋電池 31 mm＋バンド 2 mm ＝ 39 mm → 柱 50 mm ですき間 約 11 mm（XT60 の差す分も足して測る）</td></tr>
+<tr><td>長い柱 50 mm ×4（予定）</td><td>ねじ M3</td><td>受け皿のねじ穴（M3 ×3）は下の板の穴に合わせる</td></tr>
+<tr><td>ふた</td><td>197 × 150 × 32 mm</td><td>3D プリント・砂よけ。GPS と配線を入れる</td></tr>
+<tr><td>ラズパイ 4 ＋ アルミケース</td><td>約 94 × 63 × 25 mm（推定）</td><td>ふたの上。日かげ側・風の通る所（夏は 80℃ に近づくと遅くなる）</td></tr>
+<tr><td>LiDAR STL-27L</td><td>54 × 46.3 × 34.8 mm（青＝窓）</td><td>ふたのいちばん上の台。窓に柱・配線が写り込まない位置</td></tr>
+<tr><td>GPS G7020 形</td><td>49 × 38 × 16 mm（線 2 m）</td><td>ふたの中に磁石で（防水の記載なし・直接の日ざらしと雨を避ける）</td></tr>
+<tr><td>HUSKYLENS 2</td><td>70 × 58 × 19 mm（90 g）</td><td>前の台（高さ 30 cm・前下がり 20° の予定）</td></tr>
+<tr><td>HC-SR04 ×2</td><td>45 × 20 × 15 mm</td><td>前の左右・15° 外向き</td></tr>
+<tr><td>Uno R4 WiFi</td><td>68.6 × 53.4 mm</td><td>ふたの横（LED 12×8 が見える所）</td></tr>
+<tr><td>モーター基板（Hiwonder 4ch）</td><td>約 51 × 37 mm（写真から推定）</td><td>1 階。電源ポートの形は届いてから</td></tr>
+<tr><td>DROK ×2</td><td>63 × 27 × 10 mm</td><td>1 階（端子は USB-A の出）</td></tr>
+<tr><td>WFR-5BP ×2</td><td>30 × 18.6 × 8.4 mm</td><td>1 階（＋用・−用に 1 個ずつ）</td></tr>
+<tr><td>IMU GY-BNO055</td><td>20 × 12 mm</td><td>1 階（電池の近く・水平に置く）</td></tr>
+<tr><td class="total" colspan="2">完成時の大きさ：長さ 270 × 幅 193 × 高さ 約 256 mm</td><td class="total">3D データ：outdoor_ai_car.stl（Windows の「3D ビューアー」で回す）、outdoor_ai_car.scad（OpenSCAD で寸法を変えられる）</td></tr>
+</table>
+<h2 class="org">電池の出し入れ（充電のとき）</h2>
+<p class="lead">電池の線は 2 本：太い線＝XT60（走る電気）、細い線＝バランスの口（充電のときだけ）。<b>線を持たない</b>・本体を持ってまっすぐ抜く。</p>
+<div class="grid">
+<div class="card"><h3>A：XT60（黄色い太い線）の抜き方</h3>
+<ul>
+<li>黄色い本体を両手で 1 つずつ持って、まっすぐ左右に引く（電池側・車側）</li>
+<li>固いとき：上下に少しずつゆすりながら引く。ペンチは使わない（本体がこわれる）</li>
+<li>戻すときは最後まで押しこむ（すき間がないこと）</li>
+</ul></div>
+<div class="card"><h3>B：バランスの口（白・XH 4 ピン）</h3>
+<ul>
+<li>白い所をつまむ。つめ（ロック）はない → まっすぐ引けば抜ける</li>
+<li>黒い線が端に来る向きで刺す</li>
+<li>アラームをつけていない時はそのまま電池といっしょに出す</li>
+</ul></div>
+<div class="card"><h3>出す順番（5 手順）</h3>
+<ol>
+<li>電源スイッチ（XT60 スイッチ）を OFF にする</li>
+<li>A：XT60 を抜く（黄色い本体を持ってまっすぐ）</li>
+<li>B：バランスの口にアラームが付いていれば外す</li>
+<li>面ファスナーをはがして、電池を横へ約 12 cm 引き出す</li>
+<li>充電：燃えにくい袋の中で XT60 とバランスの口の両方をさす（3S・1.0C＝10A まで・目届く所で）</li>
+</ol>
+戻す時は逆順（④→③→②→①）</div>
+</div>
+<div class="foot">外で遊ぶ AI-CAR（クローラー版）最終版 4/9</div>
+</div>
+
+<!-- ============ PAGE 5 ============ -->
+<div class="page">
+<h2 class="blue">全体のつながり（地図を作って走る）</h2>
+<p class="lead">ラズパイ 4＝頭（地図・道・場所）、Uno R4＝足と安全。ラズパイ 4 が止まっても、Uno が 0.5 秒で車を止める。雨の中では使わない。</p>
+<svg viewBox="0 0 1000 336" width="1000" height="336">
+<g stroke="#4f5b62" stroke-width="1.2">
+  <rect x="20" y="14" width="240" height="76" rx="8" fill="#fffdf5"/>
+  <rect x="20" y="104" width="240" height="70" rx="8" fill="#fffdf5"/>
+  <rect x="740" y="14" width="240" height="76" rx="8" fill="#fffdf5"/>
+  <rect x="740" y="180" width="240" height="86" rx="8" fill="#fffdf5"/>
+  <rect x="20" y="188" width="240" height="36" rx="8" fill="#fffdf5"/>
+  <rect x="20" y="238" width="240" height="36" rx="8" fill="#fffdf5"/>
+  <rect x="20" y="288" width="240" height="36" rx="8" fill="#fffdf5"/>
+  <rect x="330" y="14" width="340" height="140" rx="8" fill="#eaf6f6"/>
+  <rect x="330" y="180" width="340" height="120" rx="8" fill="#eaf6f6"/>
+</g>
+<g fill="#1a237e" font-size="12.5" font-weight="bold" text-anchor="middle">
+  <text x="140" y="34">LiDAR（STL-27L）</text>
+  <text x="140" y="124">GPS（VK-162・u-blox 7）</text>
+  <text x="860" y="34">スマホ</text>
+  <text x="860" y="200">モーター基板（Hiwonder）</text>
+  <text x="140" y="206">超音波 ×2（HC-SR04）</text>
+  <text x="140" y="256">IMU（GY-BNO055）</text>
+  <text x="140" y="306">HUSKYLENS 2</text>
+  <text x="500" y="34">ラズパイ 4（頭）</text>
+  <text x="500" y="200">Arduino Uno R4 WiFi（足と安全）</text>
+</g>
+<g fill="#263238" font-size="10.5" text-anchor="middle">
+  <text x="140" y="52">25 m・日光 60,000 lux まで</text>
+  <text x="140" y="66">USB（キットの変換基板）</text>
+  <text x="140" y="142">USB・±2〜5 m</text>
+  <text x="140" y="156">公園の中の場所を知る</text>
+  <text x="860" y="52">地図・カメラの映像</text>
+  <text x="860" y="66">行き先・「止まる」ボタン</text>
+  <text x="860" y="220">I2C（SDA・SCL）</text>
+  <text x="860" y="234">→ 左右のモーター M1・M2</text>
+  <text x="140" y="220" font-size="9">D2〜D5 ・ 前 30 cm で止まる</text>
+  <text x="140" y="270" font-size="9">I2C（SDA・SCL）・傾き 25°</text>
+  <text x="140" y="320" font-size="9">UART（D0・D1）・レベル変換</text>
+  <text x="500" y="52">Ubuntu 24.04 + ROS 2 Jazzy</text>
+  <text x="500" y="66">LiDAR で地図を作る（slam_toolbox）</text>
+  <text x="500" y="80">行き先までの道を決める（Nav2）</text>
+  <text x="500" y="94">場所＝エンコーダー＋IMU＋GPS</text>
+  <text x="500" y="108">（robot_localization）</text>
+  <text x="500" y="122">スマホの地図・画像・Tailscale</text>
+  <text x="500" y="136">Uno のプログラムを書きかえる</text>
+  <text x="500" y="220">ラズパイの命令でモーターを回す</text>
+  <text x="500" y="234">エンコーダーの数をラズパイへ返す</text>
+  <text x="500" y="248">止まる：前 30 cm・傾き 25°（走る 15° まで）</text>
+  <text x="500" y="262">ラズパイから 0.5 秒 連絡がない</text>
+  <text x="500" y="276">スマホの「止まる」ボタン</text>
+  <text x="500" y="290">HUSKYLENS 2 で見た物を探す</text>
+</g>
+<g stroke="#4f5b62" stroke-width="1.6" fill="none">
+  <path d="M260,52 L330,52"/>
+  <path d="M260,139 L330,139"/>
+    <path d="M500,154 L500,180"/>
+  <path d="M670,223 L740,223"/>
+  <path d="M260,206 L330,206"/>
+  <path d="M260,256 L330,256"/>
+  <path d="M260,306 L302,306 L302,272 L330,272"/>
+</g>
+<path d="M670,52 L740,52" stroke="#2e7d32" stroke-width="1.6" stroke-dasharray="5 4" fill="none"/>
+<g fill="#37474f" font-size="10.5">
+  <text x="278" y="46">USB</text>
+  <text x="278" y="133">USB</text>
+  <text x="686" y="46">Wi-Fi</text>
+  <text x="508" y="170">USB ケーブル（命令 ↓ / 数字 ↑）</text>
+  <text x="686" y="217">I2C</text>
+  <text x="278" y="200">D2〜D5</text>
+  <text x="278" y="250">I2C</text>
+  <text x="264" y="300">UART</text>
+</g>
+</svg>
+<div class="grid">
+<div class="card" style="flex:1.1"><h3>作るもの（家の中で作る → 屋外で試す）</h3>
+<ol>
+<li><b>家の中</b>：LiDAR を回して地図を作り、スマホで地図を見る（slam_toolbox）</li>
+<li><b>家の中</b>：Uno にラジコンのプログラム（スマホで操作・PID でまっすぐ・LED に顔と電池・電池が少なくなると止まる）</li>
+<li><b>公園</b>：カメラにボールを 10 分学習（家の床と光が変わるので屋外で学習する）→ 見つけて近づく</li>
+<li><b>公園</b>：地図を作り、行きたい所を選ぶと障害物をよけて行く（Nav2）</li>
+</ol></div>
+<div class="card" style="flex:1"><h3>止まる条件（Uno の中で決める・ラズパイに頼らない）</h3>
+<ul>
+<li>前の 30 cm に物（超音波 左・右）</li>
+<li>傾き 25°（走るの 15° まで）</li>
+<li>ラズパイ 4 からの連絡が 0.5 秒ない（USB の線が抜けても止まる）</li>
+<li>スマホの「止まる」ボタン（Wi-Fi）</li>
+<li>電池が 10.8V で減速、10.2V で止まる（A0 で見る）</li>
+</ul></div>
+<div class="card" style="flex:1"><h3>外で動かすときの注意</h3>
+<ul>
+<li>LiDAR は黒い物・影の地面を約 10 m で見る（草・地面を「物」と見ることがある → 平らな広場から）</li>
+<li>日光 60,000 lux まで。真夏の直射は点が乱れる → 朝夕に走る</li>
+<li>ラズパイ 4 の温度を見る（80℃ に近づくと遅くなる）</li>
+<li>LiDAR の窓は走行後に拭く</li>
+</ul></div>
+</div>
+<div class="foot">外で遊ぶ AI-CAR（クローラー版）最終版 5/9</div>
+</div>
+<!-- ============ PAGE 6 ============ -->
+<div class="page">
+<h2 class="blue">電源の配線図</h2>
+<p class="lead">赤＝＋（11.1V）、黒＝−。ヒューズは＋の線だけ。止めるのは XT60 スイッチ。つなぐ順番：スイッチ OFF → − の線 → ＋ の線 → テスターで 11〜12.6V。</p>
+<svg viewBox="0 0 1000 300" width="1000" height="300">
+<g stroke="#4f5b62" stroke-width="1.2">
+  <rect x="20" y="14" width="210" height="76" rx="8" fill="#fffdf5"/>
+  <rect x="260" y="14" width="190" height="76" rx="8" fill="#fffdf5"/>
+  <rect x="480" y="14" width="190" height="76" rx="8" fill="#fffdf5"/>
+  <rect x="700" y="14" width="280" height="76" rx="8" fill="#eaf6f6"/>
+  <rect x="20" y="130" width="180" height="76" rx="8" fill="#fffdf5"/>
+  <rect x="210" y="130" width="180" height="76" rx="8" fill="#fffdf5"/>
+  <rect x="400" y="130" width="180" height="76" rx="8" fill="#fffdf5"/>
+  <rect x="590" y="130" width="180" height="76" rx="8" fill="#fffdf5"/>
+  <rect x="780" y="130" width="200" height="76" rx="8" fill="#fffdf5"/>
+  <rect x="210" y="222" width="180" height="64" rx="8" fill="#fffdf5"/>
+  <rect x="400" y="222" width="180" height="64" rx="8" fill="#fffdf5"/>
+</g>
+<g fill="#1a237e" font-size="12.5" font-weight="bold" text-anchor="middle">
+  <text x="125" y="34">リポ 3S（11.1V）</text>
+  <text x="355" y="34">XT60 スイッチ</text>
+  <text x="575" y="34">ヒューズ 7.5A</text>
+  <text x="840" y="34">WAGO（電気を分ける所）</text>
+  <text x="110" y="150">モーター基板</text>
+  <text x="300" y="150">DROK ①</text>
+  <text x="490" y="150">DROK ②</text>
+  <text x="680" y="150">Uno R4 WiFi</text>
+  <text x="880" y="150">電池の電圧を測る</text>
+  <text x="300" y="242">ラズパイ 4</text>
+  <text x="490" y="242">HUSKYLENS 2</text>
+</g>
+<g fill="#263238" font-size="10.5" text-anchor="middle">
+  <text x="125" y="52">10000mAh・XT60 オス</text>
+  <text x="125" y="66">15A・充電は 1.0C＝10A</text>
+  <text x="125" y="80" font-size="9.5">残 10.8V で減速・10.2V 停止</text>
+  <text x="355" y="52">15A（最終の所・手で回す）</text>
+  <text x="355" y="66" font-size="9.5">砂よけの箱のふちに出す</text>
+  <text x="575" y="52">エーモン 2889＋7.5A</text>
+  <text x="575" y="66" font-size="9.5">＋の線 11 mm をはんだで止める</text>
+  <text x="840" y="52">WFR-5BP（はんだなし）×2</text>
+  <text x="840" y="66">＋用 1 個・−用 1 個（色を決める）</text>
+  <text x="840" y="80" font-size="9.5">−の線 5 つはまとめて WAGO − へ</text>
+  <text x="110" y="168">Power ＋／−（5〜15V）</text>
+  <text x="110" y="182">M1・M2 へ（PH2.0 6pin）</text>
+  <text x="110" y="196" font-size="9.5">I2C は 7 ページの図</text>
+  <text x="300" y="168">5.0〜5.1V に合わせてから差す</text>
+  <text x="300" y="182">出口 USB-A（5V 3A）</text>
+  <text x="300" y="196" font-size="9.5">ラズパイ 4 は 15W（約 1.4A）</text>
+  <text x="490" y="168">5.2V 5A（絞って使う）</text>
+  <text x="490" y="182">出口 USB-A（5V 0.6A）</text>
+  <text x="490" y="196" font-size="9.5">カメラだけ（0.29A＋0.3A）</text>
+  <text x="680" y="168">VIN（6〜24V）＋ GND</text>
+  <text x="680" y="182">5V ピンは VIN から 1.2A まで</text>
+  <text x="680" y="196" font-size="9.5">使うのは 0.1A 未満</text>
+  <text x="880" y="168">100kΩ → A0 → 33kΩ</text>
+  <text x="880" y="182">12.6V で A0＝3.1V（0〜3.3V）</text>
+  <text x="880" y="196" font-size="9.5">はんだで短い線・振動で外れない</text>
+  <text x="300" y="260" font-size="9.5">USB-C（5V 3A まで）</text>
+  <text x="300" y="274" font-size="9.5">LiDAR・GPS・Uno への信号</text>
+  <text x="490" y="260" font-size="9.5">USB-C（5V 0.6A まで）</text>
+  <text x="490" y="274" font-size="9.5">カメラ 0.3A・起動 0.54A</text>
+</g>
+<g stroke="#4f5b62" stroke-width="1.6" fill="none">
+  <path d="M230,52 L260,52"/>
+  <path d="M450,52 L480,52"/>
+  <path d="M670,52 L700,52"/>
+  <path d="M840,90 L840,112 L110,112 L110,130"/>
+  <path d="M300,112 L300,130"/>
+  <path d="M490,112 L490,130"/>
+  <path d="M680,112 L680,130"/>
+  <path d="M880,112 L880,130"/>
+  <path d="M300,206 L300,222"/>
+  <path d="M490,206 L490,222"/>
+</g>
+<g fill="#37474f" font-size="10.5">
+  <text x="236" y="46">＋</text>
+  <text x="456" y="46">＋</text>
+  <text x="676" y="8">＋／−</text>
+  <text x="114" y="122" font-size="9">① ＋</text>
+  <text x="304" y="122" font-size="9">② ＋</text>
+  <text x="494" y="122" font-size="9">③ ＋</text>
+  <text x="684" y="122" font-size="9">④ ＋</text>
+  <text x="884" y="122" font-size="9">⑤ ＋</text>
+  <text x="308" y="216" font-size="9">USB-A → C</text>
+  <text x="498" y="216" font-size="9">USB-A → C</text>
+</g>
+</svg>
+<div class="grid">
+<div class="card" style="flex:1"><h3>使う電気の目安（11.1V）</h3>
+<ul>
+<li>モーター 2 個：ふつう 0.1A×2、止められた時 1.5A×2</li>
+<li>ラズパイ 4：最大 15W（約 1.4A）</li>
+<li>LiDAR 0.29A（起動 0.54A）／カメラ 0.3A／Uno＋センサー 0.2A</li>
+<li>→ 合計 最大 約 5A → <b>ヒューズ 7.5A</b> で守る</li>
+<li>10000mAh ÷ 2〜3A ≒ <b>約 3〜4 時間</b>（走行分を引く）</li>
+</ul></div>
+<div class="card" style="flex:1"><h3>止める物（3 つある）</h3>
+<ul>
+<li>XT60 スイッチ（電池のすぐ後ろ・日常用）</li>
+<li>ヒューズ 7.5A（＋の線だけ・事故用）</li>
+<li>スマホの「止まる」ボタン・Uno の自動停止（安全用）</li>
+<li>長い線は 15 cm 以内・SDA・SCL に 4.7kΩ が必要なら付ける（モジュール側で足りることが多い）</li>
+</ul></div>
+<div class="card" style="flex:1"><h3>線の色の決まり</h3>
+<ul>
+<li>赤＝＋（11.1V）・黒＝−・細赤＝5V・ピンク＝3.3V・細黒＝GND</li>
+<li>青＝SDA・黄＝SCL・緑＝D1（TX）・白＝D0（RX）</li>
+<li>14AWG（モーター）は短い線・ジャンパー線は細い</li>
+<li>GND をつないだ物をまとめて WAGO − に落とす（GND が無いと動く物が動かなくなる）</li>
+</ul></div>
+</div>
+<div class="safety"><b>安全のきまり（外で遊ぶ）</b>：人が前に来たら必ず止まる（超音波 30 cm・スマホの「止まる」・傾き 25°・0.5 秒無通信）。速さは人が歩くより遅く（時速 1.5km 未満）。<b>傾いて走行 15° まで</b>（車重 約 3.2 kg・高さ 256 mm で重心が高い）。<b>走る面が乾いていることを目視で確認</b>（ゴム履帯を追加しないので、ぬれた面・朝露の砂利は滑る）。公道は走らない。人にボールが当たる距離は 3 m 以上。充電は人が見ている所で・燃えにくい袋の中で。<br><b>走行前チェック</b>：履帯の増し締め・巻きついた草を取る／電池 11.5V 以上・ベルト 2 本で固定／ヒューズ確認／LiDAR の窓を拭く／カメラ台のねじの増し締め／GPS がふたの中にいるか。</div>
+<div class="foot">外で遊ぶ AI-CAR（クローラー版）最終版 6/9</div>
+</div>
+<!-- ============ PAGE 7 ============ -->
+<div class="page">
+<h2 class="blue">信号の配線図</h2>
+<p class="lead">Uno R4 WiFi は I2C が 2 系統：<b>header の SDA・SCL（Wire・5V の世界）</b>と <b>Qwiic の口（Wire1・3.3V 専用・別の回線）</b>。モーター基板と IMU は header 側に枝分かれで共有し、Qwiic は空けておく（この先の増設用）。カメラの 3.3V の信号との間にレベル変換を入れる。</p>
+<svg viewBox="0 0 1000 312" width="1000" height="312">
+<g stroke="#4f5b62" stroke-width="1.2">
+  <rect x="20" y="140" width="240" height="76" rx="8" fill="#fffdf5"/>
+  <rect x="20" y="226" width="240" height="76" rx="8" fill="#fffdf5"/>
+  <rect x="330" y="14" width="340" height="76" rx="8" fill="#fffdf5"/>
+  <rect x="330" y="140" width="340" height="140" rx="8" fill="#eaf6f6"/>
+  <rect x="740" y="14" width="240" height="76" rx="8" fill="#fffdf5"/>
+  <rect x="740" y="140" width="240" height="76" rx="8" fill="#fffdf5"/>
+  <rect x="740" y="226" width="240" height="64" rx="8" fill="#fffdf5"/>
+</g>
+<g fill="#1a237e" font-size="12.5" font-weight="bold" text-anchor="middle">
+  <text x="140" y="160">モーター基板（Hiwonder）</text>
+  <text x="140" y="246">IMU（GY-BNO055）</text>
+  <text x="500" y="34">ラズパイ 4（頭）</text>
+  <text x="500" y="164">Arduino Uno R4 WiFi（足と安全）</text>
+  <text x="860" y="34">レベル変換 4ch</text>
+  <text x="860" y="160">HUSKYLENS 2（目）</text>
+  <text x="860" y="246">超音波 ×2（HC-SR04）</text>
+</g>
+<g fill="#263238" font-size="10.5" text-anchor="middle">
+  <text x="140" y="178">I2C（SDA・SCL）・0x34</text>
+  <text x="140" y="192">「IIC port」に 3 本（5V なし）</text>
+  <text x="140" y="206" font-size="9.5">M1・M2（PH2.0 6pin）は 6 ページ</text>
+  <text x="140" y="264">I2C（SDA・SCL）・0x28</text>
+  <text x="140" y="278">VIN 5V・GND・傾き 25° 検知</text>
+  <text x="140" y="292" font-size="9.5">3.3V 作りの物なら LV 側を間に入れる</text>
+  <text x="500" y="52">LiDAR・GPS は USB だけ（Uno を通さない）</text>
+  <text x="500" y="66">Tailscale・録画・地図の表示</text>
+  <text x="500" y="80" font-size="9.5">命令を送る所・5 ページの図</text>
+  <text x="500" y="184">D0・D1 ＝ Serial1（3.3V の世界）</text>
+  <text x="500" y="198">D2〜D5 ＝ 超音波（5V）</text>
+  <text x="500" y="212">A0 ＝ 電池の電圧（100kΩ／33kΩ）</text>
+  <text x="500" y="226">SDA・SCL ＝ Wire（5V の世界）</text>
+  <text x="500" y="240">Qwiic ＝ Wire1（3.3V・別の回線）</text>
+  <text x="500" y="254">5V ピンは VIN から 1.2A まで</text>
+  <text x="500" y="268" font-size="9.5">超音波・IMU・レベル変換で 0.1A 未満</text>
+  <text x="860" y="52">HV＝5V 側・LV＝3.3V 側</text>
+  <text x="860" y="66">両側に電源と GND（5V・3.3V）</text>
+  <text x="860" y="80" font-size="9.5">LV1・LV2 をカメラへ、残り 2 ch は予備</text>
+  <text x="860" y="178">UART・3.3V（Gravity 4P）</text>
+  <text x="860" y="192">T・R だけ（＋はつないでならない）</text>
+  <text x="860" y="206" font-size="9.5">電気は DROK ② の USB-C</text>
+  <text x="860" y="264">TRIG・ECHO・VCC 5V・GND</text>
+  <text x="860" y="278" font-size="9.5">前 30 cm で止まる（左・右）</text>
+</g>
+<g stroke="#4f5b62" stroke-width="1.6" fill="none">
+  <path d="M260,178 L330,178"/>
+  <path d="M260,264 L330,264"/>
+  <path d="M400,90 L400,140"/>
+  <path d="M670,158 L716,158 L716,52 L740,52"/>
+  <path d="M860,90 L860,140"/>
+  <path d="M670,250 L740,250"/>
+</g>
+<g fill="#37474f" font-size="10.5">
+  <text x="278" y="172">I2C</text>
+  <text x="278" y="258">I2C</text>
+  <text x="408" y="118">USB ケーブル（命令 ↓ / 数字 ↑）</text>
+  <text x="676" y="152">HV</text>
+  <text x="868" y="118">LV1・LV2</text>
+  <text x="676" y="244">D2〜D5</text>
+</g>
+</svg>
+<div class="grid">
+<div class="note" style="flex:1;margin:0"><b>I2C を同じ線に 2 つ（0x34 と 0x28）</b>：枝分かれの線は 15 cm 以内に短く、100 kHz で回す（長いと止まることがある）。モーター基板の IIC port には SCL・SDA・GND だけ（5V はつないだりしない）。</div>
+<div class="safety" style="flex:1;margin:0"><b>IMU は 5V で動かす結線</b>です。届いたモジュールの SDA・SCL が 3.3V に作られている物なら、レベル変換の<b>残り 2 ch</b> をその間に入れてください（テスターで測る）。Qwiic（Wire1・3.3V）は使わずに空ける＝この先 STEMMA QT の物を増設できる。</div>
+<div class="card" style="flex:1"><h3>線の色の決まり</h3>
+<ul>
+<li>細赤＝5V・ピンク＝3.3V・細黒＝GND・青＝SDA・黄＝SCL</li>
+<li>緑＝D1（TX）→ HV1・白＝D0（RX）← HV2</li>
+<li>だいだい＝TRIG・むらさき＝ECHO・紫＝USB の線</li>
+<li>レベル変換の LV 側（カメラ側）の GND と、Uno 側の GND をつなぐ</li>
+</ul></div>
+</div>
+<div class="foot">外で遊ぶ AI-CAR（クローラー版）最終版 7/9</div>
+</div>
+<!-- ============ PAGE 8 ============ -->
+<div class="page">
+<h2 class="blue">Uno R4 WiFi のピン表</h2>
+<table>
+<tr><th style="width:12%">ピン</th><th style="width:30%">つなぐ先</th><th style="width:10%">線の色</th><th>メモ（公式資料で確かめたこと）</th></tr>
+<tr><td>VIN</td><td>WAGO ＋（11.1V）</td><td>赤</td><td>電源 6〜24V。5V に落として 1.2A まで出す（中にモーター基板・DROK を置くときは発熱に注意）</td></tr>
+<tr><td>GND</td><td>WAGO −</td><td>黒</td><td>電源・全ての線の基準</td></tr>
+<tr><td>D0 (RX)</td><td>レベル変換 HV2 → HUSKYLENS T</td><td>白</td><td>UART（公式：「UART（RX・TX ピン）は Serial1 を使う」）</td></tr>
+<tr><td>D1 (TX)</td><td>レベル変換 HV1 → HUSKYLENS R</td><td>緑</td><td>同上。ラズパイとの通信は USB-C（Serial）なので D0・D1 と干渉しない</td></tr>
+<tr><td>D2 / D3</td><td>超音波 左 TRIG / ECHO</td><td>だいだい / むらさき</td><td>5V のピン。HC-SR04 の ECHO（5V 出力）をそのまま読める</td></tr>
+<tr><td>D4 / D5</td><td>超音波 右 TRIG / ECHO</td><td>だいだい / むらさき</td><td>同上（左右を分けて見る）</td></tr>
+<tr><td>A0</td><td>電池の電圧（100kΩ／33kΩ の間）</td><td>緑（細）</td><td>入力は 0〜3.3V まで → 12.6V で 3.1V（こえない）</td></tr>
+<tr><td>SDA / SCL</td><td>モーター基板（0x34）＋ IMU GY-BNO055（0x28）</td><td>青 / 黄</td><td><b>header の I2C（Wire）＝ 5V の世界</b>。IMU は 5V で動かす。Qwiic の口とは別回線</td></tr>
+<tr><td>USB-C</td><td>ラズパイ 4 の USB-A（USB ケーブル）</td><td>紫（細）</td><td>命令 ↓・エンコーダーの数 ↑（0.5 秒に 1 回以上）</td></tr>
+<tr><td>5V</td><td>超音波 VCC ×2、レベル変換 HV、IMU VIN</td><td>赤（細）</td><td>合計 0.1A 未満（1.2A の枠に余裕）</td></tr>
+<tr><td>3.3V</td><td>レベル変換 LV</td><td>ピンク</td><td>Qwiic を使わないなら LV に 3.3V を入れるのはレベル変換だけ</td></tr>
+<tr><td>GND</td><td>超音波・レベル変換・カメラ・モーター基板・IMU</td><td>黒（細）</td><td>GND をつながないと動く物が動かなくなる</td></tr>
+<tr><td class="total" colspan="4">Qwiic の口（Wire1・3.3V 専用）は使わずに空ける＝この先 STEMMA QT の物（BNO055 の QT 版など）を足せる。足すときは <code>Wire1</code> で読む（公式の決まり）</td></tr>
+</table>
+<h2 class="org">届いたら確かめること（8 本）</h2>
+<div class="grid">
+<div class="card"><ol>
+<li>モーター基板の「Power supply port」の形（ネジ端子かコネクタか）→ 写真で見て線の付け方を決める</li>
+<li>リポの XT60 がオスかメスか → スイッチの向きを合わせる</li>
+<li>HUSKYLENS 2 が 5V の信号のまま大丈夫か → 大丈夫ならレベル変換は使わない（10 個あるので無駄にならない）</li>
+<li>GY-BNO055 の SDA・SCL の電圧（テスター）→ 3.3V ならレベル変換の残り 2 ch をその間に使う</li>
+</ol></div>
+<div class="card"><ol start="5">
+<li>柱を 50 mm に替えた時、受け皿（底 4）＋ゴム 2＋電池 31＋バンド 2 ＝ 39 mm で、XT60 の差す分を入れてすき間があるか測る。受け皿のねじ穴（M3×3）を下の板の穴に合わせる</li>
+<li>LiDAR キットに USB 変換基板・USB 線が入っているか（商品説明では入っている）</li>
+<li>GPS の基板のチップの型番（G7020 と写っているか）と USB が認識するか（ラズパイで <code>lsusb</code>）</li>
+<li>エンコーダー 1 回転あたりの数：モーターの型番が基板の対応表にない → 1 m 走らせて数える（距離の計算に使う）</li>
+</ol></div>
+</div>
+<div class="safety"><b>ラズパイ 4 の熱</b>：夏の日なたで 80℃ に近づくと速度を落とす → ケースごと風が通る所・日かげ側に置く、温度を見て走るのを止める。<br><b>草・坂</b>：LiDAR が地面・草を「物」と見ることがある → 最初は平らな道・広場で試す。<b>黒い物・影の地面は約 10 m しか測れない</b>。</div>
+<div class="foot">外で遊ぶ AI-CAR（クローラー版）最終版 8/9</div>
+</div>
+
+<!-- ============ PAGE 9 ============ -->
+<div class="page">
+<h2 class="pur">Amazon だけでそろえるときの注意（発注前に見る 6 本）</h2>
+<div class="grid">
+<div class="card"><h3>発注前に見る</h3>
+<ul>
+<li>No 5 HUSKYLENS 2：<b>残り 8 点（11/8 時点）</b>。DFRobot 正規の表記があるか</li>
+<li>No 4 ケース：残り 6 点。ファンなしなので砂は入りにくいが熱は逃がしにくい（風通す位置）</li>
+<li>No 2 GPS：説明欄に G7020・2.5 m・29 秒 の記載あり。<b>防水の記載はない</b>（雨では使わないのでOK、日ざらしを避ける）</li>
+<li>No 7 レベル変換：ページにチップ名の記載なし → 届いて基板で見る（両側に電源が必要）</li>
+<li>No 13 WFR-5BP：5 本用・5 個入り（32A・7.5mm²）。14AWG（2mm² 相当）は入る</li>
+<li>No 3 ラズパイ 4：技適ありの RS・OKdo 版。microSD 512GB と公式の電源（5V 3A）は持っている物を使う</li>
+</ul></div>
+<div class="card"><h3>段階別のお金（予算の制限はなし）</h3>
+<table>
+<tr><th>段階</th><th class="num">円</th><th>中味</th></tr>
+<tr><td>① ラジコン</td><td class="num">7,273</td><td>電源・線・抵抗・電池の固定・DROK 1 個目</td></tr>
+<tr><td>② 安全</td><td class="num">2,400</td><td>IMU（超音波は持っている）</td></tr>
+<tr><td>③ AI</td><td class="num">15,954</td><td>カメラ・レベル変換</td></tr>
+<tr><td>④ 地図</td><td class="num">47,136</td><td>LiDAR・GPS・ラズパイ 4・ケース・DROK 2 個目・USB 2 組目</td></tr>
+<tr><td class="total">合計</td><td class="num total">72,763</td><td class="total">＋ 車体 22,300 円（購入中）＝ 約 9.5 万円</td></tr>
+</table>
+<div class="note">①→②→③→④ の順で作る。④ は家の中で地図を作る（LiDAR を回す）から始める。</div></div>
+<div class="card"><h3>家にある物で代用する（買わないと決めた分）</h3>
+<ul>
+<li><b>ボール</b>：家にあるボールを使い、学習は屋外で 10 分（家の床と公園の芝では光が変わる）</li>
+<li><b>ゴム履帯なしの砂利</b>：時速 1.5km 未満・乾いた面・段と登りは避ける・走行後に履帯の増し締め</li>
+<li><b>ACS712 なしで「詰まった」検知</b>：Hiwonder 基板のエンコーダーを使い、「速さの命令を出しているのにエンコーダーの数が 0（または極端に小さい）を 0.3 秒見たら止まる」。傾き（IMU）・超音波と合わせる</li>
+<li><b>防水</b>：雨では使わないので要求しない（GPS・LiDAR・ケースはそのまま）</li>
+</ul></div>
+</div>
+<h2 class="red">発注のまとめ（全部 Amazon・1 回の注文でそろう）</h2>
+<table>
+<tr><th style="width:20%">いつ</th><th style="width:40%">何を買うか（No）</th><th class="num" style="width:12%">円</th><th>届いたら最初にすること</th></tr>
+<tr><td>今すぐ（11/8）</td><td>5（カメラ・残り 8 点）・7（レベル変換）・6（IMU）</td><td class="num">18,354</td><td>カメラの箱の中身（Gravity 4P 線・M3 ビス・マウント）を見る。IMU の SDA・SCL の電圧を測る</td></tr>
+<tr><td>同じ日</td><td>8〜16（電源・線・WFR・XT60 線・ベルト・ゴムシート）</td><td class="num">7,273</td><td>柱 50 mm に替えて受け皿を作る。WAGO ＋ をテスターで 11〜12.6V 確認</td></tr>
+<tr><td>①〜③ が動いてから</td><td>1（LiDAR）・2（GPS）・3（ラズパイ 4）・4（ケース）・11（2 個目）・12（2 組目）</td><td class="num">47,136</td><td>家の中で LiDAR を回して地図。ラズパイの温度を見る。GPS のチップと lsusb 確認</td></tr>
+<tr><td class="total" colspan="2">16 品の合計（すべて Amazon・Prime で 11/11 到着の見込み）</td><td class="num total">72,763</td><td class="total">DROK ① は 5.0〜5.1V に合わせてからラズパイに差す／走る面が乾いているかを毎回見る</td></tr>
+</table>
+<div class="foot">外で遊ぶ AI-CAR（クローラー版）最終版 9/9</div>
+</div>
+
+</body>
+</html>

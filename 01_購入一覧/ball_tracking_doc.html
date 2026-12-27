@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>外で遊ぶ AI-CAR（クローラー版）ボール追跡 設計書</title>
+<style>
+@page { size: 297mm 210mm; margin: 8mm 9mm; }
+* { box-sizing: border-box; }
+body { font-family: "Meiryo","Yu Gothic","Noto Sans JP",sans-serif; color:#15202b; margin:0; }
+.page { page-break-after: always; page-break-inside: avoid; height: 194mm; overflow:hidden; position:relative; }
+.page:last-child { page-break-after: auto; }
+h1 { font-size: 20px; margin: 0 0 2px 0; }
+h2 { font-size: 15px; margin: 6px 0 3px 0; padding: 3px 7px; border-radius:5px; color:#fff; background:#2e7d32; }
+h2.blue { background:#1565c0; } h2.org { background:#ef6c00; } h2.pur { background:#6a1b9a; } h2.red { background:#c62828; }
+h3 { font-size: 12.5px; margin: 5px 0 2px 0; color:#0d47a1; }
+p, li, td, th { font-size: 10px; line-height: 1.32; }
+p.lead { font-size: 11px; margin: 2px 0 4px 0; }
+table { border-collapse: collapse; width: 100%; }
+th { background:#eceff1; border:1px solid #b0bec5; padding:2px 4px; text-align:left; font-weight:700; }
+td { border:1px solid #cfd8dc; padding:2px 4px; vertical-align:top; }
+tr:nth-child(even) td { background:#f7f9fa; }
+td.num, th.num { text-align:right; }
+.total { background:#fff3e0 !important; font-weight:700; }
+.new { color:#c62828; font-weight:700; }
+.grid { display:flex; gap:7px; }
+.grid > div { flex:1; }
+.card { border:1px solid #b0bec5; border-radius:6px; padding:5px 7px; background:#fbfcfd; }
+.card h3 { margin-top:2px; }
+.k { color:#00695c; font-weight:700; }
+pre { font-family:"MS Gothic","Meiryo Mono",monospace; font-size:10px; line-height:1.35; background:#f1f8e9; border:1px solid #aed581; border-radius:5px; padding:5px 7px; margin:3px 0; white-space:pre-wrap; }
+.note { background:#fff8e1; border-left:4px solid #f9a825; padding:4px 7px; margin:4px 0; }
+.safety { background:#ffebee; border-left:4px solid #c62828; padding:4px 7px; margin:4px 0; }
+.wire { display:inline-block; padding:0 4px; border-radius:8px; color:#fff; font-size:9.5px; }
+.w-red{background:#c62828}.w-black{background:#37474f}.w-green{background:#2e7d32}.w-white{background:#eceff1;color:#37474f;border:1px solid #90a4ae}
+.w-purple{background:#6a1b9a}.w-yellow{background:#f9a825;color:#37474f}.w-blue{background:#1565c0}.w-pink{background:#ec407a}.w-orange{background:#ef6c00}
+ul { margin:2px 0 2px 16px; padding:0; }
+svg { display:block; }
+.cap { font-size:10px; color:#546e7a; margin-top:2px; }
+.foot { position:absolute; bottom:0; left:0; right:0; font-size:9.5px; color:#78909c; text-align:right; }
+</style>
+</head>
+<body>
+
+<!-- ============ PAGE 1 ============ -->
+<div class="page">
+<h1>外で遊ぶ AI-CAR（クローラー版）ボール追跡　買い物一覧表</h1>
+<p class="lead">目的：HUSKYLENS 2 に<b>サッカーボールを覚えさせ</b>、砂利の広い所で自分で探して追い、前に運ぶ。頭＝Arduino Uno R4 WiFi、足＝Hiwonder のクローラー（モーター・モーター基板つき）。屋外に PC は持って行かない（画面は HUSKYLENS 2、操縦はスマホ）。値段は 2026/11/7 調べの税込み（送料は別）。<span class="new">赤文字＝ボール追跡で追加した物</span></p>
+<table>
+<tr><th style="width:4%">No</th><th style="width:7%">分け</th><th style="width:27%">部品</th><th style="width:4%">数</th><th class="num" style="width:8%">円</th><th style="width:20%">買う所</th><th>使う所・メモ</th></tr>
+<tr><td>1</td><td>目</td><td>HUSKYLENS 2（AI カメラ）</td><td>1</td><td class="num">19,547</td><td>スイッチサイエンス<br>switch-science.com/products/10885</td><td>ボールを<b>覚えて・見つける</b>。2.4 インチ画面つきで屋外調整が楽。5V 3W</td></tr>
+<tr><td>2</td><td>目</td><td>超⾳波センサー HC-SR04</td><td>2</td><td class="num">2,178</td><td>スイッチサイエンス<br>switch-science.com/products/6080</td><td>前の左・右の障害物（砂利の塊・段差）。2cm〜4m</td></tr>
+<tr><td>3</td><td>目</td><td>BNO055 9 軸 IMU（STEMMA QT/Qwiic）</td><td>1</td><td class="num">6,270</td><td>スイッチサイエンス<br>switch-science.com/products/6452</td><td>向き・傾き。砂利で直進が流れるので必須。Uno の Qwiic にさすだけ</td></tr>
+<tr><td>4</td><td>線</td><td>Qwiic ケーブル 200mm</td><td>1</td><td class="num">273</td><td>スイッチサイエンス<br>switch-science.com/products/11395</td><td>IMU ⇔ Uno</td></tr>
+<tr><td>5</td><td>線</td><td>レベル変換 BSS138 4ch</td><td>1</td><td class="num">968</td><td>スイッチサイエンス<br>switch-science.com/products/1193</td><td>Uno 5V ⇔ カメラ 3.3V（UART）</td></tr>
+<tr class="new"><td>6</td><td>目</td><td><span class="new">ACS712 5A 電流センサー（2 個組）</span></td><td>1</td><td class="num">749</td><td>Amazon<br>amazon.co.jp/dp/B07KD3BWBK</td><td><span class="new">モーターの電流を見て「ボールを押した」を知る。失速も知る</span></td></tr>
+<tr class="new"><td>7</td><td>足</td><td><span class="new">ゴム製 戦車履帯（滑り止め・円周 約 92cm 幅 約 4.1cm）</span></td><td>1</td><td class="num">2,059</td><td>Amazon<br>amazon.co.jp/dp/B0HD413MTR</td><td><span class="new">砂利で滑る純正履帯の打ち替え。届くまで純正で練習する</span></td></tr>
+<tr class="new"><td>8</td><td>目</td><td><span class="new">サッカーボール 3 号（赤か黄）</span></td><td>1</td><td class="num">1,563</td><td>Amazon<br>amazon.co.jp/dp/B0F4DGTQCS</td><td><span class="new">直径 約 19cm・約 470〜520g。砂利で転がりにくい小さい球。予備を 1 個</span></td></tr>
+<tr class="new"><td>9</td><td>目</td><td><span class="new">反射テープ（ボールに巻く帯）</span></td><td>1</td><td class="num">500</td><td>ホームセンター</td><td><span class="new">ボールの明暗をはっきりさせ、日射での見失いを減らす</span></td></tr>
+<tr class="new"><td>10</td><td>体</td><td><span class="new">アルミ L 金具 200mm × 2（押し板の補強）</span></td><td>1</td><td class="num">600</td><td>ホームセンター</td><td><span class="new">3D プリントの押し板の裏にねじで補強</span></td></tr>
+<tr><td>11</td><td>電</td><td>XT60 電源スイッチ 15A</td><td>1</td><td class="num">999</td><td>Amazon<br>amazon.co.jp/dp/B0B1C88LSM</td><td>電池のすぐ後ろ</td></tr>
+<tr><td>12</td><td>電</td><td>エーモン 防水平型ヒューズホルダー 2889</td><td>1</td><td class="num">598</td><td>Amazon<br>amazon.co.jp/dp/B01LCJB2IG</td><td>＋の線だけ</td></tr>
+<tr><td>13</td><td>電</td><td>エーモン 平型ヒューズ 7.5A（5 個入り）3668</td><td>1</td><td class="num">233</td><td>Amazon<br>amazon.co.jp/dp/B086YZQ2LY</td><td>ホルダー用。スペア込み</td></tr>
+<tr><td>14</td><td>電</td><td>DROK 降圧コンバーター 5.2V 5A</td><td>1</td><td class="num">988</td><td>Amazon<br>amazon.co.jp/dp/B09JKHD3SH</td><td>室内 AI-CAR と同じ物。カメラ用</td></tr>
+<tr><td>15</td><td>線</td><td>USB-A → USB-C ケーブル 30cm L 字（2 本組）</td><td>1</td><td class="num">750</td><td>Amazon<br>amazon.co.jp/dp/B07H95NY5Y</td><td>DROK → カメラ</td></tr>
+<tr><td>16</td><td>線</td><td>WAGO 221-415 レバー式（10 個入り）</td><td>1</td><td class="num">1,966</td><td>Amazon<br>amazon.co.jp/dp/B08LZD581B</td><td>＋用と−用に 1 個ずつ。室内用の残りがあれば不要</td></tr>
+<tr><td>17</td><td>線</td><td>XT60 オス-メス 線つき 14AWG（2 組）</td><td>1</td><td class="num">999</td><td>Amazon<br>amazon.co.jp/dp/B0C9CX16P2</td><td>スイッチの後ろの線</td></tr>
+<tr><td>18</td><td>線</td><td>抵抗 100kΩ・33kΩ（各 1 本）</td><td>1</td><td class="num">200</td><td>秋月電子など</td><td>電池の電圧を測る（目安の値段）</td></tr>
+<tr class="new"><td>19</td><td>線</td><td><span class="new">大型赤スイッチ（かざす型・非常停止）</span></td><td>1</td><td class="num">700</td><td>Amazon・秋月</td><td><span class="new">屋外で電源を即断する。結束バンドで車体右上に固定</span></td></tr>
+<tr class="new"><td>20</td><td>計</td><td><span class="new">目印テープ・コーン（屋外校正用）</span></td><td>1</td><td class="num">700</td><td>ホームセンター</td><td><span class="new">地面に 0.5m・1m・2m・3m の印をつけて距離の目盛を作る</span></td></tr>
+<tr class="new"><td>21</td><td>体</td><td><span class="new">PLA 樹脂（カメラ台・日よけ・押し板・防滴ふた）</span></td><td>1</td><td class="num">800</td><td>家にある 3D プリンター</td><td><span class="new">砂・水よけと台。合計 約 250g 分の印刷</span></td></tr>
+<tr class="new"><td>22</td><td>線</td><td><span class="new">ブザー 5V・結束バンド・シリカゲル・グリス</span></td><td>1</td><td class="num">600</td><td>Amazon・ホームセンター</td><td><span class="new">低電圧とエラーの音、防滴の手入れ</span></td></tr>
+<tr><td>—</td><td>線</td><td>ジャンパー線・赤黒の線（18AWG）</td><td>1</td><td class="num">500</td><td>持っていれば不要</td><td>目安の値段</td></tr>
+<tr><td class="total" colspan="4">合計（スイッチサイエンス 29,236 円 ＋ Amazon 12,104 円 ＋ その他 約 2,400 円）</td><td class="num total">43,740</td><td class="total" colspan="2">約 4.4 万円（予算 5 万円以内・余裕 約 6 千円）</td></tr>
+</table>
+<div class="foot">外で遊ぶ AI-CAR（クローラー版）ボール追跡 1/7</div>
+</div>
+
+<!-- ============ PAGE 2 ============ -->
+<div class="page">
+<h2 class="pur">持っている物・注文した物</h2>
+<table>
+<tr><th style="width:46%">部品</th><th style="width:26%">買った所</th><th class="num" style="width:9%">値段</th><th>ボール追跡での役割</th></tr>
+<tr><td>Hiwonder クローラー車体 DPC-XGL2（モーター 2 個・モーター基板つき）</td><td>Amazon<br>amazon.co.jp/dp/B0CTK7YHQK</td><td class="num">22,300</td><td>足。砂利を走る。2 段の間に電池と基板</td></tr>
+<tr><td>Arduino Uno R4 WiFi</td><td>Amazon<br>amazon.co.jp/dp/B0C8V88Z9D</td><td class="num">6,710</td><td>頭。走る・止まる・測る専念</td></tr>
+<tr><td>リポ 3S 11.1V 10000mAh 80C（2 個入りの 1 個）</td><td>室内 AI-CAR で購入中<br>amazon.co.jp/dp/B0HBWQDVC9</td><td class="num">—</td><td>駆動電。170×47×31mm・580g</td></tr>
+<tr><td>リポ充電器 ハイテック X2 AC プラス 200</td><td>室内 AI-CAR と共用</td><td class="num">—</td><td>バランス充電（その場充電はしない）</td></tr>
+<tr><td>燃えにくい袋・リポアラーム</td><td>室内 AI-CAR と共用（なければ買う）</td><td class="num">—</td><td>充電中安全</td></tr>
+<tr><td>3D プリンター</td><td>持っている</td><td class="num">—</td><td>カメラ台・日よけ・押し板・ふた</td></tr>
+<tr><td>スマホ（Android/iPhone）</td><td>持っている</td><td class="num">—</td><td>屋外の操縦とログ表示（PC は持ち込まない）</td></tr>
+</table>
+
+<div class="grid" style="margin-top:7px">
+<div class="card">
+<h3>買う順番のおすすめ（安い所から始めて、走る→安全→ボール）</h3>
+<table>
+<tr><th style="width:9%">段階</th><th style="width:30%">できること</th><th>買う物（No）</th></tr>
+<tr><td>①ラジコン</td><td>スマホのブラウザで動かす。エンコーダーでまっすぐ走る。LED に顔と電池</td><td>11〜18、22（電源・配線一式）</td></tr>
+<tr><td>②安全</td><td>障害物をよける・傾きすぎたら止まる・Wi-Fi が切れたら止まる・電流で見張る</td><td>2、3、4、6、19</td></tr>
+<tr><td>③ボール</td><td>ボールを覚えて・探す・追う・止まる</td><td>1、5、8、9、20、21</td></tr>
+<tr><td>④砂利仕上げ</td><td>履帯を打ち替え、ボールを 3〜5m 運ぶ、タイム計測</td><td>7、10</td></tr>
+</table>
+<div class="note">①は家の中（床）で完成させる。③以降は砂利で行う（カメラの見え方は地面の色で変わるため、室内調整を屋外に持ち込まない）。</div>
+</div>
+<div class="card">
+<h3>ボールとマーキングの決め方（屋外で見える形に）</h3>
+<ul>
+<li><b>ボールは 3 号（直径 約 19cm）</b>。5 号（22cm）は車幅 19.4cm より大きく、押す面を作りにくい</li>
+<li><b>色は赤か黄</b>。黒白の大会仕様は砂利・枯芝と明暗が近くなり検出が難しい</li>
+<li>ボールの赤道に<b>反射テープの帯</b>を 1 周巻く（白反射だと日射で最も強く見える）。帯は幅 25mm</li>
+<li>予備を 1 個持つ（同じ色・同じ大きさ。砂利で傷み・色あせするため）</li>
+<li>屋外の練習場所：人が写らない広い砂利面。壁・車は写らない位置に置く（AI が物を覚える時に混ざる）</li>
+</ul>
+</div>
+</div>
+<div class="foot">外で遊ぶ AI-CAR（クローラー版）ボール追跡 2/7</div>
+</div>
+
+<!-- ============ PAGE 3 ============ -->
+<div class="page">
+<h2 class="blue">部品大事な数字（メーカーの資料から）</h2>
+<table>
+<tr><th style="width:23%">部品</th><th>数字</th></tr>
+<tr><td>モーター JGB3865-520R45-12（2 個）</td><td>12V（7〜13V）、減速 45:1、150 回転/分、ふつう 0.1A、止められた時 1.5A、ホールエンコーダー、PH2.0 6 ピン</td></tr>
+<tr><td>モーター基板（Hiwonder 4ch）</td><td>SA8870C、電源 5〜15V、1ch 2A（最大 2.5A）、5V 出力 1A、逆さにつないでも守る回路あり、I2C でつなぐ。<b>砂利＋ボール押しは 1ch 約 1〜1.5A</b> 見込み（2A 枠に収まる）</td></tr>
+<tr><td>リポ 3S 10000mAh</td><td>111Wh、170×47×31 mm、580 g、80C、放電 XT60・バランス XH 4 ピン。車体の上（27×19cm）に横向きで乗る。車全体は約 2.9kg 見込み</td></tr>
+<tr><td>車体</td><td>27×19.4 cm、2 層で 1.6kg、アルミ 2mm、ばね 8 本。<b>使用者の評：履帯は滑り段越えは今一・ばねは硬くストローク短・速さは人より遅い</b></td></tr>
+<tr><td>Arduino Uno R4 WiFi</td><td>VIN 6〜24V、信号 5V、Qwiic（3.3V）、LED 12×8、Wi-Fi・Bluetooth、RAM 32KB（画像は処理しない）</td></tr>
+<tr><td>HUSKYLENS 2</td><td>3.3〜5V、1.5〜3W、70×58×19 mm、90 g、UART / I2C、2.4 インチ画面、200 万画素 60 コマ/秒、6TOPS（K230）、<b>物体追跡モードと複数学習 512 マーク</b>、焦点距離は約 10cm 以上、USB-C 給電 0.6A まで</td></tr>
+<tr><td>BNO055（STEMMA QT）</td><td>I2C 番地 0x28、3〜5V、9 軸融合（向き・傾きを出す）。Qwiic ケーブル 1 本</td></tr>
+<tr class="new"><td>ACS712 5A（2 個組）</td><td>5V 電源、出力 ±2.5V＝±5A（185mV/A）、 isolated（ホール式）。0A のとき出力 2.5V。<b>A0〜A5 の 6 本しかない</b>ので電圧計と共有に注意</td></tr>
+<tr class="new"><td>ゴム履帯（交換用）</td><td>円周 約 92cm・幅 約 4.1cm。純正の円周・幅を測ってから買う。砂利では純正の樹脂履帯が滑る</td></tr>
+<tr><td>HC-SR04（超音波）</td><td>5V、2cm〜4m、開き角 約 30°。<b>砂利の小石は反射が弱く 1m 以上はあてにしない</b>（大きい障害物と段差の手前用）</td></tr>
+<tr><td>サッカーボール 3 号</td><td>周長 560〜600mm、直径 約 185〜190mm、質量 約 470〜520g（3 号の規格）</td></tr>
+<tr><td>レベル変換 BSS138 4ch</td><td>HV 側 5V、LV 側 3.3V、開きドレイン。双方向 4 本</td></tr>
+</table>
+<div class="note"><b>電気の目安</b>：モーター 2 個 0.1A×2（ふつう）、止めた時 1.5A×2。カメラ 3W＝11.1V で約 0.3A。Uno R4＋センサー 約 0.2A。合計 最大 約 3.5A → <b>ヒューズ 7.5A で守る</b>。10000mAh で約 4〜6 時間（見込み）。</div>
+<div class="foot">外で遊ぶ AI-CAR（クローラー版）ボール追跡 3/7</div>
+</div>
+
+<!-- ============ PAGE 4 ============ -->
+<div class="page" id="pg4">
+<h2 class="pur">イメージ図（完成したときの形・大きさは寸法図から）</h2>
+<p class="lead">前は右。電池は上の板の上（柱を長くして間に収まらないため）。押し板は地面から 20mm 浮かす（ボール下を砂利が走る）。カメラは俯角 20°・高さ 約 30cm。</p>
+<svg viewBox="0 0 1000 240" width="1000" height="240">
+  <defs><marker id="ar" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#455a64"/></marker></defs>
+  <!-- ground -->
+  <rect x="20" y="196" width="960" height="6" fill="#cfd8dc"/>
+  <g fill="#b0bec5"><circle cx="60" cy="205" r="2"/><circle cx="110" cy="206" r="2"/><circle cx="170" cy="204" r="2"/><circle cx="240" cy="206" r="2"/><circle cx="320" cy="205" r="2"/><circle cx="420" cy="206" r="2"/><circle cx="520" cy="204" r="2"/><circle cx="640" cy="206" r="2"/><circle cx="760" cy="205" r="2"/><circle cx="880" cy="206" r="2"/></g>
+  <!-- tracks -->
+  <rect x="60" y="150" width="220" height="42" rx="20" fill="#37474f"/>
+  <rect x="66" y="156" width="208" height="30" rx="15" fill="#78909c"/>
+  <!-- chassis 2 layer -->
+  <rect x="70" y="126" width="200" height="8" fill="#90a4ae"/>
+  <rect x="70" y="98" width="200" height="8" fill="#b0bec5"/>
+  <rect x="70" y="106" width="6" height="20" fill="#607d8b"/><rect x="264" y="106" width="6" height="20" fill="#607d8b"/>
+  <!-- battery on top -->
+  <rect x="120" y="70" width="120" height="26" rx="3" fill="#43a047"/><text x="132" y="86" fill="#fff" font-size="12">リポ 3S 10000mAh</text>
+  <!-- R4 board -->
+  <rect x="80" y="76" width="34" height="20" fill="#1e88e5"/><text x="84" y="90" fill="#fff" font-size="10">Uno R4</text>
+  <!-- motor board -->
+  <rect x="228" y="76" width="38" height="20" fill="#8e24aa"/><text x="230" y="90" fill="#fff" font-size="9">基板</text>
+  <!-- mast -->
+  <rect x="250" y="30" width="7" height="68" fill="#546e7a"/>
+  <rect x="238" y="18" width="34" height="22" rx="3" fill="#ff9800"/><text x="242" y="33" fill="#fff" font-size="9">HUSKY</text>
+  <path d="M236,16 L276,16 L272,8 L240,8 z" fill="#ffb74d"/>
+  <!-- sunshade -->
+  <path d="M232,14 L284,14 L284,22" fill="none" stroke="#ef6c00" stroke-width="3"/>
+  <!-- pusher plate -->
+  <path d="M282,120 L296,120 L296,168 L282,168 z" fill="#ef5350"/>
+  <path d="M282,168 L300,168 L300,176 L282,176 z" fill="#c62828"/>
+  <!-- ultrasonic -->
+  <circle cx="286" cy="112" r="9" fill="#00897b"/><circle cx="286" cy="94" r="9" fill="#00897b"/>
+  <!-- ball -->
+  <circle cx="360" cy="170" r="26" fill="#e53935" stroke="#212121"/>
+  <rect x="334" y="166" width="52" height="8" fill="#fafafa" stroke="#212121"/>
+  <!-- labels -->
+  <line x1="253" y1="30" x2="420" y2="30" stroke="#455a64" stroke-width="1" marker-end="url(#ar)"/>
+  <text x="330" y="26" font-size="11" fill="#37474f">俯角 20°・高さ 約 30cm</text>
+  <text x="238" y="212" font-size="11" fill="#37474f">押し板（地面から +20mm）</text>
+  <text x="200" y="60" font-size="11" fill="#37474f">長い柱 45mm（電池が 2 段の間に入らないため）</text>
+  <!-- dimensions -->
+  <line x1="60" y1="222" x2="280" y2="222" stroke="#37474f" marker-start="url(#ar)" marker-end="url(#ar)"/>
+  <text x="150" y="236" font-size="11">長さ 約 27cm（トラック 270mm）</text>
+  <line x1="600" y1="222" x2="660" y2="222" stroke="#37474f" marker-start="url(#ar)" marker-end="url(#ar)"/>
+  <text x="600" y="236" font-size="11">高さ 約 30cm</text>
+  <!-- view cone -->
+  <path d="M276,30 L640,120 L640,200 z" fill="#fff59d" opacity="0.35"/>
+  <text x="470" y="150" font-size="11" fill="#8d6e63">カメラの見える範囲（0.3〜2.5m が正面）</text>
+  <text x="470" y="164" font-size="11" fill="#8d6e63">手前 0〜30cm は写らない（押し板付近は見えない）</text>
+  <!-- top view -->
+  <g transform="translate(660,20)">
+    <rect x="0" y="60" width="300" height="120" rx="8" fill="#eceff1" stroke="#90a4ae"/>
+    <rect x="8" y="60" width="22" height="120" fill="#b0bec5"/><rect x="270" y="60" width="22" height="120" fill="#b0bec5"/>
+    <rect x="110" y="80" width="110" height="46" rx="3" fill="#43a047"/><text x="126" y="106" fill="#fff" font-size="11">リポ（上）</text>
+    <rect x="34" y="70" width="40" height="26" fill="#1e88e5"/><text x="38" y="86" fill="#fff" font-size="9">Uno</text>
+    <rect x="34" y="104" width="40" height="26" fill="#8e24aa"/><text x="38" y="120" fill="#fff" font-size="9">基板</text>
+    <rect x="240" y="96" width="26" height="26" fill="#ff9800"/><text x="242" y="112" fill="#fff" font-size="9">カメラ</text>
+    <path d="M300,96 L300,122 L316,122 L316,96 z" fill="#ef5350"/>
+    <text x="300" y="92" font-size="9" fill="#37474f" transform="rotate(90 300 92)">押し板</text>
+    <text x="150" y="40" font-size="11" fill="#37474f" text-anchor="middle">上から見た図（幅 約 19cm）</text>
+    <line x1="0" y1="150" x2="300" y2="150" stroke="#37474f" marker-start="url(#ar)" marker-end="url(#ar)"/>
+    <text x="120" y="164" font-size="11">全長 約 27cm（押し板込み 約 30cm）</text>
+  </g>
+</svg>
+<div class="grid">
+<div class="card"><h3>部品の置き場所（予定・届いてから決める）</h3>
+<ul>
+<li>上の板の上：リポ（横向き 170×47mm）、その前に Uno R4（LED の窓を作る）</li>
+<li>2 段の間：モーター基板（Hiwonder 4ch）・DROK・ヒューズ・WAGO・ACS712</li>
+<li>前部上面：カメラ台（柱 45mm）＋日よけ、前部下面：押し板（アルミ L 金具で補強）</li>
+<li>前の両肩：超音波 ×2（15° ずつ外を向ける）</li>
+<li>右上端：大型赤スイッチ（結束バンド固定）</li>
+</ul></div>
+<div class="card"><h3>砂利で気をつける形（評点の弱点を形で消す）</h3>
+<ul>
+<li>ばねが硬くストロークが短い → <b>速度は 0.2m/s 以下</b>、段差は斜めに入る</li>
+<li>履帯が滑る → ゴム履帯に打ち替え、走前に増し締め、予備リンクを持つ</li>
+<li>砂・水 → カメラと IMU はふた付き箱、シリカゲル、軸受にグリス</li>
+<li>高さは 約 30cm。風でボールが飛ばないよう、強い風の日は練習しない</li>
+</ul></div>
+</div>
+<div class="foot">外で遊ぶ AI-CAR（クローラー版）ボール追跡 4/7</div>
+</div>
+
+<!-- ============ PAGE 5 ============ -->
+<div class="page" id="pg5">
+<h2 class="blue">電源の配線図</h2>
+<p class="lead"><span class="wire w-red">赤＝＋（11.1V）</span> <span class="wire w-black">黒＝−</span>。ヒューズは＋の線だけ。スイッチを切ってからつなぐ。</p>
+<svg viewBox="0 0 1000 250" width="1000" height="250">
+  <defs><marker id="ar2" markerWidth="9" markerHeight="9" refX="7" refY="4" orient="auto"><path d="M0,0 L9,4 L0,8 z" fill="#546e7a"/></marker></defs>
+  <g stroke="#546e7a" stroke-width="2" fill="none">
+    <path d="M150,60 L210,60" marker-end="url(#ar2)"/>
+    <path d="M300,60 L360,60" marker-end="url(#ar2)"/>
+    <path d="M450,60 L520,60" marker-end="url(#ar2)"/>
+    <path d="M620,60 L620,95 L250,95 L250,120" />
+    <path d="M620,95 L760,95 L760,120"/>
+    <path d="M620,140 L620,170 L120,170 L120,120"/>
+  </g>
+  <g font-size="11">
+    <rect x="30" y="40" width="120" height="40" rx="5" fill="#43a047"/><text x="42" y="57" fill="#fff">リポ 3S</text><text x="42" y="71" fill="#fff">11.1V 10000mAh</text>
+    <text x="30" y="95" fill="#c62828">XT60（＋赤／−黒）</text>
+    <rect x="212" y="40" width="88" height="40" rx="5" fill="#f9a825"/><text x="222" y="60">XT60 スイッチ</text><text x="222" y="73">15A</text>
+    <rect x="362" y="40" width="88" height="40" rx="5" fill="#ef5350"/><text x="372" y="60">ヒューズ</text><text x="372" y="73">平型 7.5A</text>
+    <text x="362" y="95" fill="#37474f">エーモン 2889</text>
+    <rect x="522" y="40" width="98" height="40" rx="5" fill="#8e24aa"/><text x="532" y="60">WAGO ＋</text><text x="532" y="73">221-415（5 本用）</text>
+    <rect x="622" y="40" width="98" height="40" rx="5" fill="#78909c"/><text x="632" y="60">WAGO −</text><text x="632" y="73">221-415（5 本用）</text>
+    <text x="722" y="55" fill="#37474f">赤の線だけ／黒の線だけ</text>
+    <!-- branches -->
+    <rect x="170" y="120" width="160" height="50" rx="5" fill="#78909c"/><text x="182" y="140">モーター基板（Hiwonder 4ch）</text><text x="182" y="156">「Power supply port」＋／−</text><text x="330" y="140">5〜15V、1ch 2A まで</text>
+    <rect x="680" y="120" width="150" height="50" rx="5" fill="#00897b"/><text x="690" y="140" fill="#fff">DROK 降圧（5.2V 5A）</text><text x="690" y="156" fill="#fff">IN＋／IN− → 出は USB-A</text>
+    <rect x="40" y="195" width="160" height="45" rx="5" fill="#1e88e5"/><text x="52" y="215" fill="#fff">Arduino Uno R4 WiFi</text><text x="52" y="230" fill="#fff">VIN（6〜24V）／GND（ピンの列のはし）</text>
+    <g stroke="#546e7a" stroke-width="2" fill="none">
+      <path d="M250,170 L250,195 L160,195" marker-end="url(#ar2)"/>
+      <path d="M120,170 L120,195" />
+      <path d="M755,170 L755,195 L200,195"/>
+    </g>
+    <!-- voltage divider -->
+    <rect x="360" y="195" width="230" height="45" rx="5" fill="#eceff1" stroke="#90a4ae"/>
+    <text x="370" y="212">電池の電圧を測る：＋ → 100kΩ → A0</text>
+    <text x="370" y="228">A0 → 33kΩ → GND（12.6V のとき A0＝3.1V）</text>
+    <text x="600" y="212">ACS712：モーターの＋線 1 本を内部に通す</text>
+    <text x="600" y="228">出し 2 本 → Uno の A1・A2（5V・GND 共有）</text>
+  </g>
+  <text x="30" y="120" font-size="11" fill="#37474f">XT60 ケーブル（14AWG）</text>
+  <text x="30" y="133" font-size="11" fill="#c62828">① ＋ ② ＋ ③ ＋ ④ ＋</text>
+  <text x="30" y="146" font-size="11" fill="#37474f">⑤ −（黒）</text>
+</svg>
+<div class="grid">
+<div class="card"><h3>−（黒）の線の行き先</h3>WAGO − から ① モーター基板 ② DROK ③ Uno GND ④ ACS712 ⑤ 33kΩ の下（Uno の GND ピンでも可）。①〜④ の＋も WAGO ＋ から。<div class="note">HUSKYLENS 2 の電気は DROK の USB-A →（USB-A→C ケーブル）→ HUSKYLENS 2 の USB-C（5V、0.6A まで）。</div></div>
+<div class="card"><h3>使う電気の目安</h3><ul>
+<li>モーター 2 個：ふつう 0.1A×2、止められた時 1.5A×2</li>
+<li>カメラ：3W（11.1V で約 0.3A）</li>
+<li>Uno R4 ＋ センサー：約 0.2A</li>
+<li>合計 最大 約 3.5A → ヒューズ 7.5A で守る</li>
+<li>10000mAh で約 4〜6 時間（見込み、2200mAh の約 4.5 倍）</li>
+</ul><div class="safety">リポは 10.8V 以下で減速、10.2V 以下で運転をやめる（Uno が監視して LED とブザーで知らせる）。</div></div>
+</div>
+<div class="foot">外で遊ぶ AI-CAR（クローラー版）ボール追跡 5/7</div>
+</div>
+
+<!-- ============ PAGE 6 ============ -->
+<div class="page">
+<h2 class="blue">信号の配線図</h2>
+<p class="lead">Uno R4 の 5V の信号と、HUSKYLENS 2 の 3.3V の信号の間に<b>レベル変換</b>を入れる。</p>
+<svg viewBox="0 0 1000 245" width="1000" height="245">
+  <defs><marker id="ar3" markerWidth="9" markerHeight="9" refX="7" refY="4" orient="auto"><path d="M0,0 L9,4 L0,8 z" fill="#546e7a"/></marker></defs>
+  <g font-size="11">
+    <rect x="30" y="30" width="190" height="120" rx="6" fill="#1e88e5"/><text x="46" y="50" fill="#fff" font-size="12">Arduino Uno R4 WiFi</text>
+    <text x="46" y="68" fill="#fff">D1(TX)・D0(RX) → UART</text>
+    <text x="46" y="82" fill="#fff">D2・D3・D4・D5 → 超音波</text>
+    <text x="46" y="96" fill="#fff">A0 電池電圧・A1・A2 電流</text>
+    <text x="46" y="110" fill="#fff">D6 ブザー／D7 非常停止</text>
+    <text x="46" y="124" fill="#fff">Qwiic・SDA・SCL（I2C）</text>
+    <rect x="290" y="40" width="140" height="60" rx="6" fill="#ffb300"/><text x="300" y="58">レベル変換</text><text x="300" y="72">BSS138 4ch</text><text x="300" y="86">HV＝5V／LV＝3.3V</text>
+    <rect x="500" y="40" width="160" height="60" rx="6" fill="#ff9800"/><text x="510" y="58" fill="#fff">HUSKYLENS 2</text><text x="510" y="72" fill="#fff">Gravity 4P（UART mode）</text><text x="510" y="86" fill="#fff">R ← LV1／T → LV2</text>
+    <rect x="740" y="40" width="150" height="60" rx="6" fill="#78909c"/><text x="750" y="58" fill="#fff">モーター基板</text><text x="750" y="72" fill="#fff">「IIC port」</text><text x="750" y="86" fill="#fff">SCL／SDA／GND</text>
+    <rect x="290" y="130" width="140" height="46" rx="6" fill="#26a69a"/><text x="300" y="148" fill="#fff">IMU BNO055</text><text x="300" y="162" fill="#fff">STEMMA QT・0x28</text>
+    <rect x="500" y="130" width="160" height="46" rx="6" fill="#00897b"/><text x="510" y="148" fill="#fff">超音波 左・右（HC-SR04）</text><text x="510" y="162" fill="#fff">TRIG／ECHO・5V・GND</text>
+    <rect x="740" y="130" width="150" height="46" rx="6" fill="#ef5350"/><text x="750" y="148" fill="#fff">ACS712 ×2（電流）</text><text x="750" y="162" fill="#fff">OUT→A1・A2・5V・GND</text>
+    <g stroke="#546e7a" stroke-width="2" fill="none">
+      <path d="M220,60 L290,60" marker-end="url(#ar3)"/>
+      <path d="M430,70 L500,70" marker-end="url(#ar3)"/>
+      <path d="M220,100 L255,100 L255,150 L290,150" marker-end="url(#ar3)"/>
+      <path d="M430,150 L500,150" marker-end="url(#ar3)"/>
+      <path d="M220,120 L700,120 L700,60 L740,60" marker-end="url(#ar3)"/>
+      <path d="M220,130 L255,130 L255,200 L815,200 L815,176" marker-end="url(#ar3)"/>
+    </g>
+    <text x="230" y="54" fill="#2e7d32">TX（緑）</text>
+    <text x="230" y="112" fill="#1565c0">SDA（青）・SCL（黄）</text>
+    <text x="255" y="212" fill="#c62828">A1・A2（細 緑）＋ 5V・GND</text>
+    <text x="430" y="62" fill="#37474f">LV1・LV2（3.3V）</text>
+    <text x="250" y="188" fill="#37474f">TRIG 左（だいだい）・ECHO 左（むらさき）・右も同じ</text>
+    <text x="560" y="30" fill="#37474f">左モーター M1 の口（PH2.0 6 ピン）／右モーター M2 の口：付いてくる 6 ピンの線</text>
+    <text x="300" y="124" fill="#ec407a">Qwiic ケーブル 1 本（青 赤 黒）</text>
+    <text x="470" y="124" fill="#37474f">VCC → Uno 5V（赤）、GND → Uno GND（黒）</text>
+    <text x="640" y="124" fill="#37474f">I2C（Uno の SDA・SCL に Qwiic と枝分かれ）</text>
+    <text x="745" y="112" fill="#37474f">5V はつなさない</text>
+    <text x="520" y="200" fill="#37474f">電池の電圧：100kΩ と 33kΩ の間 → A0（電源の図を見る）</text>
+  </g>
+</svg>
+<h3>Uno R4 WiFi のピン表</h3>
+<table>
+<tr><th style="width:12%">ピン</th><th style="width:34%">つなぐ先</th><th style="width:22%">線の色</th><th>メモ</th></tr>
+<tr><td>VIN / GND</td><td>WAGO ＋（11.1V）／WAGO −</td><td><span class="wire w-red">赤</span> <span class="wire w-black">黒</span></td><td>電源（USB から給電しない）</td></tr>
+<tr><td>D1(TX) / D0(RX)</td><td>レベル変換 HV1・HV2 → HUSKYLENS 2 の T・R</td><td><span class="wire w-green">緑</span> <span class="wire w-white">白</span></td><td>UART（Serial1）。ボールの情報（位置・大きさ）を毎フレーム受け取る</td></tr>
+<tr><td>D2 / D3 / D4 / D5</td><td>超音波 左 TRIG・ECHO、右 TRIG・ECHO</td><td><span class="wire w-orange">だいだい</span> <span class="wire w-purple">むらさき</span></td><td>障害物よけ（砂利の塊・段差）</td></tr>
+<tr><td>A0</td><td>電池の電圧（100kΩ／33kΩ の間）</td><td><span class="wire w-green">緑（細）</span></td><td>12.6V → 3.1V</td></tr>
+<tr class="new"><td>A1 / A2</td><td><span class="new">ACS712 の OUT（左モーター・右モーター）</span></td><td><span class="wire w-green">緑（細）</span></td><td><span class="new">押した検知（電流が上がる）、失速検知（0.8A 超で減速）</span></td></tr>
+<tr class="new"><td>D6 / D7</td><td><span class="new">ブザー 5V／大型赤スイッチ（非常停止）</span></td><td><span class="wire w-red">赤（細）</span> <span class="wire w-black">黒</span></td><td><span class="new">低電圧・エラーの音。非常停止は GND に落とす形</span></td></tr>
+<tr><td>SDA / SCL</td><td>モーター基板 IIC（SDA・SCL・GND）</td><td><span class="wire w-blue">青</span> <span class="wire w-yellow">黄</span></td><td>I2C（Wire）。基板と IMU を同じ線に枝分かれ</td></tr>
+<tr><td>Qwiic</td><td>IMU BNO055（Qwiic ケーブル）</td><td><span class="wire w-blue">青</span><span class="wire w-yellow">黄</span><span class="wire w-red">赤</span><span class="wire w-black">黒</span></td><td>I2C（Wire1、3.3V）。さすだけ</td></tr>
+<tr><td>5V / 3.3V / GND</td><td>超音波 VCC ×2、レベル変換 HV・LV、ACS712、カメラは USB-C</td><td><span class="wire w-red">赤（細）</span><span class="wire w-pink">ピンク</span><span class="wire w-black">黒（細）</span></td><td>カメラ 0.6A・基板 5V 1A は使わない</td></tr>
+<tr><td>LED 12×8・SW1/SW2</td><td>本体つき</td><td>—</td><td>顔・電池・モード表示。SW1 で学習モード、SW2 で手動／自動</td></tr>
+</table>
+<div class="foot">外で遊ぶ AI-CAR（クローラー版）ボール追跡 6/7</div>
+</div>
+
+<!-- ============ PAGE 7 ============ -->
+<div class="page">
+<h2 class="org">ボールの追い方（4 つのきまり）</h2>
+<div class="grid">
+<div class="card"><h3>①覚える（1 回だけ・家でも屋外でも）</h3>
+<ul>
+<li>HUSKYLENS 2 を<b>物体検出モード</b>にし、ボールを 3 方向（正面・斜め・遠く）から 3 回学習させる</li>
+<li>砂利の上で学習する（床の色で判定が変わるため）</li>
+<li>学習済マークが 20 個以上たまる他の物（ボール・石・枝）は片付ける</li>
+</ul></div>
+<div class="card"><h3>②探す（写っていないとき）</h3>
+<ul>
+<li>その場で 30°/秒 で右に回り、左右の超音波で「前に物がないか」を見る</li>
+<li>5 秒で見つからなければ停止してブザー 3 回（人が見に行く合図）</li>
+<li>IMU で「回りすぎて流れた」分を数え、元の向きに戻してから探す</li>
+</ul></div>
+<div class="card"><h3>③追う（写っているとき・砂利用）</h3>
+<ul>
+<li>カメラは 0.3〜2.5m だけ写す。大きさを 4 段階に分け、大きい＝近い</li>
+<li>ボールが画像の右にあれば右へ回る（正面を作る）、正面に入ったら前に進む</li>
+<li><b>今ある場所ではなく 20〜30cm 先をねらう</b>（砂利はボールが止まりやすいので、先を走りすぎて行かない）</li>
+<li>速さは 0.2m/s まで。向きが 25° 以上ずれていたら、その場で回るだけ</li>
+</ul></div>
+<div class="card"><h3>④押す（30cm 近づいたら）</h3>
+<ul>
+<li>押し板にボールが当たり、<b>電流が 0.8A 以上</b>に上がったら「押している」</li>
+<li>電流が戻ったらボールが転がり出た → ③に戻る（追い直して運ぶ）</li>
+<li>電流が 1.3A 以上が 0.5 秒続いたら停止（石に噛んだ・段に詰まった）</li>
+<li>ゴール（コーン 2 本の間）にボールが入ったら停止して LED に◎</li>
+</ul></div>
+</div>
+<div class="card" style="margin-top:6px"><h3>Uno 側のプログラムの形（毎回の流れ・1/20 秒ごと）</h3>
+<pre>もし カメラからの情報が 0.2 秒以上途切れた → とまる（フェイルセーフ）
+ボールの情報を受け取る（真ん中からの左右のずれ dx、大きさ size）
+  見つけたとき →ねらい = ボールの場所 + 25cm 先
+                右ずれ →右へ回る（回りすぎたらブレーキ）
+                正面   → 速さ = size に応じて 0〜0.2m/s（大きいほど速い・押し距離で減速）
+  見ていない   → 30°/秒 で探索（5 秒で停止・ブザー）
+電流を見る：1.3A×0.5 秒 → 停止／0.8A 以上 → 押しているモード
+超音波を見る：前に 25cm 未満の物 → 停止（砂利の塊・段差・人）
+傾きを見る：IMU の傾きが 15° 超 → 停止（坂で倒れる前）
+電池を見る：10.8V 以下 → 半分の速さ、10.2V 以下 → 停止・ブザー
+手動スイッチ（SW2）で自動/ラジコンを切り替える。スマホのブラウザに速さと電池とLEDを出す</pre></div>
+<div class="grid" style="margin-top:5px">
+<div class="card"><h3>屋外での調整の順（PC なし・20 分）</h3>
+<ul>
+<li>地面に目印テープで 0.5m・1m・2m・3m を書く（ボールを置いて、HUSKYLENS の画面で大きさを確かめる）</li>
+<li>大きさと距離の対応を Uno に覚えさせる（メモに書いてスケッチに書き込む）</li>
+<li>日陰・日向の両方でボールを置き、見失わないことを確かめる（反射テープの帯が効く）</li>
+<li>スマホのブラウザに写った速さ・電池・ボールのずれを見て、数値を 1 つずつ直す</li>
+</ul></div>
+<div class="card"><h3>安全のきまり（屋外・砂利・外で遊ぶ）</h3>
+<ul>
+<li>人が前に来たら必ず止まる（超音波が 25cm 未満で停止。人の足は 25cm より高いので、人が視界に入ったらスマホの停止ボタンを押す）</li>
+<li>走る所は「人の来ない所」と決める。公道・公園の理不尽な問題は私有地・許可地を使う</li>
+<li>速さ 0.2m/s（人が歩くより遅い）・車重 約 2.9kg。ボールが当たって痛い距離は 3m 以上取る</li>
+<li>走行前に：履帯の増し締め、電池 11.5V 以上、ヒューズが入っているか、赤いスイッチOFF→ON の順</li>
+<li>走行後：電池を抜き、軸の砂を落とし、シリカゲルを交換、履帯の緩みを見る</li>
+<li>充電は人が見ている所で・燃えにくい袋の中で。膨らんだ電池は使わない</li>
+</ul></div>
+</div>
+<h3>届いたら確かめること（まだ分かっていない所）</h3>
+<ul>
+<li>モーター基板の「Power supply port」の形（ネジ端子かコネクターか）→ 写真で見て線の付け方を決める</li>
+<li>リポの XT60 がオスかメスか → スイッチの向きを合わせる</li>
+<li>HUSKYLENS 2 が 5V の信号のままで大丈夫か → 大丈夫ならレベル変換はなくてもよい</li>
+<li>モーター基板の I2C の番地（Hiwonder の見本プログラムで見る）</li>
+<li>電池 170×47×31mm と 2 段の間のすき間（約 25mm）→ 柱を長くするか上の板の上。下段は前と後ろにモーターが入るので長さが足りない見込み</li>
+<li>純正履帯の円周・幅（mm）→ ゴム履帯（円周 約 92cm・幅 約 4.1cm）がはまるか</li>
+<li><b>つなぐ順番</b>：スイッチを切る → − の線 → ＋ の線 → テスターで WAGO ＋ が 11〜12.6V か見る → Uno を USB でつなぐ前にスイッチを入れる</li>
+</ul>
+<div class="foot">外で遊ぶ AI-CAR（クローラー版）ボール追跡 7/7</div>
+</div>
+
+</body>
+</html>

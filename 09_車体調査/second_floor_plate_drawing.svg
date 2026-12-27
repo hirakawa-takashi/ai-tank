@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="773" height="1261" viewBox="0 0 773 1261" font-family="sans-serif">
+<rect width="773" height="1261" fill="white"/>
+<polyline points="161.56,60.00 62.32,217.84 60.60,966.44 234.68,1140.52 456.92,1141.08 631.60,968.76 633.32,216.12 536.44,61.16" fill="none" stroke="black" stroke-width="2"/>
+<path d="M 211.15 78.37 L 485.27 78.37 A 9.80 9.80 0 0 1 485.27 97.97 L 211.15 97.97 A 9.80 9.80 0 0 1 211.15 78.37 Z" fill="none" stroke="#0066cc" stroke-width="1.5"/>
+<circle cx="159.92" cy="139.16" r="6.94" fill="none" stroke="#cc0000" stroke-width="1.5"/>
+<circle cx="535.98" cy="139.70" r="6.86" fill="none" stroke="#cc0000" stroke-width="1.5"/>
+<path d="M 219.35 181.41 L 476.43 181.41 A 8.04 8.04 0 0 1 476.43 197.49 L 219.35 197.49 A 8.04 8.04 0 0 1 219.35 181.41 Z" fill="none" stroke="#0066cc" stroke-width="1.5"/>
+<circle cx="133.69" cy="197.15" r="6.70" fill="none" stroke="#cc0000" stroke-width="1.5"/>
+<circle cx="561.98" cy="197.69" r="6.68" fill="none" stroke="#cc0000" stroke-width="1.5"/>
+<circle cx="222.50" cy="225.48" r="8.96" fill="none" stroke="#cc0000" stroke-width="1.5"/>
+<circle cx="472.73" cy="226.02" r="9.24" fill="none" stroke="#cc0000" stroke-width="1.5"/>
+<circle cx="188.03" cy="231.68" r="6.00" fill="none" stroke="#cc0000" stroke-width="1.5"/>
+<circle cx="164.38" cy="231.68" r="5.94" fill="none" stroke="#cc0000" stroke-width="1.5"/>
+<circle cx="507.50" cy="232.15" r="5.50" fill="none" stroke="#cc0000" stroke-width="1.5"/>
+<circle cx="530.98" cy="232.19" r="6.04" fill="none" stroke="#cc0000" stroke-width="1.5"/>
+<path d="M 218.08 245.40 L 476.68 245.40 A 7.72 7.72 0 0 1 476.68 260.84 L 218.08 260.84 A 7.72 7.72 0 0 1 218.08 245.40 Z" fill="none" stroke="#0066cc" stroke-width="1.5"/>
+<path d="M 218.33 309.79 L 476.33 309.79 A 7.90 7.90 0 0 1 476.33 325.59 L 218.33 325.59 A 7.90 7.90 0 0 1 218.33 309.79 Z" fill="none" stroke="#0066cc" stroke-width="1.5"/>
+<path d="M 111.40 303.72 L 111.40 402.52 A 6.98 6.98 0 0 0 125.36 402.52 L 125.36 303.72 A 6.98 6.98 0 0 0 111.40 303.72 Z" fill="none" stroke="#0066cc" stroke-width="1.5"/>
+<path d="M 569.08 304.21 L 569.08 403.25 A 7.24 7.24 0 0 0 583.56 403.25 L 583.56 304.21 A 7.24 7.24 0 0 0 569.08 304.21 Z" fill="none" stroke="#0066cc" stroke-width="1.5"/>
+<path d="M 218.56 372.89 L 475.92 372.89 A 8.04 8.04 0 0 1 475.92 388.97 L 218.56 388.97 A 8.04 8.04 0 0 1 218.56 372.89 Z" fill="none" stroke="#0066cc" stroke-width="1.5"/>
+<path d="M 78.57 304.06 L 78.57 555.34 A 7.32 7.32 0 0 0 93.21 555.34 L 93.21 304.06 A 7.32 7.32 0 0 0 78.57 304.06 Z" fill="none" stroke="#0066cc" stroke-width="1.5"/>
+<path d="M 601.10 304.68 L 601.10 556.80 A 6.98 6.98 0 0 0 615.06 556.80 L 615.06 304.68 A 6.98 6.98 0 0 0 601.10 304.68 Z" fill="none" stroke="#0066cc" stroke-width="1.5"/>
+<circle cx="187.46" cy="463.82" r="5.92" fill="none" stroke="#cc0000" stroke-width="1.5"/>
+<circle cx="163.72" cy="463.84" r="5.80" fill="none" stroke="#cc0000" stroke-width="1.5"/>
+<circle cx="530.46" cy="464.32" r="6.14" fill="none" stroke="#cc0000" stroke-width="1.5"/>
+<circle cx="506.66" cy="464.32" r="6.08" fill="none" stroke="#cc0000" stroke-width="1.5"/>
+<path d="M 208.85 486.28 L 484.89 486.28 A 16.40 16.40 0 0 1 484.89 519.08 L 208.85 519.08 A 16.40 16.40 0 0 1 208.85 486.28 Z" fill="none" stroke="#0066cc" stroke-width="1.5"/>
+<path d="M 110.72 455.94 L 110.72 555.74 A 7.12 7.12 0 0 0 124.96 555.74 L 124.96 455.94 A 7.12 7.12 0 0 0 110.72 455.94 Z" fill="none" stroke="#0066cc" stroke-width="1.5"/>
+<path d="M 569.21 457.19 L 569.21 556.67 A 6.96 6.96 0 0 0 583.13 556.67 L 583.13 457.19 A 6.96 6.96 0 0 0 569.21 457.19 Z" fill="none" stroke="#0066cc" stroke-width="1.5"/>
+<circle cx="190.95" cy="550.82" r="5.40" fill="none" stroke="#cc0000" stroke-width="1.5"/>
+<circle cx="422.43" cy="551.00" r="5.34" fill="none" stroke="#cc0000" stroke-width="1.5"/>
+<circle cx="170.05" cy="599.71" r="5.32" fill="none" stroke="#cc0000" stroke-width="1.5"/>
+<path d="M 206.91 594.03 L 486.35 594.03 A 5.74 5.74 0 0 1 486.35 605.51 L 206.91 605.51 A 5.74 5.74 0 0 1 206.91 594.03 Z" fill="none" stroke="#0066cc" stroke-width="1.5"/>
+<circle cx="523.77" cy="600.01" r="4.84" fill="none" stroke="#cc0000" stroke-width="1.5"/>
+<path d="M 207.09 625.94 L 486.17 625.94 A 5.88 5.88 0 0 1 486.17 637.70 L 207.09 637.70 A 5.88 5.88 0 0 1 207.09 625.94 Z" fill="none" stroke="#0066cc" stroke-width="1.5"/>
+<path d="M 206.88 660.96 L 486.28 660.96 A 5.66 5.66 0 0 1 486.28 672.28 L 206.88 672.28 A 5.66 5.66 0 0 1 206.88 660.96 Z" fill="none" stroke="#0066cc" stroke-width="1.5"/>
+<path d="M 109.98 622.69 L 109.98 722.17 A 7.34 7.34 0 0 0 124.66 722.17 L 124.66 622.69 A 7.34 7.34 0 0 0 109.98 622.69 Z" fill="none" stroke="#0066cc" stroke-width="1.5"/>
+<path d="M 568.57 623.86 L 568.57 723.30 A 6.98 6.98 0 0 0 582.53 723.30 L 582.53 623.86 A 6.98 6.98 0 0 0 568.57 623.86 Z" fill="none" stroke="#0066cc" stroke-width="1.5"/>
+<circle cx="169.90" cy="698.26" r="5.18" fill="none" stroke="#cc0000" stroke-width="1.5"/>
+<circle cx="523.55" cy="698.27" r="5.40" fill="none" stroke="#cc0000" stroke-width="1.5"/>
+<path d="M 206.98 692.85 L 486.22 692.85 A 5.66 5.66 0 0 1 486.22 704.17 L 206.98 704.17 A 5.66 5.66 0 0 1 206.98 692.85 Z" fill="none" stroke="#0066cc" stroke-width="1.5"/>
+<circle cx="190.19" cy="746.41" r="5.34" fill="none" stroke="#cc0000" stroke-width="1.5"/>
+<circle cx="421.72" cy="747.09" r="5.22" fill="none" stroke="#cc0000" stroke-width="1.5"/>
+<circle cx="132.17" cy="748.67" r="7.02" fill="none" stroke="#cc0000" stroke-width="1.5"/>
+<path d="M 78.27 622.46 L 78.27 875.22 A 7.04 7.04 0 0 0 92.35 875.22 L 92.35 622.46 A 7.04 7.04 0 0 0 78.27 622.46 Z" fill="none" stroke="#0066cc" stroke-width="1.5"/>
+<circle cx="560.75" cy="749.17" r="6.62" fill="none" stroke="#cc0000" stroke-width="1.5"/>
+<path d="M 600.64 623.50 L 600.64 876.70 A 6.88 6.88 0 0 0 614.40 876.70 L 614.40 623.50 A 6.88 6.88 0 0 0 600.64 623.50 Z" fill="none" stroke="#0066cc" stroke-width="1.5"/>
+<path d="M 208.15 787.40 L 484.39 787.40 A 16.20 16.20 0 0 1 484.39 819.80 L 208.15 819.80 A 16.20 16.20 0 0 1 208.15 787.40 Z" fill="none" stroke="#0066cc" stroke-width="1.5"/>
+<path d="M 110.41 776.39 L 110.41 875.79 A 6.82 6.82 0 0 0 124.05 875.79 L 124.05 776.39 A 6.82 6.82 0 0 0 110.41 776.39 Z" fill="none" stroke="#0066cc" stroke-width="1.5"/>
+<path d="M 568.91 776.74 L 568.91 876.66 A 6.76 6.76 0 0 0 582.43 876.66 L 582.43 776.74 A 6.76 6.76 0 0 0 568.91 776.74 Z" fill="none" stroke="#0066cc" stroke-width="1.5"/>
+<circle cx="170.98" cy="862.32" r="7.10" fill="none" stroke="#cc0000" stroke-width="1.5"/>
+<circle cx="521.33" cy="862.80" r="6.50" fill="none" stroke="#cc0000" stroke-width="1.5"/>
+<circle cx="346.15" cy="928.89" r="6.54" fill="none" stroke="#cc0000" stroke-width="1.5"/>
+<circle cx="373.94" cy="956.18" r="6.64" fill="none" stroke="#cc0000" stroke-width="1.5"/>
+<circle cx="317.74" cy="956.18" r="7.00" fill="none" stroke="#cc0000" stroke-width="1.5"/>
+<circle cx="345.90" cy="956.30" r="18.74" fill="none" stroke="#cc0000" stroke-width="1.5"/>
+<circle cx="209.61" cy="972.89" r="8.72" fill="none" stroke="#cc0000" stroke-width="1.5"/>
+<circle cx="481.91" cy="973.38" r="9.22" fill="none" stroke="#cc0000" stroke-width="1.5"/>
+<circle cx="345.60" cy="984.17" r="6.98" fill="none" stroke="#cc0000" stroke-width="1.5"/>
+<circle cx="259.31" cy="984.38" r="6.90" fill="none" stroke="#cc0000" stroke-width="1.5"/>
+<circle cx="432.75" cy="984.42" r="6.60" fill="none" stroke="#cc0000" stroke-width="1.5"/>
+<circle cx="432.20" cy="1025.42" r="7.10" fill="none" stroke="#cc0000" stroke-width="1.5"/>
+<circle cx="259.23" cy="1025.42" r="6.90" fill="none" stroke="#cc0000" stroke-width="1.5"/>
+<circle cx="345.65" cy="1040.88" r="6.78" fill="none" stroke="#cc0000" stroke-width="1.5"/>
+<circle cx="373.55" cy="1068.11" r="6.90" fill="none" stroke="#cc0000" stroke-width="1.5"/>
+<circle cx="317.66" cy="1068.14" r="6.70" fill="none" stroke="#cc0000" stroke-width="1.5"/>
+<circle cx="345.75" cy="1068.30" r="18.46" fill="none" stroke="#cc0000" stroke-width="1.5"/>
+<circle cx="345.50" cy="1096.01" r="6.72" fill="none" stroke="#cc0000" stroke-width="1.5"/>
+<path d="M 264.28 1115.61 L 426.04 1115.61 A 5.68 5.68 0 0 1 426.04 1126.97 L 264.28 1126.97 A 5.68 5.68 0 0 1 264.28 1115.61 Z" fill="none" stroke="#0066cc" stroke-width="1.5"/>
+<line x1="346.66" y1="28.00" x2="346.66" y2="1173.08" stroke="#888" stroke-width="0.5" stroke-dasharray="8,4"/>
+<line x1="60.00" y1="-40.00" x2="633.32" y2="-40.00" stroke="black" stroke-width="1" marker-start="url(#ar)" marker-end="url(#ar)"/>
+<text x="346.66" y="-46.00" font-size="16" text-anchor="middle">143.3</text>
+<line x1="-40.00" y1="60.00" x2="-40.00" y2="1141.08" stroke="black" stroke-width="1"/>
+<text x="-46.00" y="600.54" font-size="16" text-anchor="middle" transform="rotate(-90 -46.00 600.54)">270.3</text>
+<text x="60" y="1241" font-size="14">2階板 スキャン図面  scale 1:9.84  scale=6.893px/mm  单位:mm  原点: bbox左上</text>
+</svg>
