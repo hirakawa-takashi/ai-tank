@@ -37,36 +37,40 @@ def _depth_gray(depth_arr):
 
 def _cam_loop():
     global _cam_color, _cam_depth, _cam_fps, _cam_n, _cam_t, _cam_id
-    try:
-        p = rs.pipeline()
-        cfg = rs.config()
-        cfg.enable_stream(rs.stream.color, 640, 480, rs.format.bgr8, 30)
-        cfg.enable_stream(rs.stream.depth, 640, 480, rs.format.z16, 30)
-        p.start(cfg)
-        while True:
-            fr = p.wait_for_frames(timeout_ms=1000)
-            c = fr.get_color_frame()
-            d = fr.get_depth_frame()
-            if not c or not d:
-                continue
-            bio = io.BytesIO()
-            Image.fromarray(np.asanyarray(c.get_data())[:, :, ::-1]).save(bio, 'JPEG', quality=70)
-            bio2 = io.BytesIO()
-            Image.fromarray(_depth_gray(np.asanyarray(d.get_data()))).save(bio2, 'JPEG', quality=70)
-            with _cam_lock:
-                _cam_color = bio.getvalue()
-                _cam_depth = bio2.getvalue()
-            _cam_id += 1
-            _cam_n += 1
-            now = time.time()
-            if _cam_t == 0:
-                _cam_t = now
-            elif now - _cam_t >= 1.0:
-                _cam_fps = _cam_n / (now - _cam_t)
-                _cam_n = 0
-                _cam_t = now
-    except Exception:
-        time.sleep(2)
+    while True:
+        try:
+            p = rs.pipeline()
+            cfg = rs.config()
+            cfg.enable_stream(rs.stream.color, 640, 480, rs.format.bgr8, 30)
+            cfg.enable_stream(rs.stream.depth, 640, 480, rs.format.z16, 30)
+            p.start(cfg)
+            while True:
+                try:
+                    fr = p.wait_for_frames(timeout_ms=1000)
+                    c = fr.get_color_frame()
+                    d = fr.get_depth_frame()
+                    if not c or not d:
+                        continue
+                    bio = io.BytesIO()
+                    Image.fromarray(np.asanyarray(c.get_data())[:, :, ::-1]).save(bio, 'JPEG', quality=70)
+                    bio2 = io.BytesIO()
+                    Image.fromarray(_depth_gray(np.asanyarray(d.get_data()))).save(bio2, 'JPEG', quality=70)
+                    with _cam_lock:
+                        _cam_color = bio.getvalue()
+                        _cam_depth = bio2.getvalue()
+                    _cam_id += 1
+                    _cam_n += 1
+                    now = time.time()
+                    if _cam_t == 0:
+                        _cam_t = now
+                    elif now - _cam_t >= 1.0:
+                        _cam_fps = _cam_n / (now - _cam_t)
+                        _cam_n = 0
+                        _cam_t = now
+                except Exception:
+                    time.sleep(0.5)
+        except Exception:
+            time.sleep(2)
 
 
 if CAM_OK:
