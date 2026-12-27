@@ -54,11 +54,10 @@
 </head>
 <body>
 <header>
-  <div><h1>AI-タンク　ダッシュボード</h1><div class="sub" id="sub">読み込み中…</div></div>
+  <div><h1>AI-タンク　ダッシュボード <span class="u" id="hosts" style="font-size:12px"></span></h1><div class="sub" id="sub">読み込み中…</div></div>
   <div><button id="aboutbtn">プロジェクト説明</button><button id="diarybtn">開発日記</button></div>
 </header>
 <div class="grid">
-  <div class="card"><div class="t">ホスト名</div><div class="v" id="host">–</div><div class="u" id="ip">–</div></div>
   <div class="card"><div class="t">CPU 温度</div><div class="v"><span id="temp">–</span> <span class="u">°C</span></div><div class="bar" id="tempbar"><i style="width:0%"></i></div></div>
   <div class="card"><div class="t">CPU 負荷率</div><div class="v"><span id="cpupct">–</span> <span class="u">%</span></div><canvas id="cpugraph" width="192" height="56" style="margin-top:6px;display:block"></canvas><div class="u">4 コア合計</div></div>
   <div class="card"><div class="t">メモリ</div><div class="v"><span id="mem">–</span> <span class="u">MB</span></div><div class="bar" id="memb"><i style="width:0%"></i></div></div>
@@ -132,8 +131,7 @@ async function tick(){
     const r = await fetch('/api/status');
     const s = await r.json();
     document.getElementById('sub').textContent = '最終更新 ' + s.time;
-    document.getElementById('host').textContent = s.hostname;
-    document.getElementById('ip').textContent = s.ip;
+    document.getElementById('hosts').textContent = s.hostname + '（' + s.ip + '）';
     document.getElementById('temp').textContent = (s.cpu_temp_c == null) ? '–' : s.cpu_temp_c;
     const tp = s.cpu_temp_c == null ? 0 : Math.min(100, s.cpu_temp_c);
     const tb = document.getElementById('tempbar');
