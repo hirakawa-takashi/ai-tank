@@ -28,6 +28,7 @@
   .modal{position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:20px}
   .modal.hidden{display:none}
   .panel{background:#0f1720;border:1px solid #2c3e50;border-radius:10px;max-width:860px;width:100%;max-height:86vh;overflow:auto;padding:14px 18px}
+  .dhead{position:sticky;top:-14px;background:#0f1720;padding-top:14px;margin-top:-14px;padding-bottom:8px;z-index:2;border-bottom:1px solid #2c3e50}
   .panel .head{display:flex;justify-content:space-between;align-items:center}
   .panel .head h2{font-size:15px;color:#9fc5e8;margin:0}
   #diaryclose{background:none;border:none;color:#8fa3b8;font-size:20px;cursor:pointer}
@@ -85,8 +86,10 @@
 </div>
 <div id="diary" class="modal hidden">
   <div class="panel" role="dialog" aria-modal="true" aria-labelledby="diarytitle">
-    <div class="head"><h2 id="diarytitle">AI-タンク 開発日記</h2><button id="diaryclose" aria-label="閉じる">×</button></div>
-    <div id="diarytabs"></div>
+    <div class="dhead">
+      <div class="head"><h2 id="diarytitle">AI-タンク 開発日記</h2><button id="diaryclose" aria-label="閉じる">×</button></div>
+      <div id="diarytabs"></div>
+    </div>
     <div id="diarybody">読み込み中…</div>
   </div>
 </div>
