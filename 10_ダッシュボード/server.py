@@ -168,6 +168,32 @@ def maybe_pull():
             pass
 
 
+def read_power():
+    """INA219 系の電力センサー（hwmon）差込時のみ電圧・電流・電力を返す。無ければ None。"""
+    try:
+        for hw in sorted(os.listdir('/sys/class/hwmon')):
+            d = os.path.join('/sys/class/hwmon', hw)
+            try:
+                name = open(os.path.join(d, 'name')).read().strip()
+            except Exception:
+                continue
+            if not name.lower().startswith('ina'):
+                continue
+            vals = {}
+            for key, fn in (('v', 'in1_input'), ('a', 'curr1_input'), ('w', 'power1_input')):
+                try:
+                    vals[key] = float(open(os.path.join(d, fn)).read())
+                except Exception:
+                    vals[key] = None
+            if vals['v'] is not None:
+                return {'v': round(vals['v'] / 1000.0, 2),
+                        'a': round(vals['a'] / 1000.0, 3) if vals['a'] is not None else None,
+                        'w': round(vals['w'] / 1000.0, 2) if vals['w'] is not None else None}
+    except Exception:
+        pass
+    return None
+
+
 def status():
     out = {}
     try:  # CPU 温度
@@ -199,6 +225,7 @@ def status():
     out['depth_max_mm'] = _dmax
     out['cpu_pct'] = cpu_pct()
     out['cam_fps'] = round(_cam_fps, 1)
+    out['power'] = read_power()
 
     return out
 

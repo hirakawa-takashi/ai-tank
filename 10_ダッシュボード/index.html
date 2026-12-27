@@ -62,7 +62,7 @@
   <div class="card"><div class="t">CPU 負荷率</div><div class="v"><span id="cpupct">–</span> <span class="u">%</span></div><canvas id="cpugraph" width="192" height="56" style="margin-top:6px;display:block"></canvas><div class="u">4 コア合計</div></div>
   <div class="card"><div class="t">メモリ</div><div class="v"><span id="mem">–</span> <span class="u">MB</span></div><div class="bar" id="memb"><i style="width:0%"></i></div></div>
   <div class="card"><div class="t">ディスク（/）</div><div class="v"><span id="disk">–</span> <span class="u">GB</span></div><div class="bar" id="diskb"><i style="width:0%"></i></div></div>
-  <div class="card"><div class="t">稼働時間</div><div class="v" id="up">–</div><div class="u" id="now">–</div></div>
+  <div class="card"><div class="t">電力</div><div class="v" id="pwv">– <span class="u">V</span></div><div class="u" id="pwa">–</div></div>
 
 </div>
 <div id="camhead">カメラ <span id="camfps" class="u">– FPS</span></div>
@@ -153,8 +153,14 @@ async function tick(){
     const db = document.getElementById('diskb');
     db.firstElementChild.style.width = dp + '%';
     db.className = 'bar' + (dp > 85 ? ' warn' : '');
-    document.getElementById('up').textContent = fmtUp(s.uptime_s);
-    document.getElementById('now').textContent = s.time;
+    if (s.power){
+      document.getElementById('pwv').innerHTML = s.power.v + ' <span class="u">V</span>';
+      document.getElementById('pwa').textContent =
+        (s.power.a == null ? '–' : s.power.a) + ' A ／ ' + (s.power.w == null ? '–' : s.power.w) + ' W';
+    }else{
+      document.getElementById('pwv').innerHTML = '– <span class="u">V</span>';
+      document.getElementById('pwa').textContent = 'センサー未接続';
+    }
     document.getElementById('camfps').textContent = (s.cam_fps == null ? '–' : s.cam_fps) + ' FPS';
     if (s.depth_min_mm){
       document.getElementById('dmx').textContent =
