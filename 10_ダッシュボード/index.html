@@ -45,6 +45,7 @@
   <div class="card"><div class="t">メモリ</div><div class="v"><span id="mem">–</span> <span class="u">MB</span></div><div class="bar" id="memb"><i style="width:0%"></i></div></div>
   <div class="card"><div class="t">ディスク（/）</div><div class="v"><span id="disk">–</span> <span class="u">GB</span></div><div class="bar" id="diskb"><i style="width:0%"></i></div></div>
   <div class="card"><div class="t">稼働時間</div><div class="v" id="up">–</div><div class="u" id="now">–</div></div>
+  <div class="card"><div class="t">GPS（u-blox）</div><div class="v" id="gps">–</div><div class="u" id="gpsu">–</div></div>
 </div>
 <div id="camhead">カメラ <span id="camfps" class="u">– FPS</span></div>
 <div id="cams">
@@ -86,6 +87,11 @@ async function tick(){
     document.getElementById('up').textContent = fmtUp(s.uptime_s);
     document.getElementById('now').textContent = s.time;
     document.getElementById('camfps').textContent = (s.cam_fps == null ? '–' : s.cam_fps) + ' FPS';
+    const g = s.gps;
+    document.getElementById('gps').textContent = g ? (g.fix > 0 ? '測位あり' : '測位待ち') : '–';
+    document.getElementById('gpsu').textContent = g
+      ? (g.fix > 0 ? g.lat.toFixed(5) + ', ' + g.lon.toFixed(5) : '衛星 ' + g.sats + ' 個')
+      : 'ttyACM0 未接続';
   }catch(e){
     document.getElementById('sub').textContent = '接続できません（' + e + '）';
   }

@@ -72,6 +72,56 @@ def _cam_loop():
 if CAM_OK:
     threading.Thread(target=_cam_loop, daemon=True).start()
 
+GPS_PORT = '/dev/ttyACM0'
+_gps_lock = threading.Lock()
+_gps = None   # {'fix': int, 'sats': int, 'lat': float, 'lon': float}
+
+
+def _nmea_to_deg(v, hemi):
+    if not v:
+        return 0.0
+    d = int(float(v) / 100)
+    m = float(v) - d * 100
+    out = d + m / 60.0
+    return -out if hemi in ('S', 'W') else out
+
+
+def _gps_loop():
+    global _gps
+    try:
+        f = open(GPS_PORT, 'rb', buffering=0)
+    except OSError:
+        time.sleep(5)
+        return
+    try:
+        for raw in f:
+            try:
+                line = raw.decode('ascii', 'ignore').strip()
+            except Exception:
+                continue
+            if not line.startswith('$'):
+                continue
+            body = line[1:]
+            if 'GGA' not in body:
+                continue
+            p = body.split(',')
+            if len(p) < 8:
+                continue
+            try:
+                fix = int(p[6]) if p[6].isdigit() else 0
+                sats = int(p[7]) if p[7].isdigit() else 0
+                lat = _nmea_to_deg(p[2], p[3])
+                lon = _nmea_to_deg(p[4], p[5])
+            except ValueError:
+                continue
+            with _gps_lock:
+                _gps = {'fix': fix, 'sats': sats, 'lat': lat, 'lon': lon}
+    except Exception:
+        time.sleep(5)
+
+
+threading.Thread(target=_gps_loop, daemon=True).start()
+
 BASE = os.path.dirname(os.path.abspath(__file__))
 PORT = 8080
 REPO = os.path.expanduser('~/AI-tank/repo')
@@ -122,6 +172,8 @@ def status():
     out['hostname'] = socket.gethostname()
     out['time'] = time.strftime('%Y-%m-%d %H:%M:%S')
     out['cam_fps'] = round(_cam_fps, 1)
+    with _gps_lock:
+        out['gps'] = dict(_gps) if _gps else None
     return out
 
 
