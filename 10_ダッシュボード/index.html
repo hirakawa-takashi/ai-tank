@@ -70,7 +70,7 @@ function drawCpu(){
   g.beginPath();
   const n = cpuhist.length;
   for (let i = 0; i < n; i++){
-    const x = c.width - (n - 1 - i) * (c.width / 59);
+    const x = c.width - (n - 1 - i) * (c.width / 599);
     const y = c.height - 2 - (Math.min(100, cpuhist[i]) / 100) * (c.height - 4);
     if (i === 0) g.moveTo(x, y); else g.lineTo(x, y);
   }
@@ -94,7 +94,7 @@ async function tick(){
     tb.className = 'bar' + (tp > 70 ? ' warn' : '');
     if (s.cpu_pct != null){
       cpuhist.push(s.cpu_pct);
-      if (cpuhist.length > 60) cpuhist.shift();
+      if (cpuhist.length > 600) cpuhist.shift();
       document.getElementById('cpupct').textContent = s.cpu_pct;
       drawCpu();
     }
@@ -148,7 +148,7 @@ async function tickDiary(){
   }
 }
 tick();
-setInterval(tick, 5000);
+setInterval(tick, 500);
 tickDiary();
 setInterval(tickDiary, 60000);
 </script>
