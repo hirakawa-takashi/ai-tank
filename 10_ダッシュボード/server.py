@@ -18,6 +18,7 @@ except Exception:
 _cam_lock = threading.Lock()
 _cam_color = None
 _cam_depth = None
+_cam_fused = None
 _cam_fps = 0.0
 _cam_n = 0
 _cam_t = 0.0
@@ -39,7 +40,7 @@ def _depth_gray(depth_arr):
 
 
 def _cam_loop():
-    global _cam_color, _cam_depth, _cam_fps, _cam_n, _cam_t, _cam_id, _cam_dbg, _dmin, _dmax
+    global _cam_color, _cam_depth, _cam_fused, _cam_fps, _cam_n, _cam_t, _cam_id, _cam_dbg, _dmin, _dmax
     p = None
     while True:
         try:
@@ -64,11 +65,18 @@ def _cam_loop():
                     d = fr.get_depth_frame()
                     if not c or not d:
                         continue
+                    rgb = np.asanyarray(c.get_data())[:, :, ::-1]
                     bio = io.BytesIO()
-                    Image.fromarray(np.asanyarray(c.get_data())[:, :, ::-1]).save(bio, 'JPEG', quality=70)
+                    Image.fromarray(rgb).save(bio, 'JPEG', quality=70)
                     raw = np.asanyarray(d.get_data())
                     bio2 = io.BytesIO()
-                    Image.fromarray(_depth_gray(raw)).save(bio2, 'JPEG', quality=70)
+                    dg = _depth_gray(raw)
+                    Image.fromarray(dg).save(bio2, 'JPEG', quality=70)
+                    # 合体映像: カラー 50% ＋ 深度（白黒）50%
+                    fused = (rgb.astype(np.float32) * 0.5 +
+                             np.dstack([dg, dg, dg]).astype(np.float32) * 0.5).astype(np.uint8)
+                    bio3 = io.BytesIO()
+                    Image.fromarray(fused).save(bio3, 'JPEG', quality=70)
                     _cam_dbg = hashlib.md5(raw.tobytes()).hexdigest()[:10]
                     valid = raw[raw > 0]
                     if valid.size:
@@ -83,6 +91,7 @@ def _cam_loop():
                     with _cam_lock:
                         _cam_color = bio.getvalue()
                         _cam_depth = bio2.getvalue()
+                        _cam_fused = bio3.getvalue()
                     _cam_id += 1
                     _cam_n += 1
                     now = time.time()
@@ -261,9 +270,9 @@ class H(BaseHTTPRequestHandler):
             self.end_headers()
             self.wfile.write(body)
             return
-        if path in ('/snap/color', '/snap/depth') and CAM_OK:
+        if path in ('/snap/color', '/snap/depth', '/snap/fused') and CAM_OK:
             with _cam_lock:
-                b = _cam_color if path.endswith('color') else _cam_depth
+                b = _cam_color if path.endswith('color') else (_cam_depth if path.endswith('depth') else _cam_fused)
             if not b:
                 self.send_response(404)
                 self.end_headers()
@@ -275,7 +284,7 @@ class H(BaseHTTPRequestHandler):
             self.end_headers()
             self.wfile.write(b)
             return
-        if path in ('/camera/color', '/camera/depth') and CAM_OK:
+        if path in ('/camera/color', '/camera/depth', '/camera/fused') and CAM_OK:
             self.send_response(200)
             self.send_header('Content-Type', 'multipart/x-mixed-replace; boundary=frame')
             self.send_header('Access-Control-Allow-Origin', '*')
@@ -285,7 +294,7 @@ class H(BaseHTTPRequestHandler):
                 while True:
                     with _cam_lock:
                         cid = _cam_id
-                        b = _cam_color if path.endswith('color') else _cam_depth
+                        b = _cam_color if path.endswith('color') else (_cam_depth if path.endswith('depth') else _cam_fused)
                     if b and cid != last:
                         last = cid
                         self.wfile.write(b'--frame\r\nContent-Type: image/jpeg\r\n\r\n' + b + b'\r\n')

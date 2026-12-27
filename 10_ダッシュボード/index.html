@@ -51,6 +51,7 @@
 <div id="cams">
   <div class="cam"><div class="t">カラー（D435）</div><img id="camcolor" src="/camera/color" width="320"></div>
   <div class="cam"><div class="t">深度（D435）</div><img id="camdepth" src="/camera/depth" width="320"><div class="u" id="dmx">–</div></div>
+  <div class="cam"><div class="t">合体（カラー＋深度）</div><img id="camfused" src="/camera/fused" width="320"></div>
 </div>
 <div id="diary">
   <h2>開発日記</h2>
@@ -65,6 +66,7 @@ function wireCam(id, path){
 }
 wireCam('camcolor', '/camera/color');
 wireCam('camdepth', '/camera/depth');
+wireCam('camfused', '/camera/fused');
 
 const cpuhist = [];
 function drawCpu(){
