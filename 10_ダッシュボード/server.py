@@ -54,12 +54,13 @@ def _cam_loop():
             cfg.enable_stream(rs.stream.color, 640, 480, rs.format.bgr8, 30)
             cfg.enable_stream(rs.stream.depth, 640, 480, rs.format.z16, 30)
             p.start(cfg)
+            align = rs.align(rs.stream.color)  # 深度をカラーに合わせる
             last_dbg = ''
             stuck_since = time.time()
             errs = 0
             while True:
                 try:
-                    fr = p.wait_for_frames(timeout_ms=1000)
+                    fr = align.process(p.wait_for_frames(timeout_ms=1000))
                     errs = 0
                     c = fr.get_color_frame()
                     d = fr.get_depth_frame()
