@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>STL ビューア</title>
+<style>
+  body{margin:0;background:#0f1720;color:#e8eef5;font-family:"Meiryo","Yu Gothic",sans-serif}
+  #info{padding:10px 14px;border-bottom:1px solid #2c3e50;font-size:13px}
+  #info a{color:#9fc5e8}
+  #wrap{width:100vw;height:calc(100vh - 42px)}
+</style>
+</head>
+<body>
+<div id="info">STL ビューア（ドラッグで回す・ホイールで拡大）／ <span id="nm">–</span> ／
+  <a id="dl" href="#" download>ダウンロード</a> ／
+  <input type="file" id="fi" accept=".stl"> PC のファイルを開く
+</div>
+<div id="wrap"></div>
+<script type="importmap">
+{"imports": {"three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+"three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"}}
+</script>
+<script type="module">
+import * as THREE from 'three';
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+import {STLLoader} from 'three/addons/loaders/STLLoader.js';
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x0f1720);
+const H = () => innerHeight - 42;
+const cam = new THREE.PerspectiveCamera(50, innerWidth / H(), 0.1, 20000);
+const ren = new THREE.WebGLRenderer({antialias: true});
+ren.setSize(innerWidth, H());
+document.getElementById('wrap').appendChild(ren.domElement);
+const ctrl = new OrbitControls(cam, ren.domElement);
+scene.add(new THREE.AmbientLight(0xffffff, 0.6));
+const d1 = new THREE.DirectionalLight(0xffffff, 0.9);
+d1.position.set(1, 2, 3);
+scene.add(d1);
+scene.add(new THREE.GridHelper(400, 40, 0x2c3e50, 0x16202b));
+
+let mesh = null;
+function show(buf, name){
+  if (mesh) scene.remove(mesh);
+  const g = new STLLoader().parse(buf);
+  g.computeVertexNormals();
+  mesh = new THREE.Mesh(g, new THREE.MeshStandardMaterial({color: 0x9fc5e8, metalness: 0.1, roughness: 0.8}));
+  scene.add(mesh);
+  g.computeBoundingBox();
+  const c = g.boundingBox.getCenter(new THREE.Vector3());
+  const s = g.boundingBox.getSize(new THREE.Vector3()).length();
+  ctrl.target.copy(c);
+  cam.position.set(c.x + s * 0.7, c.y + s * 0.5, c.z + s * 0.7);
+  cam.lookAt(c);
+  ctrl.update();
+  document.getElementById('nm').textContent = name || '–';
+}
+
+const q = new URLSearchParams(location.search);
+if (q.get('src')){
+  document.getElementById('dl').href = q.get('src');
+  fetch(q.get('src')).then(r => r.arrayBuffer()).then(b => show(b, q.get('src')));
+}
+document.getElementById('fi').onchange = e => {
+  const f = e.target.files[0];
+  if (f) f.arrayBuffer().then(b => show(b, f.name));
+};
+addEventListener('dragover', e => e.preventDefault());
+addEventListener('drop', e => {
+  e.preventDefault();
+  const f = e.dataTransfer.files[0];
+  if (f && /\.stl$/i.test(f.name)) f.arrayBuffer().then(b => show(b, f.name));
+});
+addEventListener('resize', () => {
+  cam.aspect = innerWidth / H();
+  cam.updateProjectionMatrix();
+  ren.setSize(innerWidth, H());
+});
+(function loop(){ requestAnimationFrame(loop); ctrl.update(); ren.render(scene, cam); })();
+</script>
+</body>
+</html>

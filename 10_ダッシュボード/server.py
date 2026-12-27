@@ -257,6 +257,15 @@ class H(BaseHTTPRequestHandler):
             except Exception:
                 pass
             return
+        if path == '/stl_viewer.html':
+            with open(os.path.join(BASE, 'stl_viewer.html'), 'rb') as f:
+                body = f.read()
+            self.send_response(200)
+            self.send_header('Content-Type', 'text/html; charset=utf-8')
+            self.send_header('Cache-Control', 'no-store')
+            self.end_headers()
+            self.wfile.write(body)
+            return
         if path.startswith('/files/'):
             name = os.path.basename(path[len('/files/'):])
             fp = os.path.join(REPO, '08_3Dデータ', name)
