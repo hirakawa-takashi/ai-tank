@@ -4,7 +4,7 @@
 シャーシは LewanSoul DPC-XGL2（2 段）、計算機は Raspberry Pi 4（下の箱）と Arduino Uno R4 WiFi、
 1 階に Intel RealSense D435、2 階（蓋の上）に LiDAR と GPS を載せます。
 
-**バージョン: 1.0 に統一（2026-12-27）。** 以後は semver（機能→マイナー、修正→パッチ）。
+**バージョン: 日記（コミット）1 件ごとに 0.01 ずつ上げる（現在は 1.05）。**
 変更の履歴は CHANGELOG.md と git の記録、公開先は GitHub https://github.com/hirakawa-takashi/ai-tank を参照。
 
 ## いちばん新しい資料
@@ -48,8 +48,8 @@
 
 ## バージョン管理
 
-- 全体を 1 つのバージョン（現在 1.0）で統一。
-- 改版のたびに CHANGELOG.md に書き、1 コミットにして push する。
+- 日記（コミット）1 件ごとに 0.01 ずつ上げる（現在 1.05）。
+- 変更のあとは自動でコミットして push。CHANGELOG.md の先頭に新しい節を書く。
 - 詳細な約束は AGENTS.md・PROJECT_RULES.md。
 
 ## 更新記録
