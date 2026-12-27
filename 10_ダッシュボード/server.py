@@ -48,14 +48,16 @@ def _cam_loop():
                     pass
             p = rs.pipeline()
             cfg = rs.config()
-            cfg.enable_stream(rs.stream.color, 640, 480, rs.format.bgr8, 30)
-            cfg.enable_stream(rs.stream.depth, 640, 480, rs.format.z16, 30)
+            cfg.enable_stream(rs.stream.color, 640, 480, rs.format.bgr8, 15)
+            cfg.enable_stream(rs.stream.depth, 640, 480, rs.format.z16, 15)
             p.start(cfg)
             last_dbg = ''
             stuck_since = time.time()
+            errs = 0
             while True:
                 try:
                     fr = p.wait_for_frames(timeout_ms=1000)
+                    errs = 0
                     c = fr.get_color_frame()
                     d = fr.get_depth_frame()
                     if not c or not d:
@@ -85,6 +87,9 @@ def _cam_loop():
                         _cam_n = 0
                         _cam_t = now
                 except Exception:
+                    errs += 1
+                    if errs >= 10:
+                        break  # 抜差しなどで死んだパイプライン → 作り直す
                     time.sleep(0.5)
         except Exception:
             time.sleep(2)
