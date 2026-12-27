@@ -78,8 +78,8 @@ function updMap(g){
   if (!g || g.fix <= 0 || typeof L === 'undefined') return;
   if (!map){
     map = L.map('map').setView([g.lat, g.lon], 19);
-    L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
-      {maxZoom: 21, attribution: '© Esri, Maxar, Earthstar Geographics'}).addTo(map);
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+      {maxZoom: 19, attribution: '© OpenStreetMap'}).addTo(map);
     marker = L.marker([g.lat, g.lon]).addTo(map);
   } else {
     marker.setLatLng([g.lat, g.lon]);
