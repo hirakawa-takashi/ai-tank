@@ -23,8 +23,14 @@
   .cam{background:#16202b;border:1px solid #2c3e50;border-radius:10px;padding:10px}
   .cam .t{color:#8fa3b8;font-size:12px;margin-bottom:6px}
   .cam img{border-radius:6px;display:block}
-  #diary{padding:4px 16px 20px}
-  #diary h2{font-size:14px;color:#9fc5e8;margin:10px 0 6px}
+  header{display:flex;justify-content:space-between;align-items:center}
+  #diarybtn{background:#16202b;border:1px solid #2c3e50;color:#9fc5e8;border-radius:6px;padding:6px 14px;font-size:13px;cursor:pointer}
+  .modal{position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:20px}
+  .modal.hidden{display:none}
+  .panel{background:#0f1720;border:1px solid #2c3e50;border-radius:10px;max-width:860px;width:100%;max-height:86vh;overflow:auto;padding:14px 18px}
+  .panel .head{display:flex;justify-content:space-between;align-items:center}
+  .panel .head h2{font-size:15px;color:#9fc5e8;margin:0}
+  #diaryclose{background:none;border:none;color:#8fa3b8;font-size:20px;cursor:pointer}
   #diarytabs{margin:8px 0}
   #diarytabs button{background:#16202b;border:1px solid #2c3e50;color:#8fa3b8;border-radius:6px;padding:4px 10px;margin:0 4px 4px 0;font-size:12px;cursor:pointer}
   #diarytabs button.active{color:#9fc5e8;border-color:#4a9eda}
@@ -43,8 +49,8 @@
 </head>
 <body>
 <header>
-  <h1>AI-タンク　ダッシュボード</h1>
-  <div class="sub" id="sub">読み込み中…</div>
+  <div><h1>AI-タンク　ダッシュボード</h1><div class="sub" id="sub">読み込み中…</div></div>
+  <button id="diarybtn">開発日記</button>
 </header>
 <div class="grid">
   <div class="card"><div class="t">ホスト名</div><div class="v" id="host">–</div><div class="u" id="ip">–</div></div>
@@ -77,10 +83,12 @@
     </div>
   </div>
 </div>
-<div id="diary">
-  <h2>開発日記</h2>
-  <div id="diarytabs"></div>
-  <div id="diarybody">読み込み中…</div>
+<div id="diary" class="modal hidden">
+  <div class="panel" role="dialog" aria-modal="true" aria-labelledby="diarytitle">
+    <div class="head"><h2 id="diarytitle">AI-タンク 開発日記</h2><button id="diaryclose" aria-label="閉じる">×</button></div>
+    <div id="diarytabs"></div>
+    <div id="diarybody">読み込み中…</div>
+  </div>
 </div>
 <script>
 function wireCam(id, path){
@@ -214,9 +222,19 @@ document.querySelectorAll('#diarytabs button').forEach(b => b.addEventListener('
   loadDiary(true);
 }));
 document.getElementById('diarybody').addEventListener('click', ev => { if (ev.target.id === 'diarymore') loadDiary(false); });
+function openDiary(){
+  document.getElementById('diary').classList.remove('hidden');
+  loadDiary(true);
+}
+function closeDiary(){
+  document.getElementById('diary').classList.add('hidden');
+}
+document.getElementById('diarybtn').addEventListener('click', openDiary);
+document.getElementById('diaryclose').addEventListener('click', closeDiary);
+document.getElementById('diary').addEventListener('click', ev => { if (ev.target.id === 'diary') closeDiary(); });
+document.addEventListener('keydown', ev => { if (ev.key === 'Escape') closeDiary(); });
 tick();
 setInterval(tick, 500);
-loadDiary(true);
 </script>
 </body>
 </html>
