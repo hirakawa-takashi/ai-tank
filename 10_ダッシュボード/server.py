@@ -154,10 +154,11 @@ def _gps_loop():
                 sats = int(p[7]) if p[7].isdigit() else 0
                 lat = _nmea_to_deg(p[2], p[3])
                 lon = _nmea_to_deg(p[4], p[5])
+                hdop = float(p[8]) if len(p) > 8 and p[8] else 0.0
             except ValueError:
                 continue
             with _gps_lock:
-                _gps = {'fix': fix, 'sats': sats, 'lat': lat, 'lon': lon}
+                _gps = {'fix': fix, 'sats': sats, 'lat': lat, 'lon': lon, 'hdop': hdop}
     except Exception:
         time.sleep(5)
 

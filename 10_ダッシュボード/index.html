@@ -161,7 +161,7 @@ async function tick(){
     const g = s.gps;
     document.getElementById('gps').textContent = g ? (g.fix > 0 ? '測位あり' : '測位待ち') : '–';
     document.getElementById('gpsu').textContent = g
-      ? (g.fix > 0 ? g.lat.toFixed(5) + ', ' + g.lon.toFixed(5) : '衛星 ' + g.sats + ' 個')
+      ? (g.fix > 0 ? g.lat.toFixed(5) + ', ' + g.lon.toFixed(5) + (g.hdop ? '（HDOP ' + g.hdop.toFixed(1) + '）' : '') : '衛星 ' + g.sats + ' 個')
       : 'ttyACM0 未接続';
     updMap(g);
   }catch(e){
