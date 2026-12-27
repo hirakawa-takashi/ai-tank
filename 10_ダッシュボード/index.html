@@ -25,13 +25,20 @@
   .cam img{border-radius:6px;display:block}
   #diary{padding:4px 16px 20px}
   #diary h2{font-size:14px;color:#9fc5e8;margin:10px 0 6px}
-  .day{margin:10px 0}
-  .day .d{color:#8fa3b8;font-size:12px;margin-bottom:4px}
-  .ent{background:#16202b;border:1px solid #2c3e50;border-radius:8px;padding:8px 12px;margin:4px 0;font-size:13px}
-  .ent .tm{color:#8fa3b8;margin-right:8px}
-  .ent a{color:#4a9eda;text-decoration:none}
-  .tag{display:inline-block;background:#223140;border-radius:4px;padding:1px 6px;margin-left:6px;font-size:11px;color:#9fc5e8}
-  .chg{color:#8fa3b8;font-size:12px;margin-top:2px}
+  #diarytabs{margin:8px 0}
+  #diarytabs button{background:#16202b;border:1px solid #2c3e50;color:#8fa3b8;border-radius:6px;padding:4px 10px;margin:0 4px 4px 0;font-size:12px;cursor:pointer}
+  #diarytabs button.active{color:#9fc5e8;border-color:#4a9eda}
+  .diaryday{margin:10px 0}
+  .diaryday h3{font-size:13px;color:#e8eef5;margin:6px 0}
+  .diaryentry{background:#16202b;border:1px solid #2c3e50;border-radius:8px;padding:8px 12px;margin:6px 0;font-size:13px}
+  .diaryentry .meta{font-size:12px;color:#8fa3b8;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+  .diaryentry .ttl{font-weight:700;margin:4px 0}
+  .diaryentry .ttl a{color:inherit}
+  .diaryentry ul{margin:4px 0 4px 20px;font-size:13px}
+  .diaryentry .prints{font-size:12px;color:#f0c674}
+  .diaryentry a{color:#4a9eda;text-decoration:none}
+  .tag{display:inline-block;background:#223140;border-radius:4px;padding:1px 6px;font-size:11px;color:#9fc5e8}
+  #diarymore{background:#16202b;border:1px solid #2c3e50;color:#9fc5e8;border-radius:6px;padding:6px 12px;font-size:12px;cursor:pointer}
 </style>
 </head>
 <body>
@@ -72,6 +79,7 @@
 </div>
 <div id="diary">
   <h2>開発日記</h2>
+  <div id="diarytabs"></div>
   <div id="diarybody">読み込み中…</div>
 </div>
 <script>
@@ -153,34 +161,62 @@ async function tick(){
 function esc(s){
   return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
 }
-async function tickDiary(){
-  const box = document.getElementById('diarybody');
-  try{
-    const r = await fetch('/api/devlog?days=7');
-    const d = await r.json();
-    if(!d.available){ box.textContent = d.reason || '開発日記はまだありません。'; return; }
-    if(!d.days.length){ box.textContent = '記録はまだありません。'; return; }
-    let html = '';
-    for(const day of d.days){
-      html += '<div class="day"><div class="d">' + esc(day.date) + '</div>';
-      for(const e of day.entries){
-        html += '<div class="ent"><span class="tm">' + esc(e.time) + '</span>';
-        html += e.url ? '<a href="' + esc(e.url) + '" target="_blank">' + esc(e.title) + '</a>' : esc(e.title);
-        for(const t of (e.tags||[])) html += '<span class="tag">' + esc(t) + '</span>';
-        if(e.changes && e.changes.length) html += '<div class="chg">' + e.changes.map(esc).join(' / ') + '</div>';
-        html += '</div>';
-      }
-      html += '</div>';
-    }
-    box.innerHTML = html;
-  }catch(e){
-    box.textContent = '開発日記を読めません（' + e + '）';
-  }
+const DIARY_TAGS = ['すべて', '3D プリント', '配線', 'ダッシュボード', 'ソフト', 'ドキュメント'];
+const DIARY_DAYS = 7;
+let diaryData = null;
+let diaryTag = 'すべて';
+function diaryText(s){ return esc(s).replace(/`([^`]+)`/g, '<code>$1</code>'); }
+function diaryEntryHtml(e){
+  const ref = e.kind === 'pr' ? '#' + e.number : e.sha;
+  const link = e.url ? '<a href="' + esc(e.url) + '" target="_blank" rel="noopener">' + esc(ref) + '</a>' : esc(ref);
+  const changes = e.changes.length > 3 ?
+    '<details><summary>' + e.changes.length + ' 件の変更</summary><ul>' + e.changes.map(c => '<li>' + diaryText(c) + '</li>').join('') + '</ul></details>' :
+    (e.changes.length ? '<ul>' + e.changes.map(c => '<li>' + diaryText(c) + '</li>').join('') + '</ul>' : '');
+  return '<div class="diaryentry"><div class="meta"><span>' + esc(e.time) + '</span>' + link +
+    e.tags.map(t => '<span class="tag">' + esc(t) + '</span>').join('') + '<span>ファイル ' + e.files + ' 個</span></div>' +
+    '<div class="ttl">' + diaryText(e.title) + '</div>' + changes +
+    (e.prints.length ? '<div class="prints">印刷し直す部品: ' + e.prints.map(esc).join('、') + '</div>' : '') + '</div>';
 }
+function renderDiary(){
+  document.querySelectorAll('#diarytabs button').forEach(b => b.classList.toggle('active', b.dataset.tag === diaryTag));
+  const body = document.getElementById('diarybody');
+  if (!diaryData.available){
+    body.innerHTML = '<span class="tag">' + esc(diaryData.reason || '開発日記を作れません') + '</span>';
+    return;
+  }
+  const days = diaryData.days.map(d => ({date: d.date,
+    entries: d.entries.filter(e => diaryTag === 'すべて' || e.tags.includes(diaryTag))})).filter(d => d.entries.length);
+  const shown = days.reduce((n, d) => n + d.entries.length, 0);
+  const total = diaryData.total_entries != null ? diaryData.total_entries : shown;
+  body.innerHTML = '<p class="u">main に入った変更と CHANGELOG に追加した行から、自動で作っています。' +
+    '全 ' + total + ' 件のうち、新しい ' + shown + ' 件を表示しています。</p>' +
+    (days.length ? days.map(d => '<div class="diaryday"><h3>' + esc(d.date) + '（' + d.entries.length + ' 件）</h3>' +
+      d.entries.map(diaryEntryHtml).join('') + '</div>').join('') : '<p>該当する変更はありません。</p>') +
+    (diaryData.more ? '<p><button id="diarymore">もっと見る（前の ' + DIARY_DAYS + ' 日）</button></p>' : '');
+}
+function loadDiary(reset){
+  const body = document.getElementById('diarybody');
+  const q = new URLSearchParams({days: DIARY_DAYS, tag: diaryTag === 'すべて' ? '' : diaryTag,
+                                 before: reset || !diaryData ? '' : (diaryData.next_before || '')});
+  if (reset) body.innerHTML = '読み込み中…';
+  else document.getElementById('diarymore').disabled = true;
+  const tag = diaryTag;
+  fetch('/api/devlog?' + q).then(r => r.json()).then(d => {
+    if (tag !== diaryTag) return;
+    if (!reset && diaryData && d.available) d.days = diaryData.days.concat(d.days);
+    diaryData = d;
+    renderDiary();
+  }).catch(() => { body.innerHTML = '<span class="tag">開発日記の取得に失敗しました</span>'; });
+}
+document.getElementById('diarytabs').innerHTML = DIARY_TAGS.map(t => '<button data-tag="' + t + '">' + t + '</button>').join('');
+document.querySelectorAll('#diarytabs button').forEach(b => b.addEventListener('click', () => {
+  diaryTag = b.dataset.tag;
+  loadDiary(true);
+}));
+document.getElementById('diarybody').addEventListener('click', ev => { if (ev.target.id === 'diarymore') loadDiary(false); });
 tick();
 setInterval(tick, 500);
-tickDiary();
-setInterval(tickDiary, 60000);
+loadDiary(true);
 </script>
 </body>
 </html>

@@ -17,7 +17,7 @@ GITHUB_RE = re.compile(r'github\.com[/:]([^/\s]+)/([^/\s]+?)(?:\.git)?/?$')
 TRAILER_RE = re.compile(r'^[\w-]+-by:', re.IGNORECASE)
 WIRING_FILES = ('HARDWARE_BOM.md',)
 
-SCHEMA = '1'   # _entry の中身を変えたら上げる（DB を作り直す）
+SCHEMA = '2'   # _entry の中身を変えたら上げる（DB を作り直す）
 LOG_FORMAT = '%H%x1f%P%x1f%cI%x1f%s%x1f%b%x1e'
 
 _cache = {}
@@ -25,8 +25,9 @@ _lock = threading.Lock()
 
 
 def _git(repo, *args):
-    return subprocess.run(['git', '-C', repo, *args], capture_output=True, text=True,
-                          timeout=10, check=True).stdout
+    # core.quotepath=off: 日本語のフォルダ名をそのままの文字で受け取る（分類用）。
+    return subprocess.run(['git', '-C', repo, '-c', 'core.quotepath=off', *args],
+                          capture_output=True, text=True, timeout=10, check=True).stdout
 
 
 def find_repo(start):
