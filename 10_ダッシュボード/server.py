@@ -165,6 +165,7 @@ def _gps_loop():
 threading.Thread(target=_gps_loop, daemon=True).start()
 
 BASE = os.path.dirname(os.path.abspath(__file__))
+REPO = os.path.join(os.path.dirname(BASE), 'repo')  # ~/AI-tank/repo（30 秒ごとに pull される）
 PORT = 8080
 REPO = os.path.expanduser('~/AI-tank/repo')
 DB = os.path.join(BASE, 'dev_diary.db')
@@ -304,6 +305,22 @@ class H(BaseHTTPRequestHandler):
                         time.sleep(0.005)
             except Exception:
                 pass
+            return
+        if path.startswith('/files/'):
+            name = os.path.basename(path[len('/files/'):])
+            fp = os.path.join(REPO, '08_3Dデータ', name)
+            if os.path.isfile(fp):
+                with open(fp, 'rb') as f:
+                    body = f.read()
+                self.send_response(200)
+                self.send_header('Content-Type', 'application/octet-stream')
+                self.send_header('Content-Disposition', 'attachment; filename="%s"' % name)
+                self.send_header('Cache-Control', 'no-store')
+                self.end_headers()
+                self.wfile.write(body)
+            else:
+                self.send_response(404)
+                self.end_headers()
             return
         try:
             with open(os.path.join(BASE, 'index.html'), 'rb') as f:
