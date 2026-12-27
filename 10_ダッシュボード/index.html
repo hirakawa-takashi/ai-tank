@@ -17,6 +17,10 @@
   .bar{height:8px;background:#223140;border-radius:4px;margin-top:8px;overflow:hidden}
   .bar i{display:block;height:100%;background:#4a9eda}
   .warn i{background:#e0a63f}
+  #cams{display:flex;gap:12px;padding:0 16px;flex-wrap:wrap}
+  .cam{background:#16202b;border:1px solid #2c3e50;border-radius:10px;padding:10px}
+  .cam .t{color:#8fa3b8;font-size:12px;margin-bottom:6px}
+  .cam img{border-radius:6px;display:block}
   #diary{padding:4px 16px 20px}
   #diary h2{font-size:14px;color:#9fc5e8;margin:10px 0 6px}
   .day{margin:10px 0}
@@ -40,6 +44,10 @@
   <div class="card"><div class="t">メモリ</div><div class="v"><span id="mem">–</span> <span class="u">MB</span></div><div class="bar" id="memb"><i style="width:0%"></i></div></div>
   <div class="card"><div class="t">ディスク（/）</div><div class="v"><span id="disk">–</span> <span class="u">GB</span></div><div class="bar" id="diskb"><i style="width:0%"></i></div></div>
   <div class="card"><div class="t">稼働時間</div><div class="v" id="up">–</div><div class="u" id="now">–</div></div>
+</div>
+<div id="cams">
+  <div class="cam"><div class="t">カラー（D435）</div><img src="/camera/color" width="320"></div>
+  <div class="cam"><div class="t">深度（D435）</div><img src="/camera/depth" width="320"></div>
 </div>
 <div id="diary">
   <h2>開発日記</h2>

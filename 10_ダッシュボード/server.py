@@ -6,6 +6,59 @@ from urllib.parse import urlparse, parse_qs
 
 import dev_diary
 
+try:
+    import io
+    import numpy as np
+    import pyrealsense2 as rs
+    from PIL import Image
+    CAM_OK = True
+except Exception:
+    CAM_OK = False
+
+_cam_lock = threading.Lock()
+_cam_color = None
+_cam_depth = None
+
+
+def _depth_gray(depth_arr):
+    """深度 mm を白黒（近いほど明るい）に変える。無効画素は黒。"""
+    d = depth_arr.astype(np.float32)
+    valid = d > 0
+    t = np.clip((d - 300.0) / (2000.0 - 300.0), 0, 1)
+    gray = ((1 - t) * 255).astype(np.uint8)
+    img = np.zeros(d.shape, np.uint8)
+    img[valid] = gray[valid]
+    return img
+
+
+def _cam_loop():
+    global _cam_color, _cam_depth
+    try:
+        p = rs.pipeline()
+        cfg = rs.config()
+        cfg.enable_stream(rs.stream.color, 640, 480, rs.format.bgr8, 30)
+        cfg.enable_stream(rs.stream.depth, 640, 480, rs.format.z16, 30)
+        p.start(cfg)
+        while True:
+            fr = p.wait_for_frames(timeout_ms=1000)
+            c = fr.get_color_frame()
+            d = fr.get_depth_frame()
+            if not c or not d:
+                continue
+            bio = io.BytesIO()
+            Image.fromarray(np.asanyarray(c.get_data())[:, :, ::-1]).save(bio, 'JPEG', quality=70)
+            bio2 = io.BytesIO()
+            Image.fromarray(_depth_gray(np.asanyarray(d.get_data()))).save(bio2, 'JPEG', quality=70)
+            with _cam_lock:
+                _cam_color = bio.getvalue()
+                _cam_depth = bio2.getvalue()
+    except Exception:
+        time.sleep(2)
+
+
+if CAM_OK:
+    threading.Thread(target=_cam_loop, daemon=True).start()
+
 BASE = os.path.dirname(os.path.abspath(__file__))
 PORT = 8080
 REPO = os.path.expanduser('~/AI-tank/repo')
@@ -82,6 +135,22 @@ class H(BaseHTTPRequestHandler):
             self.send_header('Access-Control-Allow-Origin', '*')
             self.end_headers()
             self.wfile.write(body)
+            return
+        if path in ('/camera/color', '/camera/depth') and CAM_OK:
+            self.send_response(200)
+            self.send_header('Content-Type', 'multipart/x-mixed-replace; boundary=frame')
+            self.send_header('Access-Control-Allow-Origin', '*')
+            self.end_headers()
+            try:
+                while True:
+                    with _cam_lock:
+                        b = _cam_color if path.endswith('color') else _cam_depth
+                    if b:
+                        self.wfile.write(b'--frame\r\nContent-Type: image/jpeg\r\n\r\n' + b + b'\r\n')
+                    self.wfile.flush()
+                    time.sleep(0.2)
+            except Exception:
+                pass
             return
         try:
             with open(os.path.join(BASE, 'index.html'), 'rb') as f:
