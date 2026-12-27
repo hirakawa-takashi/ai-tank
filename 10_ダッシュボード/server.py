@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # AI-タンク 簡易ダッシュボード（標準ライブラリのみ・ポート 8080）
-import json, os, shutil, socket, subprocess, threading, time
+import hashlib, json, os, shutil, socket, subprocess, threading, time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlparse, parse_qs
 
@@ -22,6 +22,8 @@ _cam_fps = 0.0
 _cam_n = 0
 _cam_t = 0.0
 _cam_id = 0
+_cam_dbg = ''
+_col_dbg = ''
 
 
 def _depth_gray(depth_arr):
@@ -36,14 +38,24 @@ def _depth_gray(depth_arr):
 
 
 def _cam_loop():
-    global _cam_color, _cam_depth, _cam_fps, _cam_n, _cam_t, _cam_id
+    global _cam_color, _cam_depth, _cam_fps, _cam_n, _cam_t, _cam_id, _cam_dbg, _col_dbg
+    p = None
     while True:
         try:
+            if p is not None:
+                try:
+                    p.stop()
+                except Exception:
+                    pass
             p = rs.pipeline()
             cfg = rs.config()
             cfg.enable_stream(rs.stream.color, 640, 480, rs.format.bgr8, 30)
             cfg.enable_stream(rs.stream.depth, 640, 480, rs.format.z16, 30)
             p.start(cfg)
+            last_dbg = ''
+            last_col = ''
+            col_moved = False
+            stuck_since = time.time()
             while True:
                 try:
                     fr = p.wait_for_frames(timeout_ms=1000)
@@ -51,10 +63,23 @@ def _cam_loop():
                     d = fr.get_depth_frame()
                     if not c or not d:
                         continue
+                    craw = np.asanyarray(c.get_data())
                     bio = io.BytesIO()
-                    Image.fromarray(np.asanyarray(c.get_data())[:, :, ::-1]).save(bio, 'JPEG', quality=70)
+                    Image.fromarray(craw[:, :, ::-1]).save(bio, 'JPEG', quality=70)
+                    raw = np.asanyarray(d.get_data())
+                    _col_dbg = hashlib.md5(craw.tobytes()).hexdigest()[:10]
+                    if _col_dbg != last_col:
+                        last_col = _col_dbg
+                        col_moved = True
                     bio2 = io.BytesIO()
-                    Image.fromarray(_depth_gray(np.asanyarray(d.get_data()))).save(bio2, 'JPEG', quality=70)
+                    Image.fromarray(_depth_gray(raw)).save(bio2, 'JPEG', quality=70)
+                    _cam_dbg = hashlib.md5(raw.tobytes()).hexdigest()[:10]
+                    if _cam_dbg == last_dbg:
+                        if col_moved and time.time() - stuck_since > 5:
+                            break  # カラーは動いているのに深度だけ凍結 → パイプラインを作り直す
+                    else:
+                        last_dbg = _cam_dbg
+                        stuck_since = time.time()
                     with _cam_lock:
                         _cam_color = bio.getvalue()
                         _cam_depth = bio2.getvalue()
@@ -198,6 +223,7 @@ def status():
         out['ip'] = socket.gethostbyname(socket.gethostname())
     out['hostname'] = socket.gethostname()
     out['time'] = time.strftime('%Y-%m-%d %H:%M:%S')
+    out['cam_dbg'] = _cam_dbg
     out['cpu_pct'] = cpu_pct()
     out['cam_fps'] = round(_cam_fps, 1)
     with _gps_lock:
@@ -229,6 +255,20 @@ class H(BaseHTTPRequestHandler):
             self.send_header('Access-Control-Allow-Origin', '*')
             self.end_headers()
             self.wfile.write(body)
+            return
+        if path in ('/snap/color', '/snap/depth') and CAM_OK:
+            with _cam_lock:
+                b = _cam_color if path.endswith('color') else _cam_depth
+            if not b:
+                self.send_response(404)
+                self.end_headers()
+                return
+            self.send_response(200)
+            self.send_header('Content-Type', 'image/jpeg')
+            self.send_header('Cache-Control', 'no-store')
+            self.send_header('Access-Control-Allow-Origin', '*')
+            self.end_headers()
+            self.wfile.write(b)
             return
         if path in ('/camera/color', '/camera/depth') and CAM_OK:
             self.send_response(200)

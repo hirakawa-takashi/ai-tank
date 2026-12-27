@@ -49,22 +49,19 @@
 </div>
 <div id="camhead">カメラ <span id="camfps" class="u">– FPS</span></div>
 <div id="cams">
-  <div class="cam"><div class="t">カラー（D435）</div><img id="camcolor" src="/camera/color" width="320"></div>
-  <div class="cam"><div class="t">深度（D435）</div><img id="camdepth" src="/camera/depth" width="320"></div>
+  <div class="cam"><div class="t">カラー（D435）</div><img id="camcolor" src="/snap/color" width="320"></div>
+  <div class="cam"><div class="t">深度（D435）</div><img id="camdepth" src="/snap/depth" width="320"></div>
 </div>
 <div id="diary">
   <h2>開発日記</h2>
   <div id="diarybody">読み込み中…</div>
 </div>
 <script>
-function wireCam(id, path){
-  const el = document.getElementById(id);
-  el.onerror = () => setTimeout(() => {
-    el.src = path + '?t=' + Date.now();
-  }, 2000);
+function tickCams(){
+  document.getElementById('camcolor').src = '/snap/color?t=' + Date.now();
+  document.getElementById('camdepth').src = '/snap/depth?t=' + Date.now();
 }
-wireCam('camcolor', '/camera/color');
-wireCam('camdepth', '/camera/depth');
+setInterval(tickCams, 500);
 
 const cpuhist = [];
 function drawCpu(){
