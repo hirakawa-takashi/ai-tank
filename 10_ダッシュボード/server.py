@@ -125,6 +125,11 @@ DB = os.path.join(BASE, 'dev_diary.db')
 _last_pull = [0.0]
 _pull_lock = threading.Lock()
 
+# PC 側の常駐プログラム（open_agent）が受け取る「開く依頼」のキュー。
+_openq = []
+_openq_id = [0]
+_openq_lock = threading.Lock()
+
 _prev_cpu = None
 
 
@@ -222,6 +227,40 @@ class H(BaseHTTPRequestHandler):
             self.send_header('Access-Control-Allow-Origin', '*')
             self.end_headers()
             self.wfile.write(body)
+            return
+        if path.startswith('/open/'):
+            kind, _, name = path[len('/open/'):].rpartition('/')
+            if kind in ('stl', 'sc') and name:
+                with _openq_lock:
+                    _openq_id[0] += 1
+                    _openq.append({'id': _openq_id[0], 'kind': kind, 'name': name})
+                body = ('<!doctype html><meta charset="utf-8"><p style="font-family:sans-serif">'
+                        'PC へ送りました。ダッシュボードに戻ってください。</p>').encode('utf-8')
+                self.send_response(200)
+                self.send_header('Content-Type', 'text/html; charset=utf-8')
+                self.send_header('Cache-Control', 'no-store')
+                self.end_headers()
+                self.wfile.write(body)
+            else:
+                self.send_response(404)
+                self.end_headers()
+            return
+        if path == '/api/openqueue':
+            with _openq_lock:
+                body = json.dumps(list(_openq), ensure_ascii=False).encode('utf-8')
+            self.send_response(200)
+            self.send_header('Content-Type', 'application/json; charset=utf-8')
+            self.send_header('Access-Control-Allow-Origin', '*')
+            self.end_headers()
+            self.wfile.write(body)
+            return
+        if path.startswith('/api/openqueue/ack/'):
+            qid = path.rsplit('/', 1)[-1]
+            with _openq_lock:
+                _openq[:] = [q for q in _openq if str(q['id']) != qid]
+            self.send_response(200)
+            self.send_header('Access-Control-Allow-Origin', '*')
+            self.end_headers()
             return
         if path in ('/snap/color', '/snap/depth', '/snap/fused') and CAM_OK:
             with _cam_lock:
