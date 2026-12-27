@@ -23,7 +23,6 @@ _cam_n = 0
 _cam_t = 0.0
 _cam_id = 0
 _cam_dbg = ''
-_col_dbg = ''
 
 
 def _depth_gray(depth_arr):
@@ -38,7 +37,7 @@ def _depth_gray(depth_arr):
 
 
 def _cam_loop():
-    global _cam_color, _cam_depth, _cam_fps, _cam_n, _cam_t, _cam_id, _cam_dbg, _col_dbg
+    global _cam_color, _cam_depth, _cam_fps, _cam_n, _cam_t, _cam_id, _cam_dbg
     p = None
     while True:
         try:
@@ -53,8 +52,6 @@ def _cam_loop():
             cfg.enable_stream(rs.stream.depth, 640, 480, rs.format.z16, 30)
             p.start(cfg)
             last_dbg = ''
-            last_col = ''
-            col_moved = False
             stuck_since = time.time()
             while True:
                 try:
@@ -63,20 +60,15 @@ def _cam_loop():
                     d = fr.get_depth_frame()
                     if not c or not d:
                         continue
-                    craw = np.asanyarray(c.get_data())
                     bio = io.BytesIO()
-                    Image.fromarray(craw[:, :, ::-1]).save(bio, 'JPEG', quality=70)
+                    Image.fromarray(np.asanyarray(c.get_data())[:, :, ::-1]).save(bio, 'JPEG', quality=70)
                     raw = np.asanyarray(d.get_data())
-                    _col_dbg = hashlib.md5(craw.tobytes()).hexdigest()[:10]
-                    if _col_dbg != last_col:
-                        last_col = _col_dbg
-                        col_moved = True
                     bio2 = io.BytesIO()
                     Image.fromarray(_depth_gray(raw)).save(bio2, 'JPEG', quality=70)
                     _cam_dbg = hashlib.md5(raw.tobytes()).hexdigest()[:10]
                     if _cam_dbg == last_dbg:
-                        if col_moved and time.time() - stuck_since > 5:
-                            break  # カラーは動いているのに深度だけ凍結 → パイプラインを作り直す
+                        if time.time() - stuck_since > 5:
+                            break  # 深度が 5 秒間ほぼ不変 → 凍結とみなしパイプラインを作り直す
                     else:
                         last_dbg = _cam_dbg
                         stuck_since = time.time()
