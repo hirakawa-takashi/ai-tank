@@ -41,7 +41,7 @@
 <div class="grid">
   <div class="card"><div class="t">ホスト名</div><div class="v" id="host">–</div><div class="u" id="ip">–</div></div>
   <div class="card"><div class="t">CPU 温度</div><div class="v"><span id="temp">–</span> <span class="u">°C</span></div><div class="bar" id="tempbar"><i style="width:0%"></i></div></div>
-  <div class="card"><div class="t">CPU ロード（1/5/15 分）</div><div class="v" id="load">–</div><div class="u">コア数 4 想定</div></div>
+  <div class="card"><div class="t">CPU 負荷率</div><div class="v"><span id="cpupct">–</span> <span class="u">%</span></div><canvas id="cpugraph" width="192" height="56" style="margin-top:6px;display:block"></canvas><div class="u">4 コア合計</div></div>
   <div class="card"><div class="t">メモリ</div><div class="v"><span id="mem">–</span> <span class="u">MB</span></div><div class="bar" id="memb"><i style="width:0%"></i></div></div>
   <div class="card"><div class="t">ディスク（/）</div><div class="v"><span id="disk">–</span> <span class="u">GB</span></div><div class="bar" id="diskb"><i style="width:0%"></i></div></div>
   <div class="card"><div class="t">稼働時間</div><div class="v" id="up">–</div><div class="u" id="now">–</div></div>
@@ -57,6 +57,25 @@
   <div id="diarybody">読み込み中…</div>
 </div>
 <script>
+const cpuhist = [];
+function drawCpu(){
+  const c = document.getElementById('cpugraph');
+  const g = c.getContext('2d');
+  g.clearRect(0, 0, c.width, c.height);
+  g.strokeStyle = '#223140';
+  g.beginPath(); g.moveTo(0, c.height / 2); g.lineTo(c.width, c.height / 2); g.stroke();
+  if (cpuhist.length < 2) return;
+  g.strokeStyle = '#4a9eda';
+  g.lineWidth = 1.5;
+  g.beginPath();
+  const n = cpuhist.length;
+  for (let i = 0; i < n; i++){
+    const x = c.width - (n - 1 - i) * (c.width / 59);
+    const y = c.height - 2 - (Math.min(100, cpuhist[i]) / 100) * (c.height - 4);
+    if (i === 0) g.moveTo(x, y); else g.lineTo(x, y);
+  }
+  g.stroke();
+}
 function fmtUp(s){
   const d = Math.floor(s/86400), h = Math.floor(s%86400/3600), m = Math.floor(s%3600/60);
   return (d ? d + ' 日 ' : '') + h + ' 時間 ' + m + ' 分';
@@ -73,7 +92,12 @@ async function tick(){
     const tb = document.getElementById('tempbar');
     tb.firstElementChild.style.width = tp + '%';
     tb.className = 'bar' + (tp > 70 ? ' warn' : '');
-    document.getElementById('load').textContent = s.cpu_load.join(' / ');
+    if (s.cpu_pct != null){
+      cpuhist.push(s.cpu_pct);
+      if (cpuhist.length > 60) cpuhist.shift();
+      document.getElementById('cpupct').textContent = s.cpu_pct;
+      drawCpu();
+    }
     document.getElementById('mem').textContent = s.mem_used_mb + ' / ' + s.mem_total_mb;
     const mp = Math.round(100 * s.mem_used_mb / s.mem_total_mb);
     const mb = document.getElementById('memb');

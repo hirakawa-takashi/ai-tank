@@ -130,6 +130,29 @@ DB = os.path.join(BASE, 'dev_diary.db')
 _last_pull = [0.0]
 _pull_lock = threading.Lock()
 
+_prev_cpu = None
+
+
+def cpu_pct():
+    """4 コアをまとめた CPU 使用率（%）。/proc/stat の差分から。"""
+    global _prev_cpu
+    try:
+        with open('/proc/stat') as f:
+            vals = [int(x) for x in f.readline().split()[1:]]
+        idle = vals[3] + (vals[4] if len(vals) > 4 else 0)
+        total = sum(vals)
+        if _prev_cpu is None:
+            _prev_cpu = (total, idle)
+            return None
+        dt = total - _prev_cpu[0]
+        di = idle - _prev_cpu[1]
+        _prev_cpu = (total, idle)
+        if dt <= 0:
+            return None
+        return round((1 - di / dt) * 100, 1)
+    except Exception:
+        return None
+
 
 def maybe_pull():
     """30 秒に 1 回だけ、GitHub から main を取り直す（失敗しても無視）。"""
@@ -171,6 +194,7 @@ def status():
         out['ip'] = socket.gethostbyname(socket.gethostname())
     out['hostname'] = socket.gethostname()
     out['time'] = time.strftime('%Y-%m-%d %H:%M:%S')
+    out['cpu_pct'] = cpu_pct()
     out['cam_fps'] = round(_cam_fps, 1)
     with _gps_lock:
         out['gps'] = dict(_gps) if _gps else None
