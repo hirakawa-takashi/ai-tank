@@ -17,6 +17,7 @@
   .bar{height:8px;background:#223140;border-radius:4px;margin-top:8px;overflow:hidden}
   .bar i{display:block;height:100%;background:#4a9eda}
   .warn i{background:#e0a63f}
+  #camhead{font-size:14px;color:#9fc5e8;margin:10px 16px 6px}
   #cams{display:flex;gap:12px;padding:0 16px;flex-wrap:wrap}
   .cam{background:#16202b;border:1px solid #2c3e50;border-radius:10px;padding:10px}
   .cam .t{color:#8fa3b8;font-size:12px;margin-bottom:6px}
@@ -45,6 +46,7 @@
   <div class="card"><div class="t">ディスク（/）</div><div class="v"><span id="disk">–</span> <span class="u">GB</span></div><div class="bar" id="diskb"><i style="width:0%"></i></div></div>
   <div class="card"><div class="t">稼働時間</div><div class="v" id="up">–</div><div class="u" id="now">–</div></div>
 </div>
+<div id="camhead">カメラ <span id="camfps" class="u">– FPS</span></div>
 <div id="cams">
   <div class="cam"><div class="t">カラー（D435）</div><img src="/camera/color" width="320"></div>
   <div class="cam"><div class="t">深度（D435）</div><img src="/camera/depth" width="320"></div>
@@ -83,6 +85,7 @@ async function tick(){
     db.className = 'bar' + (dp > 85 ? ' warn' : '');
     document.getElementById('up').textContent = fmtUp(s.uptime_s);
     document.getElementById('now').textContent = s.time;
+    document.getElementById('camfps').textContent = (s.cam_fps == null ? '–' : s.cam_fps) + ' FPS';
   }catch(e){
     document.getElementById('sub').textContent = '接続できません（' + e + '）';
   }

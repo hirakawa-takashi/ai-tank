@@ -18,6 +18,9 @@ except Exception:
 _cam_lock = threading.Lock()
 _cam_color = None
 _cam_depth = None
+_cam_fps = 0.0
+_cam_n = 0
+_cam_t = 0.0
 
 
 def _depth_gray(depth_arr):
@@ -32,7 +35,7 @@ def _depth_gray(depth_arr):
 
 
 def _cam_loop():
-    global _cam_color, _cam_depth
+    global _cam_color, _cam_depth, _cam_fps, _cam_n, _cam_t
     try:
         p = rs.pipeline()
         cfg = rs.config()
@@ -52,6 +55,14 @@ def _cam_loop():
             with _cam_lock:
                 _cam_color = bio.getvalue()
                 _cam_depth = bio2.getvalue()
+            _cam_n += 1
+            now = time.time()
+            if _cam_t == 0:
+                _cam_t = now
+            elif now - _cam_t >= 1.0:
+                _cam_fps = _cam_n / (now - _cam_t)
+                _cam_n = 0
+                _cam_t = now
     except Exception:
         time.sleep(2)
 
@@ -108,6 +119,7 @@ def status():
         out['ip'] = socket.gethostbyname(socket.gethostname())
     out['hostname'] = socket.gethostname()
     out['time'] = time.strftime('%Y-%m-%d %H:%M:%S')
+    out['cam_fps'] = round(_cam_fps, 1)
     return out
 
 
