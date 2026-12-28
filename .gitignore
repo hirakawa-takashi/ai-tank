@@ -6,3 +6,5 @@ render/
 # 一時ファイル
 ~$*
 *.tmp
+# Python のキャッシュ
+__pycache__/
