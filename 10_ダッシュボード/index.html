@@ -66,9 +66,7 @@
 </div>
 <div id="camhead">カメラ <span id="camfps" class="u">– FPS</span></div>
 <div id="cams">
-  <div class="cam"><div class="t">カラー（D435）</div><img id="camcolor" src="/camera/color" width="320"></div>
-  <div class="cam"><div class="t">深度（D435）</div><img id="camdepth" src="/camera/depth" width="320"><div class="u" id="dmx">–</div></div>
-  <div class="cam"><div class="t">合体（カラー＋深度）</div><img id="camfused" src="/camera/fused" width="320"></div>
+  <div class="cam"><div class="t">カラー（D435・最短距離表示）</div><img id="camcolor" src="/camera/color" width="320"><div class="u" id="dmx">–</div></div>
 </div>
 
 <div id="about" class="modal hidden">
@@ -97,8 +95,6 @@ function wireCam(id, path){
   }, 2000);
 }
 wireCam('camcolor', '/camera/color');
-wireCam('camdepth', '/camera/depth');
-wireCam('camfused', '/camera/fused');
 
 
 
@@ -266,7 +262,7 @@ const ABOUT = {
     '<ul><li><code>/api/status</code>: 状態。</li>' +
     '<li><code>/api/devlog?days&amp;before&amp;tag</code>: 開発日記（DB から 7 日ずつ）。</li>' +
     '<li><code>/files/&lt;name&gt;</code>: 3D データのダウンロード。</li>' +
-    '<li><code>/camera/&lt;kind&gt;</code>・<code>/snap/&lt;kind&gt;</code>: カラー・深度・合体。</li></ul>',
+    '<li><code>/camera/color</code>・<code>/snap/color</code>: カラー（最短距離を画像に重ねて表示）。</li></ul>',
   diary: '<h3>開発日記の仕様</h3>' +
     '<ul><li>上段のボタンから別画面で開く（AI-CAR と同じ）。</li>' +
     '<li>データは SQLite に 1 件ずつため、増えた分だけ足す。</li>' +
