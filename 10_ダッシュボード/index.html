@@ -22,7 +22,7 @@
   #cams{display:flex;gap:12px;padding:0 16px;flex-wrap:wrap}
   .cam{background:#16202b;border:1px solid #2c3e50;border-radius:10px;padding:10px}
   .cam .t{color:#8fa3b8;font-size:12px;margin-bottom:6px}
-  .cam img{border-radius:6px;display:block}
+  .cam img{border-radius:6px;display:block;max-width:100%;height:auto}
   header{display:flex;justify-content:space-between;align-items:center}
   #diarybtn,#aboutbtn{background:#16202b;border:1px solid #2c3e50;color:#9fc5e8;border-radius:6px;padding:6px 14px;font-size:13px;cursor:pointer;margin-left:6px}
   .modal{position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:20px}
@@ -66,7 +66,7 @@
 </div>
 <div id="camhead">カメラ <span id="camfps" class="u">– FPS</span></div>
 <div id="cams">
-  <div class="cam"><div class="t">カラー（D435・最短距離表示）</div><img id="camcolor" src="/camera/color" width="320"><div class="u" id="dmx">–</div></div>
+  <div class="cam"><div class="t">カラー（D435・最短距離表示）</div><img id="camcolor" src="/camera/color" width="640"><div class="u" id="dmx">–</div></div>
 </div>
 
 <div id="about" class="modal hidden">
