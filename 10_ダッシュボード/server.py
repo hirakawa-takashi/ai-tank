@@ -348,6 +348,7 @@ class H(BaseHTTPRequestHandler):
                 self.end_headers()
             return
         if path.startswith('/files/'):
+            maybe_pull()
             name = os.path.basename(path[len('/files/'):])
             fp = os.path.join(REPO, '08_3Dデータ', name)
             if os.path.isfile(fp):
