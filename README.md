@@ -15,7 +15,7 @@
 | `AI-タンク_各階機材構成_v1.0.pdf` | 各階の機材一覧（2 階＝蓋の上 として統合） | 2026-12-27 |
 | [integrated_mount_v1.0.sc](08_3Dデータ/integrated_mount_v1.0.sc) ・ [.stl](08_3Dデータ/integrated_mount_v1.0.stl) ・ [.step](08_3Dデータ/integrated_mount_v1.0.step) | 1 階の一体マウント。1 階の配置の正 | 2026-12-27 |
 | [backplate_v1.0.sc](08_3Dデータ/backplate_v1.0.sc) ・ [.stl](08_3Dデータ/backplate_v1.0.stl) ・ [.step](08_3Dデータ/backplate_v1.0.step) | バックプレート（横向き印刷向き）。ねじ穴 4mm。integrated の STL には含めない | 2026-12-27 |
-| [battery_tray_v1.0.sc](08_3Dデータ/battery_tray_v1.0.sc) ・ [.stl](08_3Dデータ/battery_tray_v1.0.stl) ・ [.step](08_3Dデータ/battery_tray_v1.0.step) | リポバッテリーケース。内側 138×38×47.5（幅は 29.07 から 38.0 に拡張） | 2026-12-28 |
+
 | `07_3Dビューア\aitank_3d.html` | 3D ビューア。「車体の中／1 階／2 階」の 3 段階で中身を表示 | 2026-12-27 |
 | `09_車体調査\調査レポート_DPC-XGL2.md` | 車体の Web 調査レポート（寸法図・同梱物・接続図） | 2026-12-23 |
 
