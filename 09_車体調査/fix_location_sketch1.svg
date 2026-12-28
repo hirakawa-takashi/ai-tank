@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="980" height="760" viewBox="0 0 980 760">
+<rect width="980" height="760" fill="#ffffff"/>
+<style>text{font-family:"Yu Gothic",Meiryo,system-ui,sans-serif;fill:#1f2937} .dim{stroke:#64748b;stroke-width:1;fill:none} .blue{stroke:#1f6feb;stroke-width:2.2;fill:none;stroke-linejoin:round} .orange{fill:#ff9900;fill-opacity:.38;stroke:#b45309;stroke-width:1.6} .red{stroke:#dc2626;stroke-width:2;fill:none;stroke-dasharray:6 4} .gray{stroke:#94a3b8;stroke-width:1.2;fill:#f8fafc} .lbl{font-size:13px} .small{font-size:11px} .title{font-size:20px;font-weight:700}</style>
+<text x="24" y="34" class="title">integrated_mount_v1.0 (3).sc — 修正箇所図</text>
+<text x="24" y="58" class="small">Sketch1 (id 405) → extrude "raise_rim_47"（+1 mm）／平面 z = 55.5 mm／対象 part3_tray → walls_right</text>
+<rect x="18" y="74" width="232.0" height="640.0" fill="#fbfdff" stroke="#cbd5e1"/>
+<text x="18" y="62" class="lbl">詳細：Sketch1 平面（上面図）</text>
+<line x1="38.0" y1="702.0" x2="38.0" y2="86.0" stroke="#e2e8f0" stroke-width="1"/>
+<text x="38.0" y="716.0" class="small" text-anchor="middle">40</text>
+<line x1="78.0" y1="702.0" x2="78.0" y2="86.0" stroke="#e2e8f0" stroke-width="1"/>
+<text x="78.0" y="716.0" class="small" text-anchor="middle">50</text>
+<line x1="118.0" y1="702.0" x2="118.0" y2="86.0" stroke="#e2e8f0" stroke-width="1"/>
+<text x="118.0" y="716.0" class="small" text-anchor="middle">60</text>
+<line x1="158.0" y1="702.0" x2="158.0" y2="86.0" stroke="#e2e8f0" stroke-width="1"/>
+<text x="158.0" y="716.0" class="small" text-anchor="middle">70</text>
+<line x1="198.0" y1="702.0" x2="198.0" y2="86.0" stroke="#e2e8f0" stroke-width="1"/>
+<text x="198.0" y="716.0" class="small" text-anchor="middle">80</text>
+<line x1="238.0" y1="702.0" x2="238.0" y2="86.0" stroke="#e2e8f0" stroke-width="1"/>
+<text x="238.0" y="716.0" class="small" text-anchor="middle">90</text>
+<line x1="30.0" y1="670.0" x2="238.0" y2="670.0" stroke="#e2e8f0" stroke-width="1"/>
+<text x="24.0" y="674.0" class="small" text-anchor="end">0</text>
+<line x1="30.0" y1="590.0" x2="238.0" y2="590.0" stroke="#e2e8f0" stroke-width="1"/>
+<text x="24.0" y="594.0" class="small" text-anchor="end">20</text>
+<line x1="30.0" y1="510.0" x2="238.0" y2="510.0" stroke="#e2e8f0" stroke-width="1"/>
+<text x="24.0" y="514.0" class="small" text-anchor="end">40</text>
+<line x1="30.0" y1="430.0" x2="238.0" y2="430.0" stroke="#e2e8f0" stroke-width="1"/>
+<text x="24.0" y="434.0" class="small" text-anchor="end">60</text>
+<line x1="30.0" y1="350.0" x2="238.0" y2="350.0" stroke="#e2e8f0" stroke-width="1"/>
+<text x="24.0" y="354.0" class="small" text-anchor="end">80</text>
+<line x1="30.0" y1="270.0" x2="238.0" y2="270.0" stroke="#e2e8f0" stroke-width="1"/>
+<text x="24.0" y="274.0" class="small" text-anchor="end">100</text>
+<line x1="30.0" y1="190.0" x2="238.0" y2="190.0" stroke="#e2e8f0" stroke-width="1"/>
+<text x="24.0" y="194.0" class="small" text-anchor="end">120</text>
+<line x1="30.0" y1="110.0" x2="238.0" y2="110.0" stroke="#e2e8f0" stroke-width="1"/>
+<text x="24.0" y="114.0" class="small" text-anchor="end">140</text>
+<polyline class="blue" points="55.6,670.0 55.6,650.0 177.6,650.0 177.6,400.4 55.6,400.4 55.6,380.4 177.6,380.4 177.6,130.8 55.6,130.8 55.6,110.8 223.6,110.8 223.6,670.0 55.6,670.0"/>
+<polygon class="orange" points="215.2,635.9 214.6,635.3 214.0,634.7 213.4,634.1 212.7,633.5 212.0,633.0 211.3,632.5 210.5,632.1 209.7,631.7 208.9,631.4 208.1,631.1 207.3,630.8 206.5,630.6 205.6,630.4 204.7,630.3 203.9,630.2 203.0,630.2 202.1,630.2 201.3,630.3 200.4,630.4 199.6,630.6 198.7,630.8 197.9,631.0 197.1,631.3 196.3,631.7 195.5,632.0 194.7,632.5 194.0,632.9 193.3,633.4 192.6,634.0 192.0,634.6 191.3,635.2 190.8,635.8 190.2,636.5 189.7,637.2 189.2,637.9 188.8,638.7 188.4,639.5 188.1,640.3 187.8,641.1 187.5,641.9 187.3,642.8 187.2,643.6 187.0,644.5 187.0,645.3 186.9,646.2 187.0,647.1 187.0,647.9 187.2,648.8 187.3,649.6 187.5,650.5 187.8,651.3 188.1,652.1 188.4,652.9 188.8,653.7 189.2,654.5 189.7,655.2 190.2,655.9 190.8,656.6 191.3,657.2 192.0,657.8 192.6,658.4 193.3,659.0 194.0,659.5 194.7,659.9 195.5,660.4 196.3,660.7 197.1,661.1 197.9,661.4 198.7,661.6 199.6,661.8 200.4,662.0 201.3,662.1 202.1,662.2 203.0,662.2 203.9,662.2 204.7,662.1 205.6,662.0 206.5,661.8 207.3,661.6 208.1,661.3 208.9,661.0 209.7,660.7 210.5,660.3 211.3,659.9 212.0,659.4 212.7,658.9 213.4,658.3 214.0,657.7 214.6,657.1 215.2,656.5 215.2,664.0 215.6,664.0 215.6,628.0 215.2,628.0 215.2,635.9"/>
+<polygon class="orange" points="215.2,411.9 214.6,411.3 214.0,410.7 213.4,410.1 212.7,409.5 212.0,409.0 211.3,408.5 210.5,408.1 209.7,407.7 208.9,407.4 208.1,407.1 207.3,406.8 206.5,406.6 205.6,406.4 204.7,406.3 203.9,406.2 203.0,406.2 202.1,406.2 201.3,406.3 200.4,406.4 199.6,406.6 198.7,406.8 197.9,407.0 197.1,407.3 196.3,407.7 195.5,408.0 194.7,408.5 194.0,408.9 193.3,409.4 192.6,410.0 192.0,410.6 191.3,411.2 190.8,411.8 190.2,412.5 189.7,413.2 189.2,413.9 188.8,414.7 188.4,415.5 188.1,416.3 187.8,417.1 187.5,417.9 187.3,418.8 187.2,419.6 187.0,420.5 187.0,421.3 186.9,422.2 187.0,423.1 187.0,423.9 187.2,424.8 187.3,425.6 187.5,426.5 187.8,427.3 188.1,428.1 188.4,428.9 188.8,429.7 189.2,430.5 189.7,431.2 190.2,431.9 190.8,432.6 191.3,433.2 192.0,433.8 192.6,434.4 193.3,435.0 194.0,435.5 194.7,435.9 195.5,436.4 196.3,436.7 197.1,437.1 197.9,437.4 198.7,437.6 199.6,437.8 200.4,438.0 201.3,438.1 202.1,438.2 203.0,438.2 203.9,438.2 204.7,438.1 205.6,438.0 206.5,437.8 207.3,437.6 208.1,437.3 208.9,437.0 209.7,436.7 210.5,436.3 211.3,435.9 212.0,435.4 212.7,434.9 213.4,434.3 214.0,433.7 214.6,433.1 215.2,432.5 215.2,440.0 215.6,440.0 215.6,404.0 215.2,404.0 215.2,411.9"/>
+<rect x="182.9" y="624.0" width="36.7" height="44.0" fill="none" stroke="#dc2626" stroke-width="1.4" stroke-dasharray="4 3"/>
+<text x="221.2" y="646.4" class="lbl" fill="#b45309">P1</text>
+<text x="221.2" y="422.4" class="lbl" fill="#b45309">P2</text>
+<line class="dim" x1="55.6" y1="686.0" x2="223.6" y2="686.0"/>
+<line class="dim" x1="55.6" y1="682.0" x2="55.6" y2="690.0"/>
+<line class="dim" x1="223.6" y1="682.0" x2="223.6" y2="690.0"/>
+<text x="139.6" y="678.0" class="small" text-anchor="middle">42.0 mm</text>
+<line class="dim" x1="234.0" y1="670.0" x2="234.0" y2="110.8"/>
+<line class="dim" x1="230.0" y1="670.0" x2="238.0" y2="670.0"/>
+<line class="dim" x1="230.0" y1="110.8" x2="238.0" y2="110.8"/>
+<text x="240.0" y="390.4" class="small">139.8 mm</text>
+<text x="30" y="716" class="small">・橙色 P1/P2：Sketch1 の小さい閉プロファイル（各 約7.2 × 9.0 mm）</text>
+<text x="30" y="734" class="small">・青：外側のリンク済みプロファイル（Sketch1 profile 0）</text>
+<text x="30" y="752" class="small">・raise_rim_47：この面へ +1 mm のリブ/縁上げ（z 55.5 → 56.5）</text>
+<rect x="300" y="80" width="650" height="616" fill="#ffffff" stroke="#cbd5e1"/>
+<text x="300" y="68" class="lbl">位置関係：walls_right 上面（X-Y）</text>
+<rect x="541.2" y="110.0" width="167.5" height="536.0" class="gray"/>
+<rect x="541.2" y="290.7" width="106.7" height="355.3" class="red"/>
+<circle cx="633.7" cy="631.0" r="4" fill="#dc2626"/>
+<circle cx="633.7" cy="488.7" r="4" fill="#dc2626"/>
+<text x="624.1" y="125.0" class="small" text-anchor="middle">walls_right bbox</text>
+<text x="593.6" y="468.1" class="small" fill="#dc2626" text-anchor="middle">Sketch1範囲</text>
+<text x="300" y="718" class="small">赤枠＝修正スケッチが載る範囲（x 44.4–86.4, y 0–139.8）。橙点＝小さいプロファイル P1/P2。</text>
+</svg>

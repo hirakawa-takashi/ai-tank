@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="980" height="720" viewBox="0 0 980 720">
+<rect width="980" height="720" fill="#ffffff"/>
+<style>text{font-family:"Yu Gothic",Meiryo,system-ui,sans-serif;fill:#1f2937} .title{font-size:20px;font-weight:700} .lbl{font-size:13px} .small{font-size:11px} .dim{stroke:#64748b;stroke-width:1;fill:none} .wall{stroke:#475569;stroke-width:1.4;fill:#e2e8f0;fill-opacity:.75} .hole{fill:#dc2626;stroke:#7f1d1d;stroke-width:1} .note{fill:#b45309}</style>
+<text x="24" y="34" class="title">integrated_mount_v1.0 (3).sc — 青い小さいくぼみ候補</text>
+<text x="24" y="58" class="small">hole35 / hole35b に対応する実形状：Ø3.5 mm × 深さ 2 mm の円形くぼみ 4箇所（z 58.5–60.5）</text>
+<rect x="30" y="80" width="430" height="600" fill="#fbfdff" stroke="#cbd5e1"/>
+<text x="30" y="68" class="lbl">上面図（X-Y）＋ 上面のくぼみ位置</text>
+<line x1="102.9" y1="105.0" x2="102.9" y2="635.0" stroke="#e2e8f0" stroke-width="1"/>
+<text x="102.9" y="651.0" class="small" text-anchor="middle">-20</text>
+<line x1="151.0" y1="105.0" x2="151.0" y2="635.0" stroke="#e2e8f0" stroke-width="1"/>
+<text x="151.0" y="651.0" class="small" text-anchor="middle">0</text>
+<line x1="199.2" y1="105.0" x2="199.2" y2="635.0" stroke="#e2e8f0" stroke-width="1"/>
+<text x="199.2" y="651.0" class="small" text-anchor="middle">20</text>
+<line x1="247.4" y1="105.0" x2="247.4" y2="635.0" stroke="#e2e8f0" stroke-width="1"/>
+<text x="247.4" y="651.0" class="small" text-anchor="middle">40</text>
+<line x1="295.6" y1="105.0" x2="295.6" y2="635.0" stroke="#e2e8f0" stroke-width="1"/>
+<text x="295.6" y="651.0" class="small" text-anchor="middle">60</text>
+<line x1="343.8" y1="105.0" x2="343.8" y2="635.0" stroke="#e2e8f0" stroke-width="1"/>
+<text x="343.8" y="651.0" class="small" text-anchor="middle">80</text>
+<line x1="392.0" y1="105.0" x2="392.0" y2="635.0" stroke="#e2e8f0" stroke-width="1"/>
+<text x="392.0" y="651.0" class="small" text-anchor="middle">100</text>
+<line x1="440.1" y1="105.0" x2="440.1" y2="635.0" stroke="#e2e8f0" stroke-width="1"/>
+<text x="440.1" y="651.0" class="small" text-anchor="middle">120</text>
+<line x1="64.3" y1="623.0" x2="425.7" y2="623.0" stroke="#e2e8f0" stroke-width="1"/>
+<text x="58.3" y="627.0" class="small" text-anchor="end">0</text>
+<line x1="64.3" y1="574.8" x2="425.7" y2="574.8" stroke="#e2e8f0" stroke-width="1"/>
+<text x="58.3" y="578.8" class="small" text-anchor="end">20</text>
+<line x1="64.3" y1="526.6" x2="425.7" y2="526.6" stroke="#e2e8f0" stroke-width="1"/>
+<text x="58.3" y="530.6" class="small" text-anchor="end">40</text>
+<line x1="64.3" y1="478.4" x2="425.7" y2="478.4" stroke="#e2e8f0" stroke-width="1"/>
+<text x="58.3" y="482.4" class="small" text-anchor="end">60</text>
+<line x1="64.3" y1="430.2" x2="425.7" y2="430.2" stroke="#e2e8f0" stroke-width="1"/>
+<text x="58.3" y="434.2" class="small" text-anchor="end">80</text>
+<line x1="64.3" y1="382.0" x2="425.7" y2="382.0" stroke="#e2e8f0" stroke-width="1"/>
+<text x="58.3" y="386.0" class="small" text-anchor="end">100</text>
+<line x1="64.3" y1="333.9" x2="425.7" y2="333.9" stroke="#e2e8f0" stroke-width="1"/>
+<text x="58.3" y="337.9" class="small" text-anchor="end">120</text>
+<line x1="64.3" y1="285.7" x2="425.7" y2="285.7" stroke="#e2e8f0" stroke-width="1"/>
+<text x="58.3" y="289.7" class="small" text-anchor="end">140</text>
+<line x1="64.3" y1="237.5" x2="425.7" y2="237.5" stroke="#e2e8f0" stroke-width="1"/>
+<text x="58.3" y="241.5" class="small" text-anchor="end">160</text>
+<line x1="64.3" y1="189.3" x2="425.7" y2="189.3" stroke="#e2e8f0" stroke-width="1"/>
+<text x="58.3" y="193.3" class="small" text-anchor="end">180</text>
+<line x1="64.3" y1="141.1" x2="425.7" y2="141.1" stroke="#e2e8f0" stroke-width="1"/>
+<text x="58.3" y="145.1" class="small" text-anchor="end">200</text>
+<rect x="71.9" y="114.9" width="71.3" height="508.1" class="wall"/>
+<text x="107.5" y="129.1" class="small" text-anchor="middle">walls_left</text>
+<rect x="258.0" y="114.9" width="158.8" height="508.1" class="wall"/>
+<text x="337.4" y="129.1" class="small" text-anchor="middle">walls_right</text>
+<circle cx="87.1" cy="190.4" r="7" class="hole"/>
+<circle cx="87.1" cy="190.4" r="4.2" fill="none" stroke="#7f1d1d" stroke-width="1" stroke-dasharray="2 2"/>
+<line x1="94.1" y1="183.4" x2="105.1" y2="172.4" stroke="#dc2626" stroke-width="1"/>
+<text x="108.1" y="175.4" class="small note">L-rear Ø3.5 (-26.5,179.6)</text>
+<circle cx="86.8" cy="534.3" r="7" class="hole"/>
+<circle cx="86.8" cy="534.3" r="4.2" fill="none" stroke="#7f1d1d" stroke-width="1" stroke-dasharray="2 2"/>
+<line x1="93.8" y1="527.3" x2="104.8" y2="516.3" stroke="#dc2626" stroke-width="1"/>
+<text x="107.8" y="519.3" class="small note">L-front Ø3.5 (-26.7,36.8)</text>
+<circle cx="401.6" cy="190.7" r="7" class="hole"/>
+<circle cx="401.6" cy="190.7" r="4.2" fill="none" stroke="#7f1d1d" stroke-width="1" stroke-dasharray="2 2"/>
+<line x1="408.6" y1="183.7" x2="419.6" y2="172.7" stroke="#dc2626" stroke-width="1"/>
+<text x="422.6" y="175.7" class="small note">R-rear Ø3.5 (104.0,179.4)</text>
+<circle cx="401.3" cy="535.2" r="7" class="hole"/>
+<circle cx="401.3" cy="535.2" r="4.2" fill="none" stroke="#7f1d1d" stroke-width="1" stroke-dasharray="2 2"/>
+<line x1="408.3" y1="528.2" x2="419.3" y2="517.2" stroke="#dc2626" stroke-width="1"/>
+<text x="422.3" y="520.2" class="small note">R-front Ø3.5 (103.9,36.4)</text>
+<line class="dim" x1="71.9" y1="632.6" x2="143.2" y2="632.6"/>
+<text x="107.5" y="624.6" class="small" text-anchor="middle">walls_left 幅 29.6 mm</text>
+<line class="dim" x1="258.0" y1="632.6" x2="416.8" y2="632.6"/>
+<text x="337.4" y="624.6" class="small" text-anchor="middle">walls_right 幅 65.9 mm</text>
+<text x="24" y="650" class="small">・赤丸＝Ø3.5 mm の円形くぼみ。実形状は上面 z=60.5 から z=58.5 までの深さ 2 mm。</text>
+<text x="24" y="670" class="small">・破線円＝実寸半径 1.75 mm。塗り丸は見やすさのため誇張しています。</text>
+<text x="24" y="690" class="small">・対応：sketch hole35b (id 264) → extrude hole35_walls (id 266)。表示中の hole35 (id 262) は同位置の円スケッチです。</text>
+<text x="24" y="710" class="small">・根拠：body_topology cylinders F266:side:c1..c4（axis +Z, extent z 58.5–60.5, radius 1.75）。</text>
+</svg>
