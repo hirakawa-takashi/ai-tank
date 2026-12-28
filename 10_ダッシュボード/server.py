@@ -61,9 +61,6 @@ def _cam_loop():
                         _dmax = int(valid.max())
                     img = Image.fromarray(rgb)
                     dr = ImageDraw.Draw(img)
-                    txt = ('最短 %d cm' % (_dmin // 10)) if _dmin else '最短 –'
-                    dr.rectangle((0, 0, 120, 20), fill=(0, 0, 0))
-                    dr.text((5, 4), txt, fill=(255, 255, 255), font=_jp_font)
                     if _dmin:
                         flat = np.where(raw > 0, raw, np.uint16(65535))
                         iy, ix = np.unravel_index(int(np.argmin(flat)), raw.shape)
@@ -105,15 +102,6 @@ if CAM_OK:
 
 BASE = os.path.dirname(os.path.abspath(__file__))
 
-# 画像への日本語ラベル用フォント（fonts/msgothic.ttc があれば使う）
-_jp_font = None
-try:
-    _fp = os.path.join(BASE, 'fonts', 'msgothic.ttc')
-    if os.path.exists(_fp):
-        from PIL import ImageFont
-        _jp_font = ImageFont.truetype(_fp, 14)
-except Exception:
-    _jp_font = None
 REPO = os.path.join(os.path.dirname(BASE), 'repo')  # ~/AI-tank/repo（30 秒ごとに pull される）
 PORT = 8080
 REPO = os.path.expanduser('~/AI-tank/repo')
