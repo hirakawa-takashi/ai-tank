@@ -332,6 +332,21 @@ class H(BaseHTTPRequestHandler):
             self.end_headers()
             self.wfile.write(body)
             return
+        if path.startswith('/img/'):
+            name = os.path.basename(path[len('/img/'):])
+            fp = os.path.join(BASE, name)
+            if os.path.isfile(fp) and fp.lower().endswith('.png'):
+                with open(fp, 'rb') as f:
+                    body = f.read()
+                self.send_response(200)
+                self.send_header('Content-Type', 'image/png')
+                self.send_header('Cache-Control', 'no-store')
+                self.end_headers()
+                self.wfile.write(body)
+            else:
+                self.send_response(404)
+                self.end_headers()
+            return
         if path.startswith('/files/'):
             name = os.path.basename(path[len('/files/'):])
             fp = os.path.join(REPO, '08_3Dデータ', name)
