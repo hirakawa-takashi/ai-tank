@@ -32,9 +32,9 @@ PROJ = os.path.dirname(HERE)
 ROOT = os.path.dirname(PROJ)
 FONTS = os.path.join(ROOT, 'docs', 'fonts')
 TTF = {'Meiryo': 'Meiryo-Regular.ttf', 'Meiryo-Bold': 'Meiryo-Bold.ttf', 'MSGothic': 'MS-Gothic.ttf'}
-OUT = os.path.join(PROJ, 'AI-タンク_仕様書_v1.0.pdf')
-VER = 'v1.0'
-DATE = '2026-12-27'
+OUT = os.path.join(PROJ, 'AI-タンク_仕様書_v1.1.pdf')
+VER = 'v1.1'
+DATE = '2026-12-29'
 
 NAVY = colors.HexColor('#16324a')
 ACCENT = colors.HexColor('#2472a8')
@@ -545,7 +545,7 @@ def build(s, w):
          ['2 階の右うしろ', 'なし（電源スイッチは 1 階へ・XT60 から更新）',
            '配線は内側、振動対策は面ファスナー＋結束'],
          ['ふたの上', 'LiDAR（まん中・柱 20 mm）、GPS（うしろ）', '日の光で点が乱れるので直射を避ける配置'],
-         ['下の箱', 'Raspberry Pi 4 ＋ ケース（2 階から移動）', 'HC-SR04 は廃止'],
+         ['下の箱', 'Raspberry Pi 4 ＋ ケース（2 階から移動）', 'HC-SR04 は廃止。ケースの固定は 5-4 節'],
          ['全体の大きさ', '—', '長さ 270 × 幅 193 × 高さ 約 231 mm']],
         s, w, [52 * mm, 60 * mm, w - 112 * mm]))
     out.append(Spacer(1, 4))
@@ -569,7 +569,7 @@ def build(s, w):
         ['階', '機材', '備考'],
         ['1 階', 'リポ HOOVO 3S 5200mAh、受け舟、モーター基板、DROK ①②、ヒューズ、WAGO ×2', '電源スイッチ（XT60 から更新）と D435（移動済み）もここ'],
         ['2 階（蓋の上を含む）', 'Uno R4 WiFi、IMU GY-BNO055、レベル変換、LiDAR LDROBOT D800（真ん中・柱 20 mm）、GPS VK-162（うしろ）', 'カメラなし（HUSKYLENS 2 は今回不使用）。Raspberry Pi 4 は下の箱へ移動。LiDAR と GPS は蓋の上＝2 階として配置'],
-        ['下の箱', 'Raspberry Pi 4 ＋ ケース（2 階から移動）', '超音波 HC-SR04 は廃止'],
+        ['下の箱', 'Raspberry Pi 4 ＋ ケース（2 階から移動）', '超音波 HC-SR04 は廃止。ケースの固定は 5-4 節'],
     ], s, w, [20 * mm, 90 * mm, w - 110 * mm]))
 
     out.append(Spacer(1, 8))
@@ -581,6 +581,20 @@ def build(s, w):
         ['1 階', '1 階の床（ベースプレート）より上・上板より下の空間。リポ・モーター基板・DROK・ヒューズ・WAGO・D435・電源スイッチ'],
         ['2 階（＝蓋の上）', '上板より上の空間と設置面。LiDAR・GPS・Uno R4・IMU・レベル変換'],
     ], s, w, [40 * mm, w - 40 * mm]))
+
+    out.append(Spacer(1, 8))
+    out.append(Band('5-4', 'Raspberry Pi 4 放熱ケース（車体の中・3 点固定）', s, w))
+    out.append(Spacer(1, 5))
+    out.append(P('Raspberry Pi 4 の放熱ケースは車体の中（下の箱）で、1 階ベースプレートの下面に固定する。'
+                 'ケース自体が放熱対応（アルミ）なので、追加の放熱設計は行わない。', 'body'))
+    out.append(data_table([
+        ['項目', '内容'],
+        ['ケース外形', '90 × 65 × 厚み 33 mm（放熱対応ケース。放熱はケース本体が担当）'],
+        ['固定点', 'ベースプレート下面の 3 点（座標は plate の xmin／ymin からの mm）: '
+                   'P1（87.24, 189.28）既存 ⌀3.2 ／ P2（87.24, 140.28）新設 ⌀3.2（F078）／ P3（14.23, 140.28）既存 ⌀3.2'],
+        ['固定金具', 'M3×8〜10 ねじ＋下面からナイロンロックナット。締め付け 0.5〜0.8 N・m 程度'],
+        ['ずれ防止', '3 点三角形固定で回転を止める。初回走行後に再締めし、以後定期点検に含む'],
+    ], s, w, [30 * mm, w - 30 * mm]))
 
     # ---- 6. 安全
     out.append(Spacer(1, 8))
@@ -840,7 +854,8 @@ def build(s, w):
     out.append(Spacer(1, 4))
     out.append(data_table(
         [['版', '日付', '内容'],
-         ['v1.0', DATE, '現行最新版として 1.0 に統一。旧 v1.1〜v2.2 の開発履歴は CHANGELOG.md と git に残す'],
+         ['v1.1', DATE, '5-4 節「Raspberry Pi 4 放熱ケース」追加：車体の中（1 階ベースプレート下面）3 点固定（M3・ナイロンロックナット）。ケース自体が放熱対応のため追加の放熱設計はしない。ベースプレートに ⌀3.2 穴 1 個新設（F078）し、プレート図面 PDF を再生成'],
+         ['v1.0', '2026-12-27', '現行最新版として 1.0 に統一。旧 v1.1〜v2.2 の開発履歴は CHANGELOG.md と git に残す'],
         ],
          s, w, [16 * mm, 22 * mm, w - 38 * mm]))
     out.append(Spacer(1, 6))
