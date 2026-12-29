@@ -46,8 +46,15 @@ void setup() {
 
 void loop() {
   // 右端から左へ流す（150 ms おきに 1 ドット左）
+  // スクロール中も 1 秒ごとに USB シリアルへハートビートを流す（ダッシュボードの状態表示用）
+  unsigned long lastHb = 0;
   for (int x = 12; x > -textWidth; x--) {
     drawAt(x);
     delay(150);
+    if (millis() - lastHb >= 1000) {
+      lastHb = millis();
+      Serial.print("UNO OK up=");
+      Serial.println(millis() / 1000);
+    }
   }
 }

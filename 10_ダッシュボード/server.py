@@ -172,6 +172,39 @@ if os.environ.get('AITANK_LIDAR', '1') != '0':   # AITANK_LIDAR=0 で LiDAR ス�
     threading.Thread(target=_lidar_loop, daemon=True).start()
 
 
+# --- Arduino UNO R4（USB シリアルのハートビート）---
+# /dev/ttyACM0 を 115200 で読み、スケッチが 1 秒ごとに流す "UNO OK up=…" を覚える。
+_UNO_PORT = '/dev/ttyACM0'
+_uno_lock = threading.Lock()
+_uno = {'port_ok': False, 'last_line': '', 'ts': 0.0}
+
+
+def _uno_loop():
+    try:
+        import serial
+    except Exception:
+        return
+    while True:
+        try:
+            with serial.Serial(_UNO_PORT, 115200, timeout=1) as port:
+                with _uno_lock:
+                    _uno['port_ok'] = True
+                while True:
+                    line = port.readline().decode('utf-8', 'replace').strip()
+                    if line:
+                        with _uno_lock:
+                            _uno['last_line'] = line[:200]
+                            _uno['ts'] = time.time()
+        except Exception:
+            with _uno_lock:
+                _uno['port_ok'] = False
+            time.sleep(2)
+
+
+if os.environ.get('AITANK_UNO', '1') != '0':   # AITANK_UNO=0 で UNO スレッド OFF
+    threading.Thread(target=_uno_loop, daemon=True).start()
+
+
 
 BASE = os.path.dirname(os.path.abspath(__file__))
 
@@ -427,6 +460,20 @@ class H(BaseHTTPRequestHandler):
                 d = {'points': _lidar['points'], 'hz': _lidar['hz'],
                      'valid': _lidar['valid'], 'bad': _lidar['bad'], 'ts': _lidar['ts'],
                      'partial': list(_lidar_pts)}
+            body = json.dumps(d, ensure_ascii=False).encode('utf-8')
+            self.send_response(200)
+            self.send_header('Content-Type', 'application/json; charset=utf-8')
+            self.send_header('Access-Control-Allow-Origin', '*')
+            self.send_header('Cache-Control', 'no-store')
+            self.end_headers()
+            self.wfile.write(body)
+            return
+        if path == '/api/uno/status':
+            with _uno_lock:
+                d = dict(_uno)
+            now = time.time()
+            d['alive'] = d['port_ok'] and (now - d['ts']) < 5
+            d['age'] = round(now - d['ts'], 1) if d['ts'] else None
             body = json.dumps(d, ensure_ascii=False).encode('utf-8')
             self.send_response(200)
             self.send_header('Content-Type', 'application/json; charset=utf-8')

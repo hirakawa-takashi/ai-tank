@@ -63,6 +63,7 @@
   <div class="card"><div class="t">CPU 負荷率</div><div class="v"><span id="cpupct">–</span> <span class="u">%</span></div><canvas id="cpugraph" width="192" height="56" style="margin-top:6px;display:block"></canvas><div class="u">4 コア合計</div></div>
   <div class="card"><div class="t">メモリ</div><div class="v"><span id="mem">–</span> <span class="u">MB</span></div><div class="bar" id="memb"><i style="width:0%"></i></div></div>
   <div class="card"><div class="t">ディスク（/）</div><div class="v"><span id="disk">–</span> <span class="u">GB</span></div><div class="bar" id="diskb"><i style="width:0%"></i></div></div>
+  <div class="card"><div class="t">Arduino（UNO R4）</div><div class="v"><span id="unostate">–</span></div><div class="u" id="unodetail">USB シリアル待ち</div></div>
 
 </div>
 <div id="camhead">カメラ <span id="camfps" class="u">– FPS</span></div>
@@ -260,7 +261,8 @@ const ABOUT = {
     '<ul><li>server.py（Python 標準の ThreadingHTTPServer、ポート 8080、@reboot で自動起動）。</li>' +
     '<li>CPU 温度・負荷率・メモリ・ディスク・稼働時間。</li>' +
     '<li>カメラ: カラー・深度・合体（MJPEG）。</li>' +
-    '<li>LiDAR: レーダー表示（/api/lidar/scan の 1 回転分を極座標で描画）。</li></ul>',
+    '<li>LiDAR: レーダー表示（/api/lidar/scan の 1 回転分を極座標で描画）。</li>' +
+    '<li>Arduino: UNO R4 の USB 状態とハートビート（/api/uno/status）。</li></ul>',
   api: '<h3>Web API</h3>' +
     '<ul><li><code>/api/status</code>: 状態。</li>' +
     '<li><code>/api/devlog?days&amp;before&amp;tag</code>: 開発日記（DB から 7 日ずつ）。</li>' +
@@ -378,6 +380,32 @@ async function tickLidar(){
 }
 tickLidar();
 setInterval(tickLidar, 150);
+async function tickUno(){
+  try{
+    const r = await fetch('/api/uno/status');
+    const d = await r.json();
+    const st = document.getElementById('unostate');
+    const dt = document.getElementById('unodetail');
+    let up = '';
+    const m = /up=(\d+)/.exec(d.last_line || '');
+    if (m) up = ' ／ 稼働 ' + fmtUp(parseInt(m[1], 10));
+    if (d.alive){
+      st.textContent = '稼働中';
+      st.style.color = '#57d977';
+      dt.textContent = 'USB 接続中' + up;
+    } else if (d.port_ok){
+      st.textContent = 'ハートビートなし';
+      st.style.color = '#e0a63f';
+      dt.textContent = 'USB 接続中 ／ スケッチ応答なし';
+    } else {
+      st.textContent = '未接続';
+      st.style.color = '#e06666';
+      dt.textContent = 'USB 未検出';
+    }
+  }catch(e){}
+}
+tickUno();
+setInterval(tickUno, 1000);
 tick();
 setInterval(tick, 500);
 </script>
