@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # AI-タンク 簡易ダッシュボード（標準ライブラリのみ・ポート 8080）
-import hashlib, json, os, shutil, socket, subprocess, threading, time
+import hashlib, json, os, shutil, socket, struct, subprocess, threading, time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlparse, parse_qs
 
@@ -97,6 +97,76 @@ def _cam_loop():
 
 if CAM_OK:
     threading.Thread(target=_cam_loop, daemon=True).start()
+
+
+# --- LiDAR（LDROBOT D800 / STL-27L）---
+# /dev/ttyUSB0 を 921600 8N1 で読み、47 バイト・パケットを CRC8 で検査して
+# 1 回転分の点（角度・距離）をためる。0 度越えでスキャンを確定して差し替える。
+_LIDAR_PORT = '/dev/ttyUSB0'
+_lidar_lock = threading.Lock()
+_lidar = {'points': [], 'hz': 0.0, 'valid': 0, 'bad': 0, 'ts': 0.0}
+
+
+def _crc8(data):
+    crc = 0
+    for byte in data:
+        crc ^= byte
+        for _ in range(8):
+            crc = ((crc << 1) ^ 0x4D) & 0xFF if crc & 0x80 else (crc << 1) & 0xFF
+    return crc
+
+
+def _lidar_loop():
+    global _lidar
+    try:
+        import serial
+    except Exception:
+        return
+    buf = bytearray()
+    pts = []          # [角度(度), 距離(m)] を平置きで追加
+    prev_first = None
+    while True:
+        try:
+            with serial.Serial(_LIDAR_PORT, 921600, timeout=0.2) as port:
+                while True:
+                    buf.extend(port.read(2048))
+                    while True:
+                        i = buf.find(b'\x54\x2c')
+                        if i < 0:
+                            del buf[max(0, len(buf) - 1):]
+                            break
+                        del buf[:i]
+                        if len(buf) < 47:
+                            break
+                        pkt = bytes(buf[:47])
+                        del buf[:47]
+                        if _crc8(pkt[:-1]) != pkt[-1]:
+                            with _lidar_lock:
+                                _lidar['bad'] += 1
+                            continue
+                        with _lidar_lock:
+                            _lidar['valid'] += 1
+                        speed, first = struct.unpack_from('<HH', pkt, 2)
+                        last, _stamp = struct.unpack_from('<HH', pkt, 42)
+                        span = (last - first) % 36000
+                        if prev_first is not None and prev_first > 34000 and first < 2000 and pts:
+                            # 0 度越え → 1 回転確定
+                            with _lidar_lock:
+                                _lidar['points'] = pts
+                                _lidar['hz'] = round(speed / 360.0, 2)
+                                _lidar['ts'] = time.time()
+                            pts = []
+                        prev_first = first
+                        for k in range(12):
+                            dist = struct.unpack_from('<H', pkt, 6 + 3 * k)[0]
+                            ang = (first + k * span / 11.0) % 36000
+                            pts.append(round(ang / 100.0, 2))
+                            pts.append(round(dist / 1000.0, 3))
+        except Exception:
+            time.sleep(2)
+
+
+threading.Thread(target=_lidar_loop, daemon=True).start()
 
 
 
@@ -348,6 +418,18 @@ class H(BaseHTTPRequestHandler):
             else:
                 self.send_response(404)
                 self.end_headers()
+            return
+        if path == '/api/lidar/scan':
+            with _lidar_lock:
+                d = {'points': _lidar['points'], 'hz': _lidar['hz'],
+                     'valid': _lidar['valid'], 'bad': _lidar['bad'], 'ts': _lidar['ts']}
+            body = json.dumps(d, ensure_ascii=False).encode('utf-8')
+            self.send_response(200)
+            self.send_header('Content-Type', 'application/json; charset=utf-8')
+            self.send_header('Access-Control-Allow-Origin', '*')
+            self.send_header('Cache-Control', 'no-store')
+            self.end_headers()
+            self.wfile.write(body)
             return
         try:
             with open(os.path.join(BASE, 'index.html'), 'rb') as f:
