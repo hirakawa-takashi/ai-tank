@@ -168,7 +168,8 @@ def _lidar_loop():
             time.sleep(2)
 
 
-threading.Thread(target=_lidar_loop, daemon=True).start()
+if os.environ.get('AITANK_LIDAR', '1') != '0':   # AITANK_LIDAR=0 で LiDAR スレッド OFF（負荷比較用）
+    threading.Thread(target=_lidar_loop, daemon=True).start()
 
 
 
