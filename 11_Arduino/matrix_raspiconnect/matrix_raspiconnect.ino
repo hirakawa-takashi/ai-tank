@@ -1,24 +1,53 @@
-// AI-タンク: UNO R4 WiFi 内蔵 LED マトリクスに「ラズパイ接続中」を表示する。
+// AI-タンク: UNO R4 WiFi 内蔵 LED マトリクスに「ラズパイ接続中」を左スクロール表示する。
+// 公式 Arduino_LED_Matrix と 美咲フォント（misakiUTF16）のみで描画する。
 // Arduino はラズパイの USB 給電で動くため、点いていれば「接続中」。
-// 日本語は美咲フォント（garretlab_LEDMatrix ライブラリ）で左スクロール表示。
-#include <garretlab_LEDMatrix.h>
+#include <ArduinoGraphics.h>  // 先に読むと Arduino_LED_Matrix が描画拡張を有効にする
+#include <Arduino_LED_Matrix.h>
+#include <misakiUTF16.h>
 
-garretlab_LEDMatrix matrix;
+// bitmap() は ArduinoGraphics では protected なので public に公開する
+class Matrix : public ArduinoLEDMatrix {
+ public:
+  using ArduinoLEDMatrix::bitmap;
+};
+
+Matrix matrix;
+
+const char TEXT[] = "ラズパイ接続中";
+const int CHAR_W = 8;   // 美咲フォントは 8x8 ドット
+int textWidth = 0;
+
+// テキストを x 位置に描画して 1 フレーム表示する
+void drawAt(int x) {
+  matrix.clear();
+  uint8_t buf[8];
+  const char *ptr = TEXT;
+  int i = 0;
+  while (*ptr) {
+    ptr = getFontData(buf, ptr, true);
+    matrix.bitmap(buf, x + i * CHAR_W, 0, CHAR_W, 8);
+    i++;
+  }
+  matrix.endDraw();
+}
 
 void setup() {
   Serial.begin(115200);
   matrix.begin();
-  matrix.stroke(0xFFFFFFFF);
-  matrix.textScrollSpeed(150);
+  matrix.stroke(0xFFFFFFFF);  // bitmap() は pen が立っていないと描かない
+  // 文字幅を測る
+  uint8_t buf[8];
+  const char *ptr = TEXT;
+  while (*ptr) {
+    ptr = getFontData(buf, ptr, true);
+    textWidth += CHAR_W;
+  }
 }
 
 void loop() {
-  const char text[] = "ラズパイ接続中";
-  matrix.beginDraw();
-  matrix.clear();
-  matrix.textFont(Font_Misaki);
-  matrix.beginText(0, 0, 0xFFFFFF);
-  matrix.println(text);
-  matrix.endText(SCROLL_LEFT);
-  matrix.endDraw();
+  // 右端から左へ流す（150 ms おきに 1 ドット左）
+  for (int x = 12; x > -textWidth; x--) {
+    drawAt(x);
+    delay(150);
+  }
 }

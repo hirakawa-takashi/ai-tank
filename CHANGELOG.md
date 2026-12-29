@@ -2,6 +2,9 @@
 
 （日記＝コミット 1 件につき 1 節。追加のたびにバージョンを 0.01 ずつ上げる。）
 
+## [1.90] - 2026-12-29
+- UNO R4 WiFi の LED マトリクス「ラズパイ接続中」表示の不具合を修正。原因は描画ライブラリの bitmap() がペン（stroke）を立てていないと描かなかったこと。garretlab 経由をやめ、公式 Arduino_LED_Matrix と misakiUTF16 を直接使う形に書き直し、右から左へのスクロール表示を確認した。
+
 ## [1.89] - 2026-12-29
 - UNO R4 WiFi の内蔵 LED マトリクスに「ラズパイ接続中」を左スクロール表示するスケッチを追加（11_Arduino/matrix_raspiconnect、美咲フォントの garretlab_LEDMatrix 利用）。
 - ラズパイ側に arduino-cli・Renesas コア・各ライブラリを導入し、USB（/dev/ttyACM0）からコンパイル・書き込みできる環境にした。
