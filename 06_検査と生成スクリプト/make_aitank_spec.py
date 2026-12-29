@@ -32,8 +32,8 @@ PROJ = os.path.dirname(HERE)
 ROOT = os.path.dirname(PROJ)
 FONTS = os.path.join(ROOT, 'docs', 'fonts')
 TTF = {'Meiryo': 'Meiryo-Regular.ttf', 'Meiryo-Bold': 'Meiryo-Bold.ttf', 'MSGothic': 'MS-Gothic.ttf'}
-OUT = os.path.join(PROJ, 'AI-タンク_仕様書_v1.3.pdf')
-VER = 'v1.3'
+OUT = os.path.join(PROJ, 'AI-タンク_仕様書_v1.4.pdf')
+VER = 'v1.4'
 DATE = '2026-12-29'
 
 NAVY = colors.HexColor('#16324a')
@@ -537,8 +537,8 @@ def build(s, w):
     out.append(data_table(
         [['置き場所', '何を置く', '寸法のかぎ'],
          ['1 階（上下 2 段の間・柱 50 mm、床 210 × 105 mm）',
-          'リポ 5200mAh、battery_tray（押さえ式）、モーター基板（51 × 37）、DROK ①②、ヒューズ、WAGO ×2、D435（移動済み）、電源スイッチ（XT60 から更新）',
-          'battery_tray：ストラップ 3 ＋電池 27 ＝ 30 mm → 上のすき間 約 15 mm。11.1 V の太い線はここで終わる'],
+          'リポ 5200mAh、モーター基板（51 × 37）、DROK ①②、ヒューズ、WAGO ×2、D435（移動済み）、電源スイッチ（XT60 から更新）',
+          '電池 27 ＋押さえ方式は再考 → 上のすき間 約 15 mm。11.1 V の太い線はここで終わる'],
          ['2 階（＝蓋の上・上板の上）',
           'Uno R4（68.6 × 53.4）、IMU、レベル変換（ラズパイ 4 は下の箱へ移動）',
           '幅 56.5 mm のラズパイ 4 は下の箱へ'],
@@ -550,15 +550,13 @@ def build(s, w):
         s, w, [52 * mm, 60 * mm, w - 112 * mm]))
     out.append(Spacer(1, 4))
     out.append(P('3D データ（<font name="MSGothic">08_3Dデータ\\</font>）: '
-                 '<font name="MSGothic">battery_tray_v1.0</font>（受け舟・押さえ式：下面を 1 階プレートに直付け、'
-                 'ストラップ 3 本で上から押さえ、側面・上面・下面に放熱開口、M3 ×8 は 1 階プレートの既存 ⌀3.2 穴）、'
                  '<font name="MSGothic">integrated_mount</font>（1 階取付・リポ収納部付き）、<font name="MSGothic">backplate</font>、'
                  '<font name="MSGothic">first_floor_plate</font>（1 階ベースプレート）。'
                  'SolidCraft の .sc と印刷用 .stl/.step を同梱（first_floor_plate は .sc のみ）。'
                  'ねじ穴の位置は Phase 0 の実測で確認してから印刷すること', 'body'))
     out.append(Spacer(1, 3))
     out.append(code_block(
-        ['1 階（下から見た順）:  [モーター]  battery_tray（押さえ式）← 右側へ引き出す | モーター基板 | DROK① | DROK② | ヒューズ | WAGO＋／− | D435（移動済み）、電源スイッチ（XT60 から更新）',
+        ['1 階（下から見た順）:  [モーター]  バッテリー（固定方式は再考）← 右側へ引き出す | モーター基板 | DROK① | DROK② | ヒューズ | WAGO＋／− | D435（移動済み）、電源スイッチ（XT60 から更新）',
          '2 階（＝蓋の上）:   Uno R4 WiFi | IMU | レベル変換',
          '2 階（右うしろ）: なし（電源スイッチは 1 階へ・XT60 から更新）',
          'ふたの上:              LiDAR（中央・柱 20 mm） …… GPS（うしろ）',
@@ -856,6 +854,7 @@ def build(s, w):
     out.append(Spacer(1, 4))
     out.append(data_table(
         [['版', '日付', '内容'],
+          ['v1.4', DATE, 'battery_tray_v1.0 を削除（ユーザー指示）。5 節の 3D データ一覧と積載記述からバッテリー固定部品の記載を外し、実在する部品（integrated_mount・backplate・first_floor_plate）のみに訂正'],
           ['v1.3', DATE, '08_3Dデータに battery_tray_v1.0（受け舟・押さえ式）を追加：下面を 1 階プレートに直付け、ストラップ 3 本で上から押さえ、側面・上面・下面に放熱開口、M3 ×8 は 1 階プレートの既存 ⌀3.2 穴（x=±36.5）。5 節の 3D データ一覧と積載記述を実態に合わせて訂正（旧 battery_tray.stl／d435_mount.stl の記載を撤去）'],
          ['v1.2', DATE, '5-4 節の訂正：固定点 P2 は既存穴 F060（87.24, 140.28）。v1.1 で追加した F078 は同位置の重複のため撤去し、プレートに新設穴なし（3 点とも既存）。プレート図面 PDF を再生成。あわせて SolidCraft モデル first_floor_plate_v1.0.sc（08_3Dデータ）を追加'],
          ['v1.1', DATE, '5-4 節「Raspberry Pi 4 放熱ケース」追加：車体の中（1 階ベースプレート下面）3 点固定（M3・ナイロンロックナット）。ケース自体が放熱対応のため追加の放熱設計はしない。ベースプレートに ⌀3.2 穴 1 個新設（F078）し、プレート図面 PDF を再生成'],
