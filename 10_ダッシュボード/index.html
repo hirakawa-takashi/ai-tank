@@ -297,29 +297,53 @@ document.getElementById('aboutclose').addEventListener('click', closeAbout);
 document.getElementById('about').addEventListener('click', ev => { if (ev.target.id === 'about') closeAbout(); });
 document.addEventListener('keydown', ev => { if (ev.key === 'Escape') closeAbout(); });
 const lidarCv = document.getElementById('lidar');
+let lidarMaxM = 5;          // 検出距離（レンジ）。マウスホイールで変更
+let lastLidar = null;
+function lidarStep(mx){
+  if (mx <= 2) return 0.5;
+  if (mx <= 5) return 1;
+  if (mx <= 10) return 2;
+  return 5;
+}
+function drawTankIcon(g, cx, cy){
+  // AI-タンク 上面図: 車体＋左右キャタピラ＋中央の LiDAR
+  g.save();
+  g.strokeStyle = '#9fc5e8';
+  g.fillStyle = 'rgba(74,158,218,.25)';
+  g.lineWidth = 1.5;
+  g.fillRect(cx - 13, cy - 9, 26, 18);
+  g.strokeRect(cx - 13, cy - 9, 26, 18);
+  g.strokeRect(cx - 19, cy - 11, 6, 22);
+  g.strokeRect(cx + 13, cy - 11, 6, 22);
+  g.beginPath(); g.arc(cx, cy, 4, 0, 6.2832); g.stroke();
+  g.restore();
+}
 function drawLidar(d){
+  lastLidar = d;
   const g = lidarCv.getContext('2d');
   const W = lidarCv.width, H = lidarCv.height;
   g.clearRect(0, 0, W, H);
   const cx = W / 2, cy = H / 2;
   const maxR = Math.min(cx, cy) - 8;
+  const mx = lidarMaxM;
+  const st = lidarStep(mx);
   g.strokeStyle = '#223140';
   g.fillStyle = '#5b7186';
   g.font = '10px sans-serif';
-  for (let m = 1; m <= 5; m++){
-    const r = maxR * m / 5;
+  for (let m = st; m <= mx + 1e-6; m += st){
+    const r = maxR * m / mx;
     g.beginPath(); g.arc(cx, cy, r, 0, 6.2832); g.stroke();
-    g.fillText(m + 'm', cx + 3, cy - r - 2);
+    g.fillText((st < 1 ? m.toFixed(1) : m) + 'm', cx + 3, cy - r - 2);
   }
   const pts = d.points || [];
   for (let i = 0; i + 1 < pts.length; i += 2){
     const a = pts[i] * Math.PI / 180;   // 0＝前、時計回り
     const dist = pts[i + 1];
-    if (dist <= 0.02 || dist > 25) continue;
-    const r = maxR * Math.min(1, dist / 5);
+    if (dist <= 0.02 || dist > mx) continue;
+    const r = maxR * dist / mx;
     const x = cx + r * Math.sin(a);
     const y = cy - r * Math.cos(a);
-    const t = Math.min(1, dist / 5);
+    const t = Math.min(1, dist / mx);
     g.fillStyle = 'hsl(' + Math.round(140 + 70 * t) + ',80%,55%)';
     g.fillRect(x - 1, y - 1, 2, 2);
   }
@@ -327,14 +351,21 @@ function drawLidar(d){
   for (let i = 0; i + 1 < pp.length; i += 2){
     const a = pp[i] * Math.PI / 180;
     const dist = pp[i + 1];
-    if (dist <= 0.02 || dist > 25) continue;
-    const r = maxR * Math.min(1, dist / 5);
+    if (dist <= 0.02 || dist > mx) continue;
+    const r = maxR * dist / mx;
     const x = cx + r * Math.sin(a);
     const y = cy - r * Math.cos(a);
     g.fillStyle = '#eaff6a';
     g.fillRect(x - 1.5, y - 1.5, 3, 3);
   }
+  drawTankIcon(g, cx, cy);
 }
+lidarCv.addEventListener('wheel', (ev) => {
+  ev.preventDefault();
+  const f = ev.deltaY > 0 ? 1.2 : 1 / 1.2;
+  lidarMaxM = Math.min(25, Math.max(1, lidarMaxM * f));
+  if (lastLidar) drawLidar(lastLidar);
+}, {passive: false});
 async function tickLidar(){
   try{
     const r = await fetch('/api/lidar/scan');
@@ -342,7 +373,7 @@ async function tickLidar(){
     drawLidar(d);
     const n = (d.points ? d.points.length : 0) / 2;
     document.getElementById('lidarstat').textContent =
-      d.hz ? ('回転 ' + d.hz + ' Hz ／ ' + n + ' 点 ／ CRC 誤り ' + d.bad) : 'データ待ち（シリアル接続確認中）';
+      d.hz ? ('回転 ' + d.hz + ' Hz ／ ' + n + ' 点 ／ CRC 誤り ' + d.bad + ' ／ レンジ ' + lidarMaxM.toFixed(1) + ' m（ホイールで変更）') : 'データ待ち（シリアル接続確認中）';
   }catch(e){}
 }
 tickLidar();
