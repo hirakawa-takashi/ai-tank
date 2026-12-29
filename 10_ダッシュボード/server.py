@@ -105,6 +105,7 @@ if CAM_OK:
 _LIDAR_PORT = '/dev/ttyUSB0'
 _lidar_lock = threading.Lock()
 _lidar = {'points': [], 'hz': 0.0, 'valid': 0, 'bad': 0, 'ts': 0.0}
+_lidar_pts = []   # 回転途中の点（平置き [角度, 距離]）。画面のスイープ描画に使う。
 
 
 def _crc8(data):
@@ -123,7 +124,6 @@ def _lidar_loop():
     except Exception:
         return
     buf = bytearray()
-    pts = []          # [角度(度), 距離(m)] を平置きで追加
     prev_first = None
     while True:
         try:
@@ -149,19 +149,21 @@ def _lidar_loop():
                         speed, first = struct.unpack_from('<HH', pkt, 2)
                         last, _stamp = struct.unpack_from('<HH', pkt, 42)
                         span = (last - first) % 36000
-                        if prev_first is not None and prev_first > 34000 and first < 2000 and pts:
-                            # 0 度越え → 1 回転確定
-                            with _lidar_lock:
-                                _lidar['points'] = pts
-                                _lidar['hz'] = round(speed / 360.0, 2)
-                                _lidar['ts'] = time.time()
-                            pts = []
-                        prev_first = first
+                        add = []
                         for k in range(12):
                             dist = struct.unpack_from('<H', pkt, 6 + 3 * k)[0]
                             ang = (first + k * span / 11.0) % 36000
-                            pts.append(round(ang / 100.0, 2))
-                            pts.append(round(dist / 1000.0, 3))
+                            add.append(round(ang / 100.0, 2))
+                            add.append(round(dist / 1000.0, 3))
+                        with _lidar_lock:
+                            if prev_first is not None and prev_first > 34000 and first < 2000 and _lidar_pts:
+                                # 0 度越え → 1 回転確定（通過パケットの点は次のスキャンへ）
+                                _lidar['points'] = list(_lidar_pts)
+                                _lidar_pts.clear()
+                            _lidar_pts.extend(add)
+                            _lidar['hz'] = round(speed / 360.0, 2)
+                            _lidar['ts'] = time.time()
+                        prev_first = first
         except Exception:
             time.sleep(2)
 
@@ -422,7 +424,8 @@ class H(BaseHTTPRequestHandler):
         if path == '/api/lidar/scan':
             with _lidar_lock:
                 d = {'points': _lidar['points'], 'hz': _lidar['hz'],
-                     'valid': _lidar['valid'], 'bad': _lidar['bad'], 'ts': _lidar['ts']}
+                     'valid': _lidar['valid'], 'bad': _lidar['bad'], 'ts': _lidar['ts'],
+                     'partial': list(_lidar_pts)}
             body = json.dumps(d, ensure_ascii=False).encode('utf-8')
             self.send_response(200)
             self.send_header('Content-Type', 'application/json; charset=utf-8')

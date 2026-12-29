@@ -323,6 +323,17 @@ function drawLidar(d){
     g.fillStyle = 'hsl(' + Math.round(140 + 70 * t) + ',80%,55%)';
     g.fillRect(x - 1, y - 1, 2, 2);
   }
+  const pp = d.partial || [];   // 回転途中のスイープ（明るい線）
+  for (let i = 0; i + 1 < pp.length; i += 2){
+    const a = pp[i] * Math.PI / 180;
+    const dist = pp[i + 1];
+    if (dist <= 0.02 || dist > 25) continue;
+    const r = maxR * Math.min(1, dist / 5);
+    const x = cx + r * Math.sin(a);
+    const y = cy - r * Math.cos(a);
+    g.fillStyle = '#eaff6a';
+    g.fillRect(x - 1.5, y - 1.5, 3, 3);
+  }
 }
 async function tickLidar(){
   try{
@@ -335,7 +346,7 @@ async function tickLidar(){
   }catch(e){}
 }
 tickLidar();
-setInterval(tickLidar, 400);
+setInterval(tickLidar, 150);
 tick();
 setInterval(tick, 500);
 </script>
