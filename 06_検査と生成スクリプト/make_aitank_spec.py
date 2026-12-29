@@ -32,8 +32,8 @@ PROJ = os.path.dirname(HERE)
 ROOT = os.path.dirname(PROJ)
 FONTS = os.path.join(ROOT, 'docs', 'fonts')
 TTF = {'Meiryo': 'Meiryo-Regular.ttf', 'Meiryo-Bold': 'Meiryo-Bold.ttf', 'MSGothic': 'MS-Gothic.ttf'}
-OUT = os.path.join(PROJ, 'AI-タンク_仕様書_v1.1.pdf')
-VER = 'v1.1'
+OUT = os.path.join(PROJ, 'AI-タンク_仕様書_v1.2.pdf')
+VER = 'v1.2'
 DATE = '2026-12-29'
 
 NAVY = colors.HexColor('#16324a')
@@ -590,8 +590,8 @@ def build(s, w):
     out.append(data_table([
         ['項目', '内容'],
         ['ケース外形', '90 × 65 × 厚み 33 mm（放熱対応ケース。放熱はケース本体が担当）'],
-        ['固定点', 'ベースプレート下面の 3 点（座標は plate の xmin／ymin からの mm）: '
-                   'P1（87.24, 189.28）既存 ⌀3.2 ／ P2（87.24, 140.28）新設 ⌀3.2（F078）／ P3（14.23, 140.28）既存 ⌀3.2'],
+        ['固定点', 'ベースプレート下面の 3 点（座標は plate の xmin／ymin からの mm・すべて既存穴で新設なし）: '
+                   'P1（87.24, 189.28）⌀3.2（F071）／ P2（87.24, 140.28）⌀3.2（F060）／ P3（14.23, 140.28）⌀3.2（F058）'],
         ['固定金具', 'M3×8〜10 ねじ＋下面からナイロンロックナット。締め付け 0.5〜0.8 N・m 程度'],
         ['ずれ防止', '3 点三角形固定で回転を止める。初回走行後に再締めし、以後定期点検に含む'],
     ], s, w, [30 * mm, w - 30 * mm]))
@@ -854,6 +854,7 @@ def build(s, w):
     out.append(Spacer(1, 4))
     out.append(data_table(
         [['版', '日付', '内容'],
+         ['v1.2', DATE, '5-4 節の訂正：固定点 P2 は既存穴 F060（87.24, 140.28）。v1.1 で追加した F078 は同位置の重複のため撤去し、プレートに新設穴なし（3 点とも既存）。プレート図面 PDF を再生成。あわせて SolidCraft モデル first_floor_plate_v1.0.sc（08_3Dデータ）を追加'],
          ['v1.1', DATE, '5-4 節「Raspberry Pi 4 放熱ケース」追加：車体の中（1 階ベースプレート下面）3 点固定（M3・ナイロンロックナット）。ケース自体が放熱対応のため追加の放熱設計はしない。ベースプレートに ⌀3.2 穴 1 個新設（F078）し、プレート図面 PDF を再生成'],
          ['v1.0', '2026-12-27', '現行最新版として 1.0 に統一。旧 v1.1〜v2.2 の開発履歴は CHANGELOG.md と git に残す'],
         ],
