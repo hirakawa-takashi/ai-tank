@@ -1,6 +1,7 @@
 // AI-タンク: UNO R4 WiFi 内蔵 LED マトリクスに「ラズパイ接続中」を左スクロール表示する。
 // 公式 Arduino_LED_Matrix と 美咲フォント（misakiUTF16）のみで描画する。
-// Arduino はラズパイの USB 給電で動くため、点いていれば「接続中」。
+// Arduino はバッテリーの VIN 給電で動く（USB-C は通信専用）。ラズパイ側がハートビート
+// を受け取っていれば「接続中」。内蔵マトリクスは単色赤の 12x8 なので表示は赤のみ。
 #include <ArduinoGraphics.h>  // 先に読むと Arduino_LED_Matrix が描画拡張を有効にする
 #include <Arduino_LED_Matrix.h>
 #include <misakiUTF16.h>
