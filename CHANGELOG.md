@@ -2,6 +2,9 @@
 
 （日記＝コミット 1 件につき 1 節。追加のたびにバージョンを 0.01 ずつ上げる。）
 
+## [1.95] - 2026-12-30
+- ハンドルの認識確認とトリガー範囲の実測を反映。再起動後、レシーバーは Xbox（XInput）モード（045e:028e・input10 / event4 / js0）で認識され、軸 0/1/3/4（左右スティック）は -32768〜32767 で中央 0 を正しく返す。トリガー RT／LT（軸 2・5）は標準の 0〜32767 ではなく 0〜255（8 ビット）と判明したため、05_実測メモ/ハンドル対応表.md を実測値に更新した。トリガーを使うソフトは 0〜255 前提で換算する。なお joystick_teleop.py は再起動後は自動起動されない（@reboot は dashboard のみ）ので、操縦前に起動が必要。
+
 ## [1.94] - 2026-12-30
 - ラズパイ 4 の journal を永続化にした。電圧低下が起きていないかの確認のためログを調査したが、イメージ標準の `/usr/lib/systemd/journald.conf.d/40-rpi-volatile-storage.conf`（Storage=volatile、SD 保護）のためログは /run（RAM）だけに残り、再起動すると消えていた。同ファイルを `/root/40-rpi-volatile-storage.conf.bak` へ退避し、`/etc/systemd/journald.conf.d/90-persistent.conf`（Storage=persistent・SystemMaxUse=200M で SD への書き込み抑え）を追加して journald を再起動。`/var/log/journal/<マシンID>/` への書き込みと再起動をまたいだ boot 履歴の残りを確認した。当日の調査では `get_throttled=0x0`・under-voltage の記録 0 件で、電圧低下の形跡はなかった。
 
