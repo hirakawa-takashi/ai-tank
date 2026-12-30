@@ -51,6 +51,8 @@
   .diaryentry a{color:#4a9eda;text-decoration:none}
   .tag{display:inline-block;background:#223140;border-radius:4px;padding:1px 6px;font-size:11px;color:#9fc5e8}
   #diarymore{background:#16202b;border:1px solid #2c3e50;color:#9fc5e8;border-radius:6px;padding:6px 12px;font-size:12px;cursor:pointer}
+  .dbtn{background:#16202b;border:1px solid #2c3e50;color:#9fc5e8;border-radius:8px;padding:10px 18px;font-size:15px;cursor:pointer;touch-action:none;user-select:none}
+  .dbtn:active{background:#223140;border-color:#4a9eda}
 </style>
 </head>
 <body>
@@ -64,6 +66,21 @@
   <div class="card"><div class="t">メモリ</div><div class="v"><span id="mem">–</span> <span class="u">MB</span></div><div class="bar" id="memb"><i style="width:0%"></i></div></div>
   <div class="card"><div class="t">ディスク（/）</div><div class="v"><span id="disk">–</span> <span class="u">GB</span></div><div class="bar" id="diskb"><i style="width:0%"></i></div></div>
   <div class="card"><div class="t">Arduino（UNO R4）</div><div class="v"><span id="unostate">–</span></div><div class="u" id="unodetail">USB シリアル待ち</div></div>
+  <div class="card" style="grid-column:1/-1">
+    <div class="t">マニュアル操作（手動操縦）</div>
+    <div style="display:flex;gap:8px;align-items:center;margin-top:8px;flex-wrap:wrap">
+      <button class="dbtn" data-l="60" data-r="60">前進</button>
+      <button class="dbtn" data-l="-60" data-r="-60">後退</button>
+      <button class="dbtn" data-l="-60" data-r="60">左回転</button>
+      <button class="dbtn" data-l="60" data-r="-60">右回転</button>
+      <button class="dbtn" id="dstopbtn" style="background:#5a2323;border-color:#8a3b3b;color:#ffb3b3">停止</button>
+      <span class="u">速度</span>
+      <input type="range" id="dspd" min="20" max="100" step="5" value="60" style="width:120px">
+      <span class="u" id="dspdv">60%</span>
+      <span class="u" id="dstatu" style="margin-left:8px">停止中</span>
+    </div>
+    <div class="u" style="margin-top:6px">ボタンを押している間だけコマンドを送り、離すと 0.5 秒後に止まります（UNO 側も 0.5 秒で自動停止するフェイルセーフ付き）。モーター出力は UNO へのスケッチ書き込み後に動きます。ハンドル（A ボタン長押し）からも操作できます。</div>
+  </div>
 
 </div>
 <div id="camhead">カメラ <span id="camfps" class="u">– FPS</span></div>
@@ -265,6 +282,8 @@ const ABOUT = {
     '<li>Arduino: UNO R4 の USB 状態とハートビート（/api/uno/status）。</li></ul>',
   api: '<h3>Web API</h3>' +
     '<ul><li><code>/api/status</code>: 状態。</li>' +
+    '<li><code>/api/drive?l&amp;r&amp;ttl&amp;src</code>: 手動操縦（左右速度 -100〜100、ttl 秒で失効）。</li>' +
+    '<li><code>/api/drive/stop</code>: 手動操縦の停止。<code>/api/drive/status</code>: 現状。</li>' +
     '<li><code>/api/devlog?days&amp;before&amp;tag</code>: 開発日記（DB から 7 日ずつ）。</li>' +
     '<li><code>/files/&lt;name&gt;</code>: 3D データのダウンロード。</li>' +
     '<li><code>/camera/color</code>・<code>/snap/color</code>: カラー（最短距離を画像に重ねて表示）。</li></ul>',
@@ -408,6 +427,42 @@ tickUno();
 setInterval(tickUno, 1000);
 tick();
 setInterval(tick, 500);
+
+// --- マニュアル操作 ---
+const dspd = document.getElementById('dspd');
+const dspdv = document.getElementById('dspdv');
+const dstatu = document.getElementById('dstatu');
+let dtimer = null;
+dspd.addEventListener('input', () => { dspdv.textContent = dspd.value + '%'; });
+function dsend(l, r){
+  fetch('/api/drive?l=' + l + '&r=' + r + '&ttl=0.6&src=web').catch(() => {});
+}
+function dstopSend(){
+  fetch('/api/drive/stop').catch(() => {});
+  dstatu.textContent = '停止中';
+}
+function drelease(){
+  if (dtimer) { clearInterval(dtimer); dtimer = null; }
+  dstopSend();
+}
+document.querySelectorAll('.dbtn[data-l]').forEach(b => {
+  const start = (ev) => {
+    ev.preventDefault();
+    if (dtimer) clearInterval(dtimer);
+    const s = parseInt(dspd.value, 10);
+    const l = Math.round(parseInt(b.dataset.l, 10) / 60 * s);
+    const r = Math.round(parseInt(b.dataset.r, 10) / 60 * s);
+    dsend(l, r);
+    dtimer = setInterval(() => dsend(l, r), 250);
+    dstatu.textContent = '操作中 L' + l + ' / R' + r;
+  };
+  b.addEventListener('pointerdown', start);
+  b.addEventListener('pointerup', drelease);
+  b.addEventListener('pointerleave', drelease);
+  b.addEventListener('pointercancel', drelease);
+});
+document.getElementById('dstopbtn').addEventListener('click', drelease);
+window.addEventListener('blur', drelease);
 </script>
 </body>
 </html>

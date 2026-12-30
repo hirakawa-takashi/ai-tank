@@ -174,9 +174,37 @@ if os.environ.get('AITANK_LIDAR', '1') != '0':   # AITANK_LIDAR=0 で LiDAR ス�
 
 # --- Arduino UNO R4（USB シリアルのハートビート）---
 # /dev/ttyACM0 を 115200 で読み、スケッチが 1 秒ごとに流す "UNO OK up=…" を覚える。
+# 同じポートから「M <左> <右>\n」（-100〜100）を送ってモーターを動かす（手動操縦）。
 _UNO_PORT = '/dev/ttyACM0'
 _uno_lock = threading.Lock()
 _uno = {'port_ok': False, 'last_line': '', 'ts': 0.0}
+
+# 手動操縦（ダッシュボードのボタンとジョイスティックが共有する）
+_drive_lock = threading.Lock()
+_drive = {'l': 0, 'r': 0, 'until': 0.0, 'src': '',
+          'sent_l': None, 'sent_r': None, 'sent_ts': 0.0}
+
+
+def _drive_target(now):
+    with _drive_lock:
+        if now < _drive['until']:
+            return _drive['l'], _drive['r']
+        return 0, 0
+
+
+def _drive_tick(port, now):
+    """UNO スレッドから呼ぶ。目標速度を送る（変わったらすぐ、動いた中は 0.2 秒ごと）。"""
+    l, r = _drive_target(now)
+    with _drive_lock:
+        sent = (_drive['sent_l'], _drive['sent_r'])
+        last = _drive['sent_ts']
+    if (l, r) != sent or ((l or r) and now - last > 0.2):
+        try:
+            port.write(('M %d %d\n' % (l, r)).encode('ascii'))
+            with _drive_lock:
+                _drive['sent_l'], _drive['sent_r'], _drive['sent_ts'] = l, r, now
+        except Exception:
+            pass
 
 
 def _uno_loop():
@@ -186,7 +214,7 @@ def _uno_loop():
         return
     while True:
         try:
-            with serial.Serial(_UNO_PORT, 115200, timeout=1) as port:
+            with serial.Serial(_UNO_PORT, 115200, timeout=0.1) as port:
                 with _uno_lock:
                     _uno['port_ok'] = True
                 while True:
@@ -195,6 +223,7 @@ def _uno_loop():
                         with _uno_lock:
                             _uno['last_line'] = line[:200]
                             _uno['ts'] = time.time()
+                    _drive_tick(port, time.time())
         except Exception:
             with _uno_lock:
                 _uno['port_ok'] = False
@@ -461,6 +490,58 @@ class H(BaseHTTPRequestHandler):
                      'valid': _lidar['valid'], 'bad': _lidar['bad'], 'ts': _lidar['ts'],
                      'partial': list(_lidar_pts)}
             body = json.dumps(d, ensure_ascii=False).encode('utf-8')
+            self.send_response(200)
+            self.send_header('Content-Type', 'application/json; charset=utf-8')
+            self.send_header('Access-Control-Allow-Origin', '*')
+            self.send_header('Cache-Control', 'no-store')
+            self.end_headers()
+            self.wfile.write(body)
+            return
+        if path == '/api/drive':
+            qs = parse_qs(urlparse(self.path).query)
+            try:
+                l = int(max(-100, min(100, float(qs.get('l', ['0'])[0]))))
+                r = int(max(-100, min(100, float(qs.get('r', ['0'])[0]))))
+                ttl = max(0.0, min(2.0, float(qs.get('ttl', ['0.6'])[0])))
+                src = qs.get('src', ['web'])[0][:20]
+            except ValueError:
+                l = r = 0
+                ttl = 0.6
+                src = 'web'
+            with _drive_lock:
+                _drive['l'], _drive['r'] = l, r
+                _drive['until'] = time.time() + ttl
+                _drive['src'] = src
+            body = json.dumps({'ok': True, 'l': l, 'r': r, 'ttl': ttl}).encode('utf-8')
+            self.send_response(200)
+            self.send_header('Content-Type', 'application/json; charset=utf-8')
+            self.send_header('Access-Control-Allow-Origin', '*')
+            self.send_header('Cache-Control', 'no-store')
+            self.end_headers()
+            self.wfile.write(body)
+            return
+        if path == '/api/drive/stop':
+            with _drive_lock:
+                _drive['l'] = _drive['r'] = 0
+                _drive['until'] = 0.0
+                _drive['src'] = ''
+            body = json.dumps({'ok': True}).encode('utf-8')
+            self.send_response(200)
+            self.send_header('Content-Type', 'application/json; charset=utf-8')
+            self.send_header('Access-Control-Allow-Origin', '*')
+            self.send_header('Cache-Control', 'no-store')
+            self.end_headers()
+            self.wfile.write(body)
+            return
+        if path == '/api/drive/status':
+            now = time.time()
+            with _drive_lock:
+                d = dict(_drive)
+            active = now < d['until']
+            out = {'active': active, 'src': d['src'] if active else '',
+                   'target': [d['l'], d['r']] if active else [0, 0],
+                   'sent': [d['sent_l'], d['sent_r']]}
+            body = json.dumps(out, ensure_ascii=False).encode('utf-8')
             self.send_response(200)
             self.send_header('Content-Type', 'application/json; charset=utf-8')
             self.send_header('Access-Control-Allow-Origin', '*')
