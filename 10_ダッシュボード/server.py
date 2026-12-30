@@ -183,6 +183,7 @@ _uno = {'port_ok': False, 'last_line': '', 'ts': 0.0}
 _drive_lock = threading.Lock()
 _drive = {'l': 0, 'r': 0, 'until': 0.0, 'src': '',
           'sent_l': None, 'sent_r': None, 'sent_ts': 0.0}
+_last_s = 0.0   # 最後に UNO へ S 行を送った時刻（マトリクス表示用）
 
 
 def _drive_target(now):
@@ -207,6 +208,23 @@ def _drive_tick(port, now):
             pass
 
 
+def _status_tick(port, now):
+    """UNO スレッドから呼ぶ。1 秒ごとに状態行「S mode=<…> estop=<0|1>」を送る。
+    UNO のマトリクス表示（status_matrix スケッチ）がモードと非常停止に使う。
+    mode: teleop=手動操縦中 / idle=待機。auto は自動運転モジュール導入時に追加する。"""
+    global _last_s
+    if now - _last_s < 1.0:
+        return
+    with _drive_lock:
+        active = now < _drive['until'] and (_drive['l'] != 0 or _drive['r'] != 0)
+    mode = 'teleop' if active else 'idle'
+    try:
+        port.write(('S mode=%s estop=0\n' % mode).encode('ascii'))
+        _last_s = now
+    except Exception:
+        pass
+
+
 def _uno_loop():
     try:
         import serial
@@ -224,6 +242,7 @@ def _uno_loop():
                             _uno['last_line'] = line[:200]
                             _uno['ts'] = time.time()
                     _drive_tick(port, time.time())
+                    _status_tick(port, time.time())
         except Exception:
             with _uno_lock:
                 _uno['port_ok'] = False
