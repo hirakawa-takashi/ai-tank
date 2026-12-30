@@ -65,7 +65,7 @@
   <div class="card"><div class="ln"><div class="t">CPU 温度</div><div class="v"><span id="temp">–</span> <span class="u">°C</span></div></div><div class="bar" id="tempbar"><i style="width:0%"></i></div></div>
   <div class="card"><div class="ln"><div class="t">CPU 負荷率</div><div class="v"><span id="cpupct">–</span> <span class="u">%</span></div></div><canvas id="cpugraph" width="192" height="36" style="margin-top:4px;display:block"></canvas></div>
   <div class="card"><div class="ln"><div class="t">メモリ</div><div class="v"><span id="mem">–</span> <span class="u">MB</span></div></div><div class="bar" id="memb"><i style="width:0%"></i></div></div>
-  <div class="card"><div class="ln"><div class="t">ディスク（/）</div><div class="v"><span id="disk">–</span> <span class="u">GB</span></div></div><div class="bar" id="diskb"><i style="width:0%"></i></div></div>
+  <div class="card"><div class="ln"><div class="t">ディスク</div><div class="v"><span id="disk">–</span> <span class="u">%</span></div></div><div class="bar" id="diskb"><i style="width:0%"></i></div></div>
   <div class="card"><div class="ln"><div class="t">Arduino（UNO R4）</div><div class="v"><span id="unostate">–</span></div></div><div class="u" id="unodetail">USB シリアル待ち</div></div>
   <div class="card" style="grid-column:1/-1">
     <div class="t">マニュアル操作（手動操縦）</div>
@@ -164,8 +164,8 @@ async function tick(){
     const mb = document.getElementById('memb');
     mb.firstElementChild.style.width = mp + '%';
     mb.className = 'bar' + (mp > 85 ? ' warn' : '');
-    document.getElementById('disk').textContent = s.disk_used_gb + ' / ' + s.disk_total_gb;
     const dp = Math.round(100 * s.disk_used_gb / s.disk_total_gb);
+    document.getElementById('disk').textContent = dp;
     const db = document.getElementById('diskb');
     db.firstElementChild.style.width = dp + '%';
     db.className = 'bar' + (dp > 85 ? ' warn' : '');
