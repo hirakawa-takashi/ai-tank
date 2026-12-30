@@ -2,6 +2,9 @@
 
 （日記＝コミット 1 件につき 1 節。追加のたびにバージョンを 0.01 ずつ上げる。）
 
+## [1.94] - 2026-12-30
+- ラズパイ 4 の journal を永続化にした。電圧低下が起きていないかの確認のためログを調査したが、イメージ標準の `/usr/lib/systemd/journald.conf.d/40-rpi-volatile-storage.conf`（Storage=volatile、SD 保護）のためログは /run（RAM）だけに残り、再起動すると消えていた。同ファイルを `/root/40-rpi-volatile-storage.conf.bak` へ退避し、`/etc/systemd/journald.conf.d/90-persistent.conf`（Storage=persistent・SystemMaxUse=200M で SD への書き込み抑え）を追加して journald を再起動。`/var/log/journal/<マシンID>/` への書き込みと再起動をまたいだ boot 履歴の残りを確認した。当日の調査では `get_throttled=0x0`・under-voltage の記録 0 件で、電圧低下の形跡はなかった。
+
 ## [1.93] - 2026-12-30
 - マニュアル操作（手動操縦）を追加。ダッシュボードに操作カード（前進・後退・左回転・右回転・停止・速度スライダー、長押し中だけ送信）と新 API /api/drive・/api/drive/stop・/api/drive/status を追加。UNO スレッドが同じ USB シリアルから「M <左> <右>」を 10 Hz で送信（コマンド断で自動 0 に）。04_ソフト/joystick_teleop.py を追加（ハンドル左スティック＋A ボタン デッドマンで /api/drive へ中継、ラズパイで起動済み）。11_Arduino/tank_drive/tank_drive.ino を追加（M コマンド受信・0.5 秒フェイルセーフ・ハートビート維持。モーター基板の I2C コマンドはマニュアル確認待ちで MOTOR_OUT_ENABLED=false）。
 
