@@ -11,11 +11,11 @@
   h1{font-size:17px;margin:0;color:#9fc5e8}
   .sub{color:#8fa3b8;font-size:12px;margin-top:4px}
   .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px;padding:16px}
-  .card{background:#16202b;border:1px solid #2c3e50;border-radius:10px;padding:12px 14px}
+  .card{background:#16202b;border:1px solid #2c3e50;border-radius:10px;padding:8px 14px}
   .card .t{color:#8fa3b8;font-size:12px}
-  .card .v{font-size:26px;margin-top:4px}
+  .card .v{font-size:22px;margin-top:2px}
   .card .u{font-size:12px;color:#8fa3b8}
-  .bar{height:8px;background:#223140;border-radius:4px;margin-top:8px;overflow:hidden}
+  .bar{height:6px;background:#223140;border-radius:4px;margin-top:5px;overflow:hidden}
   .bar i{display:block;height:100%;background:#4a9eda}
   .warn i{background:#e0a63f}
   #camhead{font-size:14px;color:#9fc5e8;margin:10px 16px 6px}
@@ -62,7 +62,7 @@
 </header>
 <div class="grid">
   <div class="card"><div class="t">CPU 温度</div><div class="v"><span id="temp">–</span> <span class="u">°C</span></div><div class="bar" id="tempbar"><i style="width:0%"></i></div></div>
-  <div class="card"><div class="t">CPU 負荷率</div><div class="v"><span id="cpupct">–</span> <span class="u">%</span></div><canvas id="cpugraph" width="192" height="56" style="margin-top:6px;display:block"></canvas><div class="u">4 コア合計</div></div>
+  <div class="card"><div class="t">CPU 負荷率</div><div class="v"><span id="cpupct">–</span> <span class="u">%</span></div><canvas id="cpugraph" width="192" height="36" style="margin-top:4px;display:block"></canvas><div class="u">4 コア合計</div></div>
   <div class="card"><div class="t">メモリ</div><div class="v"><span id="mem">–</span> <span class="u">MB</span></div><div class="bar" id="memb"><i style="width:0%"></i></div></div>
   <div class="card"><div class="t">ディスク（/）</div><div class="v"><span id="disk">–</span> <span class="u">GB</span></div><div class="bar" id="diskb"><i style="width:0%"></i></div></div>
   <div class="card"><div class="t">Arduino（UNO R4）</div><div class="v"><span id="unostate">–</span></div><div class="u" id="unodetail">USB シリアル待ち</div></div>
