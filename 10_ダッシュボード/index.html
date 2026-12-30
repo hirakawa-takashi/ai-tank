@@ -13,7 +13,8 @@
   .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px;padding:16px}
   .card{background:#16202b;border:1px solid #2c3e50;border-radius:10px;padding:8px 14px}
   .card .t{color:#8fa3b8;font-size:12px}
-  .card .v{font-size:22px;margin-top:2px}
+  .card .v{font-size:22px}
+  .card .ln{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin-top:2px}
   .card .u{font-size:12px;color:#8fa3b8}
   .bar{height:6px;background:#223140;border-radius:4px;margin-top:5px;overflow:hidden}
   .bar i{display:block;height:100%;background:#4a9eda}
@@ -61,11 +62,11 @@
   <div><button id="aboutbtn">プロジェクト説明</button><button id="diarybtn">開発日記</button></div>
 </header>
 <div class="grid">
-  <div class="card"><div class="t">CPU 温度</div><div class="v"><span id="temp">–</span> <span class="u">°C</span></div><div class="bar" id="tempbar"><i style="width:0%"></i></div></div>
-  <div class="card"><div class="t">CPU 負荷率</div><div class="v"><span id="cpupct">–</span> <span class="u">%</span></div><canvas id="cpugraph" width="192" height="36" style="margin-top:4px;display:block"></canvas></div>
-  <div class="card"><div class="t">メモリ</div><div class="v"><span id="mem">–</span> <span class="u">MB</span></div><div class="bar" id="memb"><i style="width:0%"></i></div></div>
-  <div class="card"><div class="t">ディスク（/）</div><div class="v"><span id="disk">–</span> <span class="u">GB</span></div><div class="bar" id="diskb"><i style="width:0%"></i></div></div>
-  <div class="card"><div class="t">Arduino（UNO R4）</div><div class="v"><span id="unostate">–</span></div><div class="u" id="unodetail">USB シリアル待ち</div></div>
+  <div class="card"><div class="ln"><div class="t">CPU 温度</div><div class="v"><span id="temp">–</span> <span class="u">°C</span></div></div><div class="bar" id="tempbar"><i style="width:0%"></i></div></div>
+  <div class="card"><div class="ln"><div class="t">CPU 負荷率</div><div class="v"><span id="cpupct">–</span> <span class="u">%</span></div></div><canvas id="cpugraph" width="192" height="36" style="margin-top:4px;display:block"></canvas></div>
+  <div class="card"><div class="ln"><div class="t">メモリ</div><div class="v"><span id="mem">–</span> <span class="u">MB</span></div></div><div class="bar" id="memb"><i style="width:0%"></i></div></div>
+  <div class="card"><div class="ln"><div class="t">ディスク（/）</div><div class="v"><span id="disk">–</span> <span class="u">GB</span></div></div><div class="bar" id="diskb"><i style="width:0%"></i></div></div>
+  <div class="card"><div class="ln"><div class="t">Arduino（UNO R4）</div><div class="v"><span id="unostate">–</span></div></div><div class="u" id="unodetail">USB シリアル待ち</div></div>
   <div class="card" style="grid-column:1/-1">
     <div class="t">マニュアル操作（手動操縦）</div>
     <div style="display:flex;gap:8px;align-items:center;margin-top:8px;flex-wrap:wrap">
