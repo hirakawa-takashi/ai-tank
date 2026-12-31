@@ -4,7 +4,7 @@
 シャーシは LewanSoul DPC-XGL2（2 段）、計算機は Raspberry Pi 4（下の箱）と Arduino Uno R4 WiFi、
 1 階に Intel RealSense D435、2 階（蓋の上）に LiDAR と GPS を載せます。
 
-**バージョン: 日記（コミット）1 件ごとに 0.01 ずつ上げる（現在は 1.05）。**
+**バージョン: 日記（コミット）1 件ごとに 0.01 ずつ上げる（現在は 2.03）。**
 変更の履歴は CHANGELOG.md と git の記録、公開先は GitHub https://github.com/hirakawa-takashi/ai-tank を参照。
 
 ## いちばん新しい資料
@@ -16,6 +16,7 @@
 | [integrated_mount_v1.0.sc](08_3Dデータ/integrated_mount_v1.0.sc) ・ [.stl](08_3Dデータ/integrated_mount_v1.0.stl) ・ [.step](08_3Dデータ/integrated_mount_v1.0.step) | 1 階の一体マウント。1 階の配置の正 | 2026-12-27 |
 | [backplate_v1.0.sc](08_3Dデータ/backplate_v1.0.sc) ・ [.stl](08_3Dデータ/backplate_v1.0.stl) ・ [.step](08_3Dデータ/backplate_v1.0.step) | バックプレート（横向き印刷向き）。ねじ穴 4mm。integrated の STL には含めない | 2026-12-27 |
 
+| [AIタンク_詳細配線図_v1.0.svg](03_配線/AIタンク_詳細配線図_v1.0.svg) ・ [.png](03_配線/AIタンク_詳細配線図_v1.0.png) | 詳細配線図の 1 枚版（電源・USB・I2C・ピン割当・置き場所） | 2026-12-31 |
 | `07_3Dビューア\aitank_3d.html` | 3D ビューア。「車体の中／1 階／2 階」の 3 段階で中身を表示 | 2026-12-27 |
 | `09_車体調査\調査レポート_DPC-XGL2.md` | 車体の Web 調査レポート（寸法図・同梱物・接続図） | 2026-12-23 |
 
@@ -49,7 +50,7 @@
 
 ## バージョン管理
 
-- 日記（コミット）1 件ごとに 0.01 ずつ上げる（現在 1.05）。
+- 日記（コミット）1 件ごとに 0.01 ずつ上げる（現在 2.03）。
 - 変更のあとは自動でコミットして push。CHANGELOG.md の先頭に新しい節を書く。
 - 詳細な約束は AGENTS.md・PROJECT_RULES.md。
 
