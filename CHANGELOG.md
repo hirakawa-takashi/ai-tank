@@ -2,6 +2,9 @@
 
 （日記＝コミット 1 件につき 1 節。追加のたびにバージョンを 0.01 ずつ上げる。）
 
+## [2.05] - 2026-12-31
+- 詳細配線図 v1.1 の VectorCraft 版を追加。vectorcraft-cli で SVG から .vectorcraft（編集可能なネイティブ形式）を変換し、03_配線 に「AIタンク_詳細配線図_v1.1（VectorCraftで開く）.lnk」ショートカットを作成（vectorcraft.exe にファイル引数で開かせる形。.vectorcraft のダブルクリック関連付けは未登録のため）。起動してファイルが開くことを確認済み。
+
 ## [2.04] - 2026-12-31
 - 配線の実態に合わせて資料を訂正（ユーザー確認）: ① DROK② は HUSKYLENS 2 専用ではなく Uno R4 の電源に使用、② HUSKYLENS 2 は不使用（図と記述から削除、レベル変換・UART の配線なし）、③ GPS（VK-162）は不使用（接続図・積載・robot_localization の記述から外し、保管と明記）。詳細配線図を v1.1 として作り直し（v1.0 は削除）、aitank_wiring_pi.html は v1.1 の表示用に差し替え。仕様書は make_aitank_spec.py を直して v1.5 を再生成（v1.0〜v1.4 は削除）。README の古い記載も更新。
 
