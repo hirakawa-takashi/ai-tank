@@ -32,9 +32,9 @@ PROJ = os.path.dirname(HERE)
 ROOT = os.path.dirname(PROJ)
 FONTS = os.path.join(ROOT, 'docs', 'fonts')
 TTF = {'Meiryo': 'Meiryo-Regular.ttf', 'Meiryo-Bold': 'Meiryo-Bold.ttf', 'MSGothic': 'MS-Gothic.ttf'}
-OUT = os.path.join(PROJ, 'AI-タンク_仕様書_v1.4.pdf')
-VER = 'v1.4'
-DATE = '2026-12-29'
+OUT = os.path.join(PROJ, 'AI-タンク_仕様書_v1.5.pdf')
+VER = 'v1.5'
+DATE = '2026-12-31'
 
 NAVY = colors.HexColor('#16324a')
 ACCENT = colors.HexColor('#2472a8')
@@ -340,7 +340,7 @@ def paint_d435_diag(c, w, h, s):
     c.drawString(mx - 39, gy + 109, 'D435')
     c.setFillColor(INK)
     c.setFont('MSGothic', 6.2)
-    c.drawString(mx - 39, gy + 100, 'HUSKYLENS 2 と隣り合わせ')
+    c.drawString(mx - 39, gy + 100, '車体前部・上を向く配置')
     c.drawString(mx - 39, gy + 92, '俯角 20〜25°')
     c.setFillColor(colors.white)
     c.setStrokeColor(ACCENT)
@@ -383,7 +383,7 @@ def paint_d435_diag(c, w, h, s):
         ['障害物は据え置き', 'D435 の検出を命令で加味'], ec=GREEN)
     c.setFillColor(DIM)
     c.setFont('MSGothic', 6.3)
-    c.drawString(x0, 8, 'HUSKYLENS 2 の配線は変更なし。電流計算と給電付きハブは 11 節の注参照')
+    c.drawString(x0, 8, '電流計算と給電付きハブのメモは 11 節の注を参照')
 
 
 # ================================================================ 本文
@@ -453,15 +453,16 @@ def build(s, w):
     out.append(Spacer(1, 8))
     out.append(Band('1', 'ねらいと全体像', s, w))
     out.append(Spacer(1, 5))
-    out.append(P('外で<b>地図を作って自分で走り</b>、<b>HUSKYLENS 2 に覚えさせた物を探しに行く</b>ことをねらいとします。'
+    out.append(P('外で<b>地図を作って自分で走り</b>、物を見つけたら近づいて止まることをねらいとします'
+                 '（HUSKYLENS 2 に覚えさせた物を探す役は今後のために取っておく）。'
                  '頭はラズパイ 4（地図と道決め）、足と安全は Arduino Uno R4 WiFi、足まわりは Hiwonder の履帯シャーシです。'
                  'ラズパイ 4 が止まっても、Uno が 0.5 秒で車を止めます。'))
     out += bullets([
         '<b>頭（ラズパイ 4）</b>：Ubuntu 24.04 ＋ ROS 2 Jazzy。LiDAR で地図（slam_toolbox）、'
-        '行き先までの道（Nav2）、場所の合わせ込み（エンコーダ＋IMU＋GPS の robot_localization）、スマホ画面・録画・Tailscale',
+        '行き先までの道（Nav2）、場所の合わせ込み（エンコーダ＋IMU の robot_localization）、スマホ画面・録画・Tailscale',
         '<b>足と安全（Uno R4 WiFi）</b>：ラズパイの命令でモーターを回す、エンコーダの数を返す、'
         '前方 30cm の物・傾き 25°・0.5 秒の通信断・スマホの「止まる」で止める',
-        '<b>目（HUSKYLENS 2）</b>：物を覚えて、見つけたら近づいて止まる。UART（D0・D1）＋レベル変換',
+        '<b>目（HUSKYLENS 2）</b>：物を覚えて、見つけたら近づいて止まる（<b>今回は不使用</b>。距離と地形は D435 が担当）',
         '<b>足まわり</b>：Hiwonder 4ch モーター基板（I2C 番地 0x34）＋ 12V ギアードモーター 2 個（ホールエンコーダ付）',
     ], s)
     out.append(Spacer(1, 4))
@@ -482,14 +483,13 @@ def build(s, w):
          ['モーター 2 個', '0.1 A ×2', 'ストール 1.5 A ×2', 'モーター基板（5〜15V）'],
          ['ラズパイ 4', '約 1.0 A', '15 W（約 1.4 A）', 'DROK ① → USB-C'],
          ['LiDAR（STL-27L）', '5V 0.29 A', '起動 0.54 A', 'ラズパイ 4 の USB'],
-         ['HUSKYLENS 2', '約 0.3 A', '3 W', 'DROK ②（カメラ専用）'],
-         ['Uno R4 ＋ センサー', '約 0.2 A', '—', 'VIN（6〜24V）'],
+         ['Uno R4 ＋ センサー', '約 0.2 A', '—', 'DROK ②（Uno 専用）'],
          ['合計', '—', '約 5 A', 'ヒューズ 7.5 A で守る']],
         s, w, [40 * mm, 28 * mm, 34 * mm, w - 102 * mm], align={1: 'LEFT'}))
     out.append(Spacer(1, 4))
     out.append(callout('5V を 1 個の DROK にまとめると 5 A を超える心配があるため、'
-                       '<b>DROK は 2 個</b>に分けます（① ラズパイ 4 と LiDAR・GPS・Uno の信号、② HUSKYLENS 2 だけ）。'
-                       'DROK ① の出力は組み込み前にテスターで <b>4.75〜5.25 V</b> を確かめてから差してください。',
+                       '<b>DROK は 2 個</b>に分けます（① ラズパイ 4・LiDAR・D435、② <b>Uno R4 の電源</b>）。'
+                       'DROK の出力は組み込み前にテスターで <b>4.75〜5.25 V</b>（① のめやす）を確かめてから差してください。',
                        s, w, 'warn', '分電'))
 
     # ---- 3. 接続
@@ -497,18 +497,16 @@ def build(s, w):
     out.append(Band('3', 'Uno R4 WiFi の接続', s, w))
     out.append(Spacer(1, 5))
     pins = [['ピン', 'つなぐ先', '線の色', 'メモ'],
-            ['VIN / GND', 'WAGO ＋／−（11.1V）', '赤／黒', '電源 6〜24V'],
-            ['D0 (RX) / D1 (TX)', 'レベル変換（BSS138）⇄ HUSKYLENS 2', '白／緑', 'UART（Serial1）。3.3V 側は LV に'],
-            ['D2 / D3', '超音波 左 TRIG / ECHO', 'だいだい／むらさき', 'HC-SR04'],
-            ['D4 / D5', '超音波 右 TRIG / ECHO', 'だいだい／むらさき', 'HC-SR04'],
-            ['A0', '電池電圧（100kΩ／33kΩ の間）', '緑（細）', '12.6 V → 3.1 V'],
+            ['電源', 'DROK ②（Uno 専用給電）', '赤／黒', '差す前に電圧を測る'],
             ['SDA / SCL', 'モーター基板（0x34）＋ IMU GY-BNO055（0x28）', '青／黄', 'I2C（Wire）で共用'],
             ['USB-C', 'ラズパイ 4 の USB-A', 'USB ケーブル', '命令は下り、エンコーダの数は上り'],
-            ['5V / 3.3V / GND', '超音波 VCC×2、レベル変換 HV／LV、各 GND', '赤／ピンク／黒（細）', '5V はモーター基板につながらない']]
+            ['D2〜D5', '超音波 HC-SR04 は廃止', '—', '空けておく'],
+            ['A0', '電池電圧（100kΩ／33kΩ の間）', '緑（細）', '12.6 V → 3.1 V'],
+            ['5V / 3.3V / GND', '予備（今回はつながらない）', '—', '5 V はモーター基板につながらない']]
     out.append(data_table(pins, s, w, [30 * mm, 62 * mm, 26 * mm, w - 118 * mm]))
     out.append(Spacer(1, 4))
-    out.append(callout('Uno（5V 信号）と HUSKYLENS 2（3.3V 信号）の間は必ず<b>レベル変換</b>を入れます。'
-                       'モーター基板の IIC ポートは <b>5V をつなぎません</b>（SCL/SDA/GND の 3 本）。',
+    out.append(callout('モーター基板の IIC ポートは <b>5V をつなぎません</b>（SCL/SDA/GND の 3 本）。'
+                       'HUSKYLENS 2 は今回は不使用のため、UART・レベル変換の配線はありません。',
                        s, w, 'warn', 'レベル'))
 
     # ---- 4. 部品の数字
@@ -520,7 +518,7 @@ def build(s, w):
              ['モーター基板 Hiwonder 4ch', 'SA8870C、電源 5〜15 V、1ch 2 A（最大 2.5 A）、5 V 出力 1 A、逆接続保護あり、I2C 番地 0x34'],
              ['車体 Hiwonder DPC-XGL2', '27 × 19.4 cm、2 層で約 1.9 kg、アルミ 2 mm、ばね 8 本、履帯（円周・幅は届いてから現物測定）'],
              ['LiDAR LDROBOT D800（STL-27L）', 'dToF、0.03〜25 m（黒い物は 10 m）、日光 60,000 lux まで、10 回転/秒、5 V 0.29 A（起動 0.54 A）'],
-             ['GPS VK-162（u-blox 7 G7020）', 'USB（NMEA）、横 2.5 m 以内、コールド起動 約 29 秒'],
+             ['GPS VK-162（u-blox 7 G7020）', 'USB（NMEA）、横 2.5 m 以内、コールド起動 約 29 秒。<b>今回は不使用</b>'],
              ['ラズパイ 4 モデル B 4GB', '5 V 3 A（最大 15 W）。ROS 2 Jazzy は Ubuntu 24.04。地図・道計算は Pi5 の約 1/2〜1/3'],
              ['HUSKYLENS 2（DFRobot）', '3.3〜5 V、1.5〜3 W、70 × 58 × 19 mm、90 g、UART / I2C、200 万画素 60 コマ/秒。今回は使用しない'],
              ['Intel RealSense D435（2026-12-07 購入・1 階へ移動済み）',
@@ -540,11 +538,11 @@ def build(s, w):
           'リポ 5200mAh、モーター基板（51 × 37）、DROK ①②、ヒューズ、WAGO ×2、D435（移動済み）、電源スイッチ（XT60 から更新）',
           '電池 27 ＋押さえ方式は再考 → 上のすき間 約 15 mm。11.1 V の太い線はここで終わる'],
          ['2 階（＝蓋の上・上板の上）',
-          'Uno R4（68.6 × 53.4）、IMU、レベル変換（ラズパイ 4 は下の箱へ移動）',
+          'Uno R4（68.6 × 53.4）、IMU（ラズパイ 4 は下の箱へ・GPS と HUSKYLENS 2 は不使用）',
           '幅 56.5 mm のラズパイ 4 は下の箱へ'],
          ['2 階の右うしろ', 'なし（電源スイッチは 1 階へ・XT60 から更新）',
            '配線は内側、振動対策は面ファスナー＋結束'],
-         ['ふたの上', 'LiDAR（まん中・柱 20 mm）、GPS（うしろ）', '日の光で点が乱れるので直射を避ける配置'],
+         ['ふたの上', 'LiDAR（まん中・柱 20 mm）', 'GPS は不使用（予備として保管）。日の光で点が乱れるので直射を避ける配置'],
          ['下の箱', 'Raspberry Pi 4 ＋ ケース（2 階から移動）', 'HC-SR04 は廃止。ケースの固定は 5-4 節'],
          ['全体の大きさ', '—', '長さ 270 × 幅 193 × 高さ 約 231 mm']],
         s, w, [52 * mm, 60 * mm, w - 112 * mm]))
@@ -557,9 +555,9 @@ def build(s, w):
     out.append(Spacer(1, 3))
     out.append(code_block(
         ['1 階（下から見た順）:  [モーター]  バッテリー（固定方式は再考）← 右側へ引き出す | モーター基板 | DROK① | DROK② | ヒューズ | WAGO＋／− | D435（移動済み）、電源スイッチ（XT60 から更新）',
-         '2 階（＝蓋の上）:   Uno R4 WiFi | IMU | レベル変換',
+         '2 階（＝蓋の上）:   Uno R4 WiFi | IMU',
          '2 階（右うしろ）: なし（電源スイッチは 1 階へ・XT60 から更新）',
-         'ふたの上:              LiDAR（中央・柱 20 mm） …… GPS（うしろ）',
+         'ふたの上:              LiDAR（中央・柱 20 mm） …… GPS は不使用（保管）',
          '下の箱:              ラズパイ 4 ＋ ケース（HC-SR04 廃止）'], s, w))
     out.append(Spacer(1, 8))
     out.append(Band('5-2', '各階ごとの機材構成（最終版）', s, w))
@@ -568,7 +566,7 @@ def build(s, w):
     out.append(data_table([
         ['階', '機材', '備考'],
         ['1 階', 'リポ HOOVO 3S 5200mAh、受け舟、モーター基板、DROK ①②、ヒューズ、WAGO ×2', '電源スイッチ（XT60 から更新）と D435（移動済み）もここ'],
-        ['2 階（蓋の上を含む）', 'Uno R4 WiFi、IMU GY-BNO055、レベル変換、LiDAR LDROBOT D800（真ん中・柱 20 mm）、GPS VK-162（うしろ）', 'カメラなし（HUSKYLENS 2 は今回不使用）。Raspberry Pi 4 は下の箱へ移動。LiDAR と GPS は蓋の上＝2 階として配置'],
+        ['2 階（蓋の上を含む）', 'Uno R4 WiFi、IMU GY-BNO055、LiDAR LDROBOT D800（真ん中・柱 20 mm）', 'カメラなし（HUSKYLENS 2 は不使用）。GPS も不使用（予備として保管）。Raspberry Pi 4 は下の箱へ移動'],
         ['下の箱', 'Raspberry Pi 4 ＋ ケース（2 階から移動）', '超音波 HC-SR04 は廃止。ケースの固定は 5-4 節'],
     ], s, w, [20 * mm, 90 * mm, w - 110 * mm]))
 
@@ -579,7 +577,7 @@ def build(s, w):
         ['車体', '購入したシャーシその物（履帯・車体・その 2 段の板）。空間ではない'],
         ['車体の中（下の箱）', '車体の下の構造の中。Raspberry Pi 4 ＋ ケースをここに入れる'],
         ['1 階', '1 階の床（ベースプレート）より上・上板より下の空間。リポ・モーター基板・DROK・ヒューズ・WAGO・D435・電源スイッチ'],
-        ['2 階（＝蓋の上）', '上板より上の空間と設置面。LiDAR・GPS・Uno R4・IMU・レベル変換'],
+        ['2 階（＝蓋の上）', '上板より上の空間と設置面。LiDAR・Uno R4・IMU（GPS は不使用）'],
     ], s, w, [40 * mm, w - 40 * mm]))
 
     out.append(Spacer(1, 8))
@@ -635,7 +633,7 @@ def build(s, w):
          ['② 安全', '障害物をよける・傾きすぎたら止まる・Wi-Fi が切れたら止まる', '6（超音波は既にある）'],
          ['③ AI', '物を覚えて自分で探す・見つけたら近づいて止まる。D435 で距離を直接読む（11 節）',
           '5、7（D435 は購入済み）'],
-         ['④ 地図で自動運転', 'ラズパイ 4 ＋ LiDAR で地図を作り、スマホで行き先を決めて障害物をよけて進む。GPS で公園内の場所。段差・穴は D435 の深度で予知', '1〜4、11（2 個目）、12（2 組目）'],
+         ['④ 地図で自動運転', 'ラズパイ 4 ＋ LiDAR で地図を作り、スマホで行き先を決めて障害物をよけて進む。段差・穴は D435 の深度で予知（GPS は今回は不使用）', '1〜4、11（2 個目）、12（2 組目）'],
          ['⑤ ゴール入れ', 'ゴール検出（Phase 3.5）→ 整列・捕捉・押し出し・得点表示（Phase 5）。10 節に書き方', '追加 約 ¥3,500〜4,900']],
         s, w, [34 * mm, 96 * mm, w - 130 * mm]))
     out.append(Spacer(1, 4))
@@ -679,10 +677,9 @@ def build(s, w):
     out += bullets([
         'モーター基板の「Power supply port」の形（ネジ端子かコネクタか）→ 線の付け方を決める',
         'リポの XT60 がオスかメスか → スイッチの向きを合わせる',
-        'HUSKYLENS 2 が 5 V 信号のままで大丈夫か → 大丈夫ならレベル変換は不要',
         'モーター基板の I2C の番地（Hiwonder の見本プログラムで確認、見込みは 0x34）',
         '電池の置き場所：柱 50 mm で 1 階に入るか。受け舟＋ゴム＋バンドで上のすき間 15 mm が残るか。受け舟のねじ穴（M3 ×3）位置',
-        'LiDAR キットに USB 変換基板が入っているか／GPS のチップ名（G7020 か）を実機で確認',
+        'LiDAR キットに USB 変換基板が入っているかを実機で確認',
         'GY-BNO055 の SDA・SCL が 3.3 V 引き上げか（テスター）→ 5 V 側とレベル変換を入れる',
         'DROK ① の出力が 4.75〜5.25 V か（テスター）',
         'エンコーダの 1 回転あたりの数 → 1 m 走らせて数える',
@@ -807,8 +804,8 @@ def build(s, w):
           'θb = θg の整列に距離を足して押し込み距離を制御。10 節の Phase 5（得点）の精度を上げる',
           '⑤ ゴール入れ／Phase 5'],
          ['探索役（変更不要）',
-          'HUSKYLENS 2 が覚えた物探しを続け役。UART・レベル変換・DROK ② の配線はそのまま',
-          '据え置き']],
+          'HUSKYLENS 2 は今回は不使用（予備として保管）。DROK ② は現在 Uno R4 の電源',
+          '—']],
         s, w, [36 * mm, 102 * mm, w - 138 * mm]))
     out.append(Spacer(1, 4))
     out.append(P('ソフトの入り口（ROS 2 Jazzy）', 'h3'))
@@ -825,12 +822,12 @@ def build(s, w):
     out.append(Spacer(1, 3))
     out.append(callout('USB 3.0 はラズパイ 4 の<b>青いポート</b>に直挿し（電気もデータも USB から、消費 5 V 約 0.5 A 級）。'
                        'ケーブルは 1 m 以内、面ファスナー＋結束で振動から守ります。Pi 4 の USB 合計は 1.2 A が上限で、'
-                       'LiDAR 0.29＋GPS 約 0.1＋D435 約 0.5 ≈ 0.9 A でおさまります。'
+                       'LiDAR 0.29＋D435 約 0.5 ≈ 0.8 A でおさまります。'
                        '再起動やノイズで不安定になったら、<b>5 V 給電付きの USB 3.0 ハブ</b>（約 ¥2,000）を'
-                       'DROK ② から供給するのが次善の策です。', s, w, 'warn', 'USB'))
+                       '使うのが次善の策です。', s, w, 'warn', 'USB'))
     out.append(Spacer(1, 3))
-    out.append(callout('直射日光下では深度が乱れがちです（能動 IR が弱まるため）。ボールの探索・検出は HUSKYLENS 2'
-                       '（HSV・09 節）をメインに残し、D435 は距離と段差の読み取りに回します。'
+    out.append(callout('直射日光下では深度が乱れがちです（能動 IR が弱まるため）。ボールの探索・検出は HSV 画像処理（09 節）を'
+                       'メインに残し、D435 は距離と段差の読み取りに回します。'
                        '深度の実測は Phase 3 で砂利上で行います。', s, w, 'info', '屋外'))
 
     # ---- 12. 出典・履歴
@@ -854,6 +851,7 @@ def build(s, w):
     out.append(Spacer(1, 4))
     out.append(data_table(
         [['版', '日付', '内容'],
+          ['v1.5', DATE, '配線の実態に合わせて訂正（ユーザー確認 2026-12-31）: DROK ② は Uno R4 の電源に使用（VIN からの 11.1 V 給電は廃止）、HUSKYLENS 2 は不使用（UART・レベル変換の記述を削除）、GPS は不使用（接続・積載・図 1・robot_localization の記述を修正）。詳細配線図の 1 枚版を 03_配線 に追加'],
           ['v1.4', DATE, 'battery_tray_v1.0 を削除（ユーザー指示）。5 節の 3D データ一覧と積載記述からバッテリー固定部品の記載を外し、実在する部品（integrated_mount・backplate・first_floor_plate）のみに訂正'],
           ['v1.3', DATE, '08_3Dデータに battery_tray_v1.0（受け舟・押さえ式）を追加：下面を 1 階プレートに直付け、ストラップ 3 本で上から押さえ、側面・上面・下面に放熱開口、M3 ×8 は 1 階プレートの既存 ⌀3.2 穴（x=±36.5）。5 節の 3D データ一覧と積載記述を実態に合わせて訂正（旧 battery_tray.stl／d435_mount.stl の記載を撤去）'],
          ['v1.2', DATE, '5-4 節の訂正：固定点 P2 は既存穴 F060（87.24, 140.28）。v1.1 で追加した F078 は同位置の重複のため撤去し、プレートに新設穴なし（3 点とも既存）。プレート図面 PDF を再生成。あわせて SolidCraft モデル first_floor_plate_v1.0.sc（08_3Dデータ）を追加'],
@@ -895,14 +893,12 @@ def paint_sysdiag(c, w, h, s):
     g = 10
     top = h - 1
     # 上段: センサー
-    xs = cols(5, w, g)
+    xs = cols(3, w, g)
     h1 = tier(c, top, [
         ('LiDAR STL-27L', ['0.03〜25 m（黒 10 m）', '日光 60k lux まで', 'USB → ラズパイ 4']),
-        ('GPS VK-162', ['USB（NMEA）', '横 2.5 m 以内', 'コールド起動 29 秒']),
-        ('HUSKYLENS 2', ['AI カメラ・200 万画素', 'UART（D0・D1）', '＋レベル変換 3.3 V']),
         ('超音波 ×2', ['HC-SR04 前左右', 'D2〜D5', '前 30 cm']),
         ('IMU GY-BNO055', ['I2C 番地 0x28', '傾き 25° で停止', '3〜5 V']),
-    ], xs, [GREEN, GREEN, ACCENT, ACCENT, ACCENT])
+    ], xs, [GREEN, ACCENT, ACCENT])
     # 中段: 頭と足
     y2 = top - h1 - 33
     pw = w * 0.50
@@ -910,7 +906,7 @@ def paint_sysdiag(c, w, h, s):
     xs2 = [(0, pw), (pw + 30, uw)]
     h2 = tier(c, y2, [
         ('ラズパイ 4（頭）', ['Ubuntu 24.04 ＋ ROS 2 Jazzy', '地図 slam_toolbox・道 Nav2',
-                          '場所＝エンコーダ＋IMU＋GPS', 'スマホ画面・録画・Tailscale']),
+                          '場所＝エンコーダ＋IMU', 'スマホ画面・録画・Tailscale']),
         ('Arduino Uno R4 WiFi（足と安全）', ['命令でモーターを回す／数を返す',
                                         '止まる: 前 30 cm・傾き 25°',
                                         '0.5 秒 連絡なし・スマホ「止まる」']),
@@ -923,14 +919,14 @@ def paint_sysdiag(c, w, h, s):
     xs3 = x3a + x3b
     h3 = tier(c, y3, [
         ('スマホ（Wi-Fi）', ['地図・映像・行き先', '「止まる」ボタン']),
-        ('電源系', ['11.1 V → ヒューズ 7.5 A', 'DROK ① 頭／② カメラ']),
+        ('電源系', ['11.1 V → ヒューズ 7.5 A', 'DROK ① 頭／② Uno 電源']),
         ('モーター基板 Hiwonder', ['I2C 番地 0x34', '1ch 2 A（最大 2.5 A）']),
         ('モーター 2 個', ['JGB3865 12 V 45:1', 'ホールエンコーダ']),
     ], xs3, [ACCENT, RED, ACCENT, ACCENT])
     # 上段 → 中段（的を絞って扇状に）
     def cx_of(i):
         return xs[i][0] + xs[i][1] / 2.0
-    targets = [(0, 0.22, GREEN), (0, 0.62, GREEN), (1, 0.20, ACCENT), (1, 0.58, ACCENT), (1, 0.90, ACCENT)]
+    targets = [(0, 0.22, GREEN), (1, 0.20, ACCENT), (1, 0.58, ACCENT)]
     for i, (box_i, fx, col) in enumerate(targets):
         tx = xs2[box_i][0] + xs2[box_i][1] * fx
         arrow(c, cx_of(i), top - h1 - 1, tx, y2 + 1, col)
@@ -973,8 +969,8 @@ def paint_powerdiag(c, w, h, s):
     h2 = tier(c, y2, [
         ('モーター基板', ['Power port 5〜15 V', '1ch 2 A まで'],),
         ('DROK ①', ['5.2 V を 5.0 V に', 'USB-C → ラズパイ 4'],),
-        ('DROK ②', ['5.2 V 5 A', 'HUSKYLENS 2 だけ'],),
-        ('Uno R4：VIN／GND', ['6〜24 V', 'A0 で電池電圧 3.1 V'],),
+        ('DROK ②', ['5.2 V 5 A', 'Uno R4 の電源だけ'],),
+        ('Uno R4：電源', ['DROK ② から給電', 'A0 で電池電圧 3.1 V'],),
     ], xs, [ACCENT, ACCENT, ACCENT, ACCENT])
     for i in range(3):
         arrow(c, xs[i][0] + xs[i][1], top - h1 / 2.0, xs[i + 1][0] - 1, top - h1 / 2.0, RED)

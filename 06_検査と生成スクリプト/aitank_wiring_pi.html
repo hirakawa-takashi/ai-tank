@@ -7,133 +7,16 @@
 body{margin:0;background:#f5f6f8;font-family:"Meiryo","Yu Gothic",sans-serif}
 .wrap{padding:12px}
 h1{font-size:16px;margin:4px 0 8px;color:#222}
-svg{background:#fff;border:1px solid #ddd;border-radius:6px}
-text{font-family:"Meiryo","Yu Gothic",sans-serif}
+p{font-size:13px;color:#444;margin:4px 0 10px}
+img{max-width:100%;height:auto;background:#fff;border:1px solid #ddd;border-radius:6px}
 </style>
 </head>
 <body>
 <div class="wrap">
-<h1>ラズパイ 4 のつなぎかた（ピンヘッダーは 0 本）</h1>
-<svg width="1040" height="680" viewBox="0 0 1040 680">
-<defs>
-<marker id="aP" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0L8,4L0,8z" fill="#7b1fa2"/></marker>
-<marker id="aB" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0L8,4L0,8z" fill="#1565c0"/></marker>
-<marker id="aY" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0L8,4L0,8z" fill="#f9a825"/></marker>
-<marker id="aR" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0L8,4L0,8z" fill="#c62828"/></marker>
-<marker id="aG" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0L8,4L0,8z" fill="#2e7d32"/></marker>
-</defs>
-
-<!-- Raspberry Pi -->
-<rect x="360" y="30" width="300" height="120" rx="8" fill="#e8f5e9" stroke="#2e7d32" stroke-width="2"/>
-<text x="510" y="55" text-anchor="middle" font-size="16" font-weight="bold" fill="#1b5e20">ラズパイ 4（頭）</text>
-<text x="375" y="80" font-size="12" fill="#333">USB 3.0（青）×1・USB 2.0 ×1・</text>
-<text x="375" y="98" font-size="12" fill="#333">USB-C 電源・micro HDMI ×2</text>
-<text x="375" y="122" font-size="12" fill="#666">LAN（有線でも可）</text>
-
-<!-- GPIO note -->
-<rect x="360" y="170" width="300" height="56" rx="8" fill="#eeeeee" stroke="#9e9e9e" stroke-dasharray="5,4"/>
-<text x="510" y="193" text-anchor="middle" font-size="13" font-weight="bold" fill="#616161">40 ピンヘッダー ＝ 配線 0 本</text>
-<text x="510" y="212" text-anchor="middle" font-size="11" fill="#757575">（今は使わない・空けておく）</text>
-
-<!-- Uno -->
-<rect x="770" y="290" width="250" height="120" rx="8" fill="#ede7f6" stroke="#4527a0" stroke-width="2"/>
-<text x="895" y="315" text-anchor="middle" font-size="15" font-weight="bold" fill="#311b92">Uno R4 WiFi（足と安全）</text>
-<text x="785" y="340" font-size="11" fill="#333">SDA・SCL（I2C・5V の世界）</text>
-<text x="785" y="358" font-size="11" fill="#333">D1（TX）→ HUSKYLENS</text>
-<text x="785" y="376" font-size="11" fill="#333">ラズパイ不在でも 0.5 秒で停車</text>
-
-<!-- LiDAR -->
-<rect x="770" y="40" width="250" height="56" rx="6" fill="#e3f2fd" stroke="#1565c0"/>
-<text x="895" y="63" text-anchor="middle" font-size="13" font-weight="bold" fill="#0d47a1">LiDAR STL-27L</text>
-<text x="895" y="82" text-anchor="middle" font-size="11" fill="#333">USB（5V 0.29A）</text>
-
-<!-- GPS -->
-<rect x="770" y="116" width="250" height="56" rx="6" fill="#e3f2fd" stroke="#1565c0"/>
-<text x="895" y="139" text-anchor="middle" font-size="13" font-weight="bold" fill="#0d47a1">GPS（u-blox 7）</text>
-<text x="895" y="158" text-anchor="middle" font-size="11" fill="#333">USB</text>
-
-<!-- D435 -->
-<rect x="770" y="192" width="250" height="56" rx="6" fill="#bbdefb" stroke="#0d47a1" stroke-width="2"/>
-<text x="895" y="215" text-anchor="middle" font-size="13" font-weight="bold" fill="#0d47a1">D435 カメラ</text>
-<text x="895" y="234" text-anchor="middle" font-size="11" fill="#333">USB 3.0 青ポート直挿し</text>
-
-<!-- Motor board -->
-<rect x="360" y="430" width="230" height="80" rx="6" fill="#fce4ec" stroke="#ad1457"/>
-<text x="475" y="455" text-anchor="middle" font-size="13" font-weight="bold" fill="#880e4f">モーター基板 SA8870C</text>
-<text x="475" y="474" text-anchor="middle" font-size="11" fill="#333">I2C 0x34・1ch 2A</text>
-<text x="475" y="492" text-anchor="middle" font-size="11" fill="#333">IIC 端口＝SCL/SDA/GND の 3 本</text>
-
-<!-- IMU -->
-<rect x="360" y="540" width="230" height="70" rx="6" fill="#fce4ec" stroke="#ad1457"/>
-<text x="475" y="565" text-anchor="middle" font-size="13" font-weight="bold" fill="#880e4f">IMU GY-BNO055</text>
-<text x="475" y="584" text-anchor="middle" font-size="11" fill="#333">I2C 0x28・傾き 25° で停止</text>
-
-<!-- HUSKYLENS -->
-<rect x="770" y="450" width="250" height="66" rx="6" fill="#fff8e1" stroke="#f57f17"/>
-<text x="895" y="475" text-anchor="middle" font-size="13" font-weight="bold" fill="#e65100">HUSKYLENS 2</text>
-<text x="895" y="494" text-anchor="middle" font-size="11" fill="#333">DROK② 専用給電・信号は Uno D1</text>
-
-<!-- Battery / DROK -->
-<rect x="40" y="290" width="240" height="80" rx="6" fill="#ffebee" stroke="#b71c1c"/>
-<text x="160" y="315" text-anchor="middle" font-size="13" font-weight="bold" fill="#b71c1c">リポ 12V＋ヒューズ</text>
-<text x="160" y="334" text-anchor="middle" font-size="11" fill="#333">DROK① 5.0〜5.1V 5A</text>
-<text x="160" y="352" text-anchor="middle" font-size="11" fill="#333">→ ラズパイ・Uno・センサー側</text>
-
-<rect x="40" y="450" width="240" height="60" rx="6" fill="#ffebee" stroke="#b71c1c"/>
-<text x="160" y="474" text-anchor="middle" font-size="13" font-weight="bold" fill="#b71c1c">DROK② 5V</text>
-<text x="160" y="493" text-anchor="middle" font-size="11" fill="#333">→ HUSKYLENS 専用</text>
-
-<!-- USB arrows Pi -> right -->
-<line x1="660" y1="68" x2="766" y2="68" stroke="#7b1fa2" stroke-width="2.5" marker-end="url(#aP)"/>
-<text x="713" y="60" text-anchor="middle" font-size="11" fill="#4a148c">USB</text>
-<line x1="660" y1="100" x2="700" y2="100" stroke="#7b1fa2" stroke-width="2.5"/>
-<line x1="700" y1="100" x2="700" y2="144" stroke="#7b1fa2" stroke-width="2.5"/>
-<line x1="700" y1="144" x2="766" y2="144" stroke="#7b1fa2" stroke-width="2.5" marker-end="url(#aP)"/>
-<text x="722" y="136" text-anchor="middle" font-size="11" fill="#4a148c">USB</text>
-<line x1="660" y1="120" x2="716" y2="120" stroke="#7b1fa2" stroke-width="2.5"/>
-<line x1="716" y1="120" x2="716" y2="220" stroke="#7b1fa2" stroke-width="2.5"/>
-<line x1="716" y1="220" x2="766" y2="220" stroke="#7b1fa2" stroke-width="2.5" marker-end="url(#aP)"/>
-<text x="730" y="212" text-anchor="middle" font-size="11" fill="#4a148c">USB 3.0</text>
-<line x1="660" y1="140" x2="740" y2="140" stroke="#7b1fa2" stroke-width="2.5"/>
-<line x1="740" y1="140" x2="740" y2="330" stroke="#7b1fa2" stroke-width="2.5"/>
-<line x1="740" y1="330" x2="766" y2="330" stroke="#7b1fa2" stroke-width="2.5" marker-end="url(#aP)"/>
-<text x="700" y="270" font-size="11" fill="#4a148c">USB（命令↓・</text>
-<text x="700" y="286" font-size="11" fill="#4a148c">エンコーダ数↑）</text>
-
-<!-- I2C from Uno to motor board and IMU -->
-<line x1="770" y1="360" x2="640" y2="360" stroke="#1565c0" stroke-width="2"/>
-<line x1="640" y1="360" x2="640" y2="455" stroke="#1565c0" stroke-width="2"/>
-<line x1="640" y1="455" x2="594" y2="455" stroke="#1565c0" stroke-width="2" marker-end="url(#aB)"/>
-<line x1="640" y1="360" x2="640" y2="565" stroke="#f9a825" stroke-width="2"/>
-<line x1="640" y1="565" x2="594" y2="565" stroke="#f9a825" stroke-width="2" marker-end="url(#aY)"/>
-<text x="655" y="380" font-size="11" fill="#0d47a1">SDA（青）</text>
-<text x="655" y="396" font-size="11" fill="#f57f17">SCL（黄）</text>
-<text x="600" y="520" font-size="11" fill="#555">同じ線に 2 つ</text>
-<text x="600" y="536" font-size="11" fill="#555">（0x34・0x28）</text>
-
-<!-- Uno D1 -> HUSKYLENS -->
-<line x1="895" y1="410" x2="895" y2="446" stroke="#2e7d32" stroke-width="2" marker-end="url(#aG)"/>
-<text x="905" y="432" font-size="11" fill="#2e7d32">D1（緑）</text>
-
-<!-- power arrows -->
-<line x1="280" y1="320" x2="320" y2="320" stroke="#c62828" stroke-width="2.5"/>
-<line x1="320" y1="320" x2="320" y2="90" stroke="#c62828" stroke-width="2.5"/>
-<line x1="320" y1="90" x2="356" y2="90" stroke="#c62828" stroke-width="2.5" marker-end="url(#aR)"/>
-<text x="300" y="200" font-size="11" fill="#b71c1c">USB-C 5V</text>
-<line x1="280" y1="350" x2="475" y2="350" stroke="#c62828" stroke-width="2"/>
-<line x1="475" y1="350" x2="475" y2="426" stroke="#c62828" stroke-width="2" marker-end="url(#aR)"/>
-<text x="482" y="395" font-size="11" fill="#b71c1c">12V（VM）</text>
-<line x1="280" y1="480" x2="766" y2="480" stroke="#c62828" stroke-width="2" marker-end="url(#aR)"/>
-<text x="520" y="472" font-size="11" fill="#b71c1c">5V 専用</text>
-
-<!-- legend -->
-<rect x="40" y="560" width="240" height="100" rx="6" fill="#fafafa" stroke="#ccc"/>
-<text x="52" y="580" font-size="12" font-weight="bold" fill="#333">凡例</text>
-<line x1="52" y1="596" x2="86" y2="596" stroke="#7b1fa2" stroke-width="2.5"/><text x="92" y="600" font-size="11" fill="#333">USB（ラズパイのつなぎ）</text>
-<line x1="52" y1="614" x2="86" y2="614" stroke="#1565c0" stroke-width="2"/><line x1="52" y1="614" x2="86" y2="614" stroke="#1565c0" stroke-width="2"/><text x="92" y="618" font-size="11" fill="#333">I2C（Uno の SDA/SCL）</text>
-<line x1="52" y1="632" x2="86" y2="632" stroke="#c62828" stroke-width="2"/><text x="92" y="636" font-size="11" fill="#333">電源</text>
-<line x1="52" y1="650" x2="86" y2="650" stroke="#9e9e9e" stroke-dasharray="4,3"/><text x="92" y="654" font-size="11" fill="#333">未使用（ピンヘッダー 0 本）</text>
-</svg>
+<h1>AIタンク 詳細配線図（1 枚版）</h1>
+<p>正しい配線図は <b>03_配線\AIタンク_詳細配線図_v1.1.svg</b>（同じく .png）です。このページは表示用です。<br>
+2026-12-31 のユーザー確認で次の点を修正済み: DROK② は Uno R4 の電源に使用、HUSKYLENS 2 は不使用（削除）、GPS（VK-162）は不使用。</p>
+<img src="../03_配線/AIタンク_詳細配線図_v1.1.svg" alt="AIタンク 詳細配線図 v1.1">
 </div>
 </body>
 </html>

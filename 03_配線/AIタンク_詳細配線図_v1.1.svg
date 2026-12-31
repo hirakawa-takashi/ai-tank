@@ -3,7 +3,6 @@
   <marker id="aR" markerWidth="9" markerHeight="9" refX="7.5" refY="4.5" orient="auto"><path d="M0,0L9,4.5L0,9z" fill="#c62828"/></marker>
   <marker id="aP" markerWidth="9" markerHeight="9" refX="7.5" refY="4.5" orient="auto"><path d="M0,0L9,4.5L0,9z" fill="#6a1b9a"/></marker>
   <marker id="aB" markerWidth="9" markerHeight="9" refX="7.5" refY="4.5" orient="auto"><path d="M0,0L9,4.5L0,9z" fill="#1565c0"/></marker>
-  <marker id="aG" markerWidth="9" markerHeight="9" refX="7.5" refY="4.5" orient="auto"><path d="M0,0L9,4.5L0,9z" fill="#2e7d32"/></marker>
   <marker id="aK" markerWidth="9" markerHeight="9" refX="7.5" refY="4.5" orient="auto"><path d="M0,0L9,4.5L0,9z" fill="#757575"/></marker>
 </defs>
 
@@ -12,7 +11,7 @@
 <!-- ===== タイトル ===== -->
 <rect x="20" y="16" width="1560" height="62" rx="8" fill="#263238"/>
 <text x="44" y="56" font-size="26" font-weight="bold" fill="#ffffff">AI-タンク 詳細配線図（1 枚版）</text>
-<text x="1556" y="42" text-anchor="end" font-size="14" fill="#b0bec5">v1.0　2026-12-31　出典: 仕様書 v1.0（接続・電源の節）</text>
+<text x="1556" y="42" text-anchor="end" font-size="14" fill="#b0bec5">v1.1　2026-12-31　DROK② は Uno 電源・HUSKYLENS 2 と GPS は不使用を反映</text>
 <text x="1556" y="64" text-anchor="end" font-size="13" fill="#b0bec5">車体: Hiwonder DPC-XGL2（2 段）／頭: ラズパイ 4／足と安全: Uno R4 WiFi</text>
 
 <!-- ===== 電源系（左列） ===== -->
@@ -42,18 +41,18 @@
 
 <rect x="30" y="442" width="220" height="88" rx="8" fill="#ffebee" stroke="#b71c1c" stroke-width="2"/>
 <text x="140" y="466" text-anchor="middle" font-size="14" font-weight="bold" fill="#b71c1c">WAGO ＋／− ×2</text>
-<text x="140" y="486" text-anchor="middle" font-size="12" fill="#333">221-415（5 本用）</text>
-<text x="140" y="504" text-anchor="middle" font-size="12" fill="#333">−（黒）は 5 本ともここへ</text>
+<text x="140" y="486" text-anchor="middle" font-size="12" fill="#333">221-415</text>
+<text x="140" y="504" text-anchor="middle" font-size="12" fill="#333">−（黒）は全部ここへ</text>
 <text x="140" y="521" text-anchor="middle" font-size="11" fill="#666">＋11.1 V の太い線は 1 階で終わる</text>
 
 <!-- WAGO → DROK① -->
 <polyline points="250,470 268,470 268,452 284,452" fill="none" stroke="#c62828" stroke-width="3" marker-end="url(#aR)"/>
-<!-- WAGO → VIN（Uno） -->
-<polyline points="250,500 795,500 795,436 826,436" fill="none" stroke="#c62828" stroke-width="3" marker-end="url(#aR)"/>
-<text x="470" y="493" font-size="12" font-weight="bold" fill="#c62828">＋11.1 V（赤）→ Uno VIN／GND（6〜24 V）</text>
 <!-- WAGO → モーター基板 -->
 <polyline points="140,530 140,652 456,652" fill="none" stroke="#c62828" stroke-width="3" marker-end="url(#aR)"/>
 <text x="160" y="600" font-size="12" font-weight="bold" fill="#c62828">＋11.1 V（VM・5〜15 V）</text>
+<!-- WAGO → DROK②（Uno 電源） -->
+<polyline points="250,516 272,516 272,1140 1150,1140 1150,732 1134,732" fill="none" stroke="#c62828" stroke-width="3" marker-end="url(#aR)"/>
+<text x="700" y="1132" text-anchor="middle" font-size="12" font-weight="bold" fill="#c62828">＋11.1 V（DROK② へ）</text>
 
 <!-- DROK① -->
 <rect x="288" y="418" width="150" height="68" rx="8" fill="#fff3e0" stroke="#e65100" stroke-width="2"/>
@@ -98,13 +97,6 @@
 <line x1="760" y1="140" x2="826" y2="140" stroke="#6a1b9a" stroke-width="3" marker-end="url(#aP)"/>
 <text x="793" y="132" text-anchor="middle" font-size="12" font-weight="bold" fill="#6a1b9a">USB</text>
 
-<rect x="830" y="200" width="300" height="72" rx="8" fill="#e3f2fd" stroke="#1565c0" stroke-width="2"/>
-<text x="980" y="224" text-anchor="middle" font-size="14" font-weight="bold" fill="#0d47a1">GPS VK-162（u-blox 7）</text>
-<text x="980" y="244" text-anchor="middle" font-size="11" fill="#333">2 階・うしろ（直射を避ける）</text>
-<text x="980" y="262" text-anchor="middle" font-size="11" fill="#333">USB（NMEA）・横 2.5 m 以内・起動 29 秒</text>
-<line x1="760" y1="236" x2="826" y2="236" stroke="#6a1b9a" stroke-width="3" marker-end="url(#aP)"/>
-<text x="793" y="228" text-anchor="middle" font-size="12" font-weight="bold" fill="#6a1b9a">USB</text>
-
 <!-- Pi ⇄ Uno（USB） -->
 <polyline points="760,252 792,252 792,344 826,344" fill="none" stroke="#6a1b9a" stroke-width="3" marker-end="url(#aP)"/>
 <text x="800" y="290" font-size="12" font-weight="bold" fill="#6a1b9a">USB-C↔A</text>
@@ -114,10 +106,10 @@
 <rect x="830" y="322" width="300" height="160" rx="10" fill="#ede7f6" stroke="#4527a0" stroke-width="3"/>
 <text x="980" y="348" text-anchor="middle" font-size="16" font-weight="bold" fill="#311b92">Uno R4 WiFi（足と安全・2 階）</text>
 <text x="844" y="372" font-size="12" fill="#333">モーターを回す・エンコーダの数を返す</text>
-<text x="844" y="392" font-size="12" fill="#333">給電: VIN 6〜24 V（WAGO ＋11.1 V）</text>
+<text x="844" y="392" font-size="12" fill="#c62828" font-weight="bold">給電: DROK ②（Uno 専用）</text>
 <text x="844" y="412" font-size="12" fill="#c62828" font-weight="bold">止まる: 傾き 25°・連絡 0.5 秒なし</text>
 <text x="844" y="430" font-size="12" fill="#c62828" font-weight="bold">　　　スマホ「止まる」・ラズパイ止まりでも 0.5 秒で停車</text>
-<text x="844" y="452" font-size="11" fill="#555">信号は 5 V の世界（3.3 V 物にはレベル変換）</text>
+<text x="844" y="452" font-size="11" fill="#555">信号は 5 V の世界</text>
 <text x="844" y="470" font-size="11" fill="#757575">A0: 電池電圧（100 kΩ／33 kΩ で 12.6 V → 3.1 V）</text>
 
 <!-- I2C バス: Uno → モーター基板・IMU -->
@@ -131,6 +123,13 @@
 <text x="980" y="600" text-anchor="middle" font-size="14" font-weight="bold" fill="#880e4f">IMU GY-BNO055（2 階）</text>
 <text x="980" y="620" text-anchor="middle" font-size="11" fill="#333">I2C 番地 0x28・傾き 25° で Uno が停止</text>
 <text x="980" y="638" text-anchor="middle" font-size="11" fill="#333">3〜5 V・SDA/SCL が 3.3 V 引き上げか実測で確認</text>
+
+<!-- DROK②（Uno 電源） -->
+<rect x="830" y="700" width="300" height="64" rx="8" fill="#fff3e0" stroke="#e65100" stroke-width="2"/>
+<text x="980" y="724" text-anchor="middle" font-size="14" font-weight="bold" fill="#e65100">DROK ②（5 V 5 A）</text>
+<text x="980" y="748" text-anchor="middle" font-size="12" fill="#333">→ Uno R4 の電源（差す前に電圧を測る）</text>
+<!-- DROK② → Uno -->
+<polyline points="1130,716 1140,716 1140,455 1134,455" fill="none" stroke="#c62828" stroke-width="2.5" marker-end="url(#aR)"/>
 
 <!-- ===== モーター基板とモーター ===== -->
 <rect x="460" y="596" width="284" height="112" rx="8" fill="#fce4ec" stroke="#ad1457" stroke-width="2"/>
@@ -158,75 +157,49 @@
 <text x="545" y="746" font-size="11" fill="#455a64">（モーター 2 個）</text>
 <text x="460" y="868" font-size="11" fill="#666">エンコーダの数: モーター → 基板（I2C 0x34）→ Uno → USB → ラズパイ 4</text>
 
-<!-- ===== 予備: HUSKYLENS 2（今回不使用） ===== -->
-<rect x="288" y="884" width="150" height="64" rx="8" fill="#f5f5f5" stroke="#9e9e9e" stroke-width="2" stroke-dasharray="6,4"/>
-<text x="363" y="908" text-anchor="middle" font-size="13" font-weight="bold" fill="#616161">DROK ②（予備）</text>
-<text x="363" y="926" text-anchor="middle" font-size="11" fill="#616161">5 V 5 A</text>
-<text x="363" y="942" text-anchor="middle" font-size="10" fill="#757575">HUSKYLENS 2 専用</text>
-
-<rect x="288" y="984" width="230" height="110" rx="8" fill="#f5f5f5" stroke="#9e9e9e" stroke-width="2" stroke-dasharray="6,4"/>
-<text x="403" y="1008" text-anchor="middle" font-size="13" font-weight="bold" fill="#616161">HUSKYLENS 2（今回不使用・予備）</text>
-<text x="403" y="1028" text-anchor="middle" font-size="11" fill="#616161">AI カメラ・物を覚えて探す</text>
-<text x="403" y="1046" text-anchor="middle" font-size="11" fill="#616161">レベル変換 BSS138（3.3 V 側は LV）</text>
-<text x="403" y="1064" text-anchor="middle" font-size="11" fill="#616161">UART は Uno の D0（RX）・D1（TX）</text>
-<text x="403" y="1082" text-anchor="middle" font-size="10" fill="#757575">5 V 信号と 3.3 V 信号の間に必ずレベル変換</text>
-
-<polyline points="1130,470 1150,470 1150,1140 403,1140 403,1098" fill="none" stroke="#9e9e9e" stroke-width="2" stroke-dasharray="6,4" marker-end="url(#aK)"/>
-<text x="700" y="1132" text-anchor="middle" font-size="11" fill="#757575">UART（予備・今回つながない）</text>
-<line x1="363" y1="948" x2="363" y2="980" stroke="#9e9e9e" stroke-width="2" stroke-dasharray="5,4" marker-end="url(#aK)"/>
-<text x="373" y="970" font-size="10" fill="#757575">5 V 専用</text>
-<polyline points="250,516 272,516 272,916 284,916" fill="none" stroke="#9e9e9e" stroke-width="2" stroke-dasharray="5,4" marker-end="url(#aK)"/>
-<text x="266" y="700" text-anchor="end" font-size="10" fill="#757575">＋11.1 V（予備）</text>
-
 <!-- ===== 右 sidebar ===== -->
 <!-- 凡例 -->
-<rect x="1170" y="104" width="400" height="196" rx="8" fill="#fafafa" stroke="#cccccc"/>
+<rect x="1170" y="104" width="400" height="180" rx="8" fill="#fafafa" stroke="#cccccc"/>
 <text x="1186" y="130" font-size="15" font-weight="bold" fill="#333">凡例（線の色）</text>
-<line x1="1186" y1="150" x2="1230" y2="150" stroke="#c62828" stroke-width="3"/><text x="1240" y="155" font-size="12" fill="#333">電源（＋11.1 V／5 V・− は黒 5 本が WAGO − へ）</text>
+<line x1="1186" y1="150" x2="1230" y2="150" stroke="#c62828" stroke-width="3"/><text x="1240" y="155" font-size="12" fill="#333">電源（＋11.1 V／5 V・− は黒が WAGO − へ）</text>
 <line x1="1186" y1="176" x2="1230" y2="176" stroke="#6a1b9a" stroke-width="3"/><text x="1240" y="181" font-size="12" fill="#333">USB（ラズパイ 4 へのつなぎ）</text>
 <line x1="1186" y1="202" x2="1230" y2="202" stroke="#1565c0" stroke-width="2.5"/><text x="1240" y="207" font-size="12" fill="#333">I2C（Uno の SDA／SCL・0x34 と 0x28 共用）</text>
 <line x1="1186" y1="228" x2="1230" y2="228" stroke="#455a64" stroke-width="2.5"/><text x="1240" y="233" font-size="12" fill="#333">モーター配線（PH2.0 6 ピン）</text>
 <line x1="1186" y1="254" x2="1230" y2="254" stroke="#546e7a" stroke-width="2" stroke-dasharray="5,4"/><text x="1240" y="259" font-size="12" fill="#333">Wi-Fi（線なし・スマホとの通信）</text>
-<line x1="1186" y1="280" x2="1230" y2="280" stroke="#9e9e9e" stroke-width="2" stroke-dasharray="5,4"/><text x="1240" y="285" font-size="12" fill="#333">予備・今回つながない（HUSKYLENS 2 系）</text>
 
 <!-- Uno ピン表 -->
-<rect x="1170" y="320" width="400" height="330" rx="8" fill="#fafafa" stroke="#cccccc"/>
-<text x="1186" y="346" font-size="15" font-weight="bold" fill="#333">Uno R4 WiFi のピン割当</text>
-<line x1="1186" y1="356" x2="1554" y2="356" stroke="#dddddd"/>
-<text x="1186" y="378" font-size="12" font-weight="bold" fill="#311b92">VIN／GND</text>
-<text x="1330" y="378" font-size="12" fill="#333">WAGO ＋／−（11.1 V・赤／黒）</text>
-<text x="1186" y="404" font-size="12" font-weight="bold" fill="#311b92">SDA／SCL</text>
-<text x="1330" y="404" font-size="12" fill="#333">モーター基板 0x34 ＋ IMU 0x28</text>
-<text x="1330" y="422" font-size="11" fill="#666">（青／黄・I2C 共用・15 cm 以内）</text>
-<text x="1186" y="448" font-size="12" font-weight="bold" fill="#311b92">USB-C</text>
-<text x="1330" y="448" font-size="12" fill="#333">ラズパイ 4 の USB-A</text>
-<text x="1330" y="466" font-size="11" fill="#666">（命令は下り・エンコーダの数は上り）</text>
-<text x="1186" y="492" font-size="12" font-weight="bold" fill="#757575">D0（RX）／D1（TX）</text>
-<text x="1330" y="492" font-size="12" fill="#757575">レベル変換 ⇄ HUSKYLENS 2（予備）</text>
-<text x="1330" y="510" font-size="11" fill="#757575">UART・白／緑・3.3 V 側は LV へ</text>
-<text x="1186" y="536" font-size="12" font-weight="bold" fill="#757575">D2〜D5</text>
-<text x="1330" y="536" font-size="12" fill="#757575">超音波 HC-SR04 は廃止（空けておく）</text>
-<text x="1186" y="562" font-size="12" font-weight="bold" fill="#311b92">A0</text>
-<text x="1330" y="562" font-size="12" fill="#333">電池電圧（100 kΩ／33 kΩ の間）</text>
-<text x="1330" y="580" font-size="11" fill="#666">12.6 V → 3.1 V・緑（細）</text>
-<text x="1186" y="606" font-size="12" font-weight="bold" fill="#311b92">5V／3.3V／GND</text>
-<text x="1330" y="606" font-size="12" fill="#333">レベル変換の HV／LV と各 GND</text>
-<text x="1330" y="624" font-size="11" fill="#c62828">5 V はモーター基板につながらない</text>
+<rect x="1170" y="304" width="400" height="310" rx="8" fill="#fafafa" stroke="#cccccc"/>
+<text x="1186" y="330" font-size="15" font-weight="bold" fill="#333">Uno R4 WiFi のピン割当</text>
+<line x1="1186" y1="340" x2="1554" y2="340" stroke="#dddddd"/>
+<text x="1186" y="362" font-size="12" font-weight="bold" fill="#311b92">電源</text>
+<text x="1330" y="362" font-size="12" fill="#333">DROK ②（Uno 専用・差す前に電圧確認）</text>
+<text x="1186" y="388" font-size="12" font-weight="bold" fill="#311b92">SDA／SCL</text>
+<text x="1330" y="388" font-size="12" fill="#333">モーター基板 0x34 ＋ IMU 0x28</text>
+<text x="1330" y="406" font-size="11" fill="#666">（青／黄・I2C 共用・15 cm 以内）</text>
+<text x="1186" y="432" font-size="12" font-weight="bold" fill="#311b92">USB-C</text>
+<text x="1330" y="432" font-size="12" fill="#333">ラズパイ 4 の USB-A</text>
+<text x="1330" y="450" font-size="11" fill="#666">（命令は下り・エンコーダの数は上り）</text>
+<text x="1186" y="476" font-size="12" font-weight="bold" fill="#757575">D2〜D5</text>
+<text x="1330" y="476" font-size="12" fill="#757575">超音波 HC-SR04 は廃止（空けておく）</text>
+<text x="1186" y="502" font-size="12" font-weight="bold" fill="#311b92">A0</text>
+<text x="1330" y="502" font-size="12" fill="#333">電池電圧（100 kΩ／33 kΩ の間）</text>
+<text x="1330" y="520" font-size="11" fill="#666">12.6 V → 3.1 V・緑（細）</text>
+<text x="1186" y="546" font-size="12" font-weight="bold" fill="#311b92">5V／3.3V／GND</text>
+<text x="1330" y="546" font-size="12" fill="#333">予備（5 V はモーター基板につながらない）</text>
 
 <!-- 注意 -->
-<rect x="1170" y="670" width="400" height="300" rx="8" fill="#fffde7" stroke="#f9a825" stroke-width="2"/>
-<text x="1186" y="696" font-size="15" font-weight="bold" fill="#e65100">作るときの注意</text>
-<text x="1186" y="722" font-size="12" fill="#333">・5 V は 1 個の DROK にまとめると 5 A を超える</text>
-<text x="1198" y="740" font-size="12" fill="#333">心配があるため、DROK は ①② の 2 個に分ける</text>
-<text x="1186" y="764" font-size="12" fill="#333">・DROK ① の出力は組み込み前にテスターで</text>
-<text x="1198" y="782" font-size="12" fill="#333">4.75〜5.25 V を確かめてから差す</text>
-<text x="1186" y="806" font-size="12" fill="#333">・ヒューズは ＋ の線だけに入れる（7.5 A）</text>
-<text x="1186" y="830" font-size="12" fill="#333">・−（黒）は 5 本とも WAGO − へまとめる</text>
-<text x="1186" y="854" font-size="12" fill="#333">・I2C は配線 15 cm 以内・5 V 給電必須</text>
-<text x="1186" y="878" font-size="12" fill="#333">・モーター基板の IIC ポートに 5 V をつながらない</text>
-<text x="1186" y="902" font-size="12" fill="#333">・Uno（5 V）と HUSKYLENS 2（3.3 V）の間は</text>
-<text x="1198" y="920" font-size="12" fill="#333">必ずレベル変換（BSS138）を入れる</text>
-<text x="1186" y="944" font-size="12" fill="#333">・11.1 V の太い線は 1 階（2 段の間）だけで終わらせる</text>
+<rect x="1170" y="634" width="400" height="280" rx="8" fill="#fffde7" stroke="#f9a825" stroke-width="2"/>
+<text x="1186" y="660" font-size="15" font-weight="bold" fill="#e65100">作るときの注意</text>
+<text x="1186" y="686" font-size="12" fill="#333">・5 V は 2 個の DROK に分ける（① 頭・</text>
+<text x="1198" y="704" font-size="12" fill="#333">　LiDAR・D435／② Uno 電源）</text>
+<text x="1186" y="728" font-size="12" fill="#333">・DROK の出力は組み込み前にテスターで</text>
+<text x="1198" y="746" font-size="12" fill="#333">確かめてから差す（① は 4.75〜5.25 V）</text>
+<text x="1186" y="770" font-size="12" fill="#333">・ヒューズは ＋ の線だけに入れる（7.5 A）</text>
+<text x="1186" y="794" font-size="12" fill="#333">・−（黒）は全部 WAGO − へまとめる</text>
+<text x="1186" y="818" font-size="12" fill="#333">・I2C は配線 15 cm 以内・5 V 給電必須</text>
+<text x="1186" y="842" font-size="12" fill="#333">・モーター基板の IIC ポートに 5 V をつながらない</text>
+<text x="1186" y="866" font-size="12" fill="#333">・11.1 V の太い線は 1 階（2 段の間）で</text>
+<text x="1198" y="884" font-size="12" fill="#333">　終わらせる</text>
 
 <!-- ===== 安全停止まとめ ===== -->
 <rect x="30" y="1000" width="220" height="120" rx="8" fill="#ffebee" stroke="#c62828" stroke-width="2"/>
@@ -234,18 +207,16 @@
 <text x="42" y="1046" font-size="11" fill="#333">・傾き 25°（IMU 0x28）</text>
 <text x="42" y="1064" font-size="11" fill="#333">・ラズパイと 0.5 秒連絡なし</text>
 <text x="42" y="1082" font-size="11" fill="#333">・スマホの「止まる」</text>
-<text x="42" y="1100" font-size="11" fill="#333">・前方の物（D435・予備 HUSKYLENS）</text>
+<text x="42" y="1100" font-size="11" fill="#333">・前方の物（D435）</text>
 
 <!-- ===== 配置メモ ===== -->
-<rect x="560" y="884" width="560" height="236" rx="8" fill="#f1f8e9" stroke="#7cb342"/>
-<text x="576" y="910" font-size="14" font-weight="bold" fill="#33691e">置き場所（積載の定義）</text>
-<text x="576" y="934" font-size="12" fill="#333">・車体の中（下の箱）: ラズパイ 4 ＋ ケース（HC-SR04 廃止）</text>
-<text x="576" y="956" font-size="12" fill="#333">・1 階（床の上・上板の下）: リポ・モーター基板・DROK ①②</text>
-<text x="590" y="976" font-size="12" fill="#333">ヒューズ・WAGO ×2・D435・電源スイッチ</text>
-<text x="576" y="998" font-size="12" fill="#333">・2 階（蓋の上）: Uno R4 WiFi・IMU・レベル変換</text>
-<text x="590" y="1018" font-size="12" fill="#333">LiDAR（真ん中・柱 20 mm）・GPS（うしろ）</text>
-<text x="576" y="1040" font-size="12" fill="#333">・全体: 270 × 193 × 約 231 mm・車全体 約 3.0 kg の見込み</text>
-<text x="576" y="1064" font-size="12" fill="#666">・配線は内側・振動対策は面ファスナー＋結束（非同梱に注意）</text>
-<text x="576" y="1088" font-size="12" fill="#666">・HUSKYLENS 2 は今回不使用（予備）。D435 が距離と地形担当</text>
+<rect x="300" y="900" width="820" height="220" rx="8" fill="#f1f8e9" stroke="#7cb342"/>
+<text x="316" y="926" font-size="14" font-weight="bold" fill="#33691e">置き場所（積載の定義）</text>
+<text x="316" y="950" font-size="12" fill="#333">・車体の中（下の箱）: ラズパイ 4 ＋ ケース（HC-SR04 は廃止）</text>
+<text x="316" y="972" font-size="12" fill="#333">・1 階（床の上・上板の下）: リポ・モーター基板・DROK ①②・ヒューズ・WAGO ×2・D435・電源スイッチ</text>
+<text x="316" y="994" font-size="12" fill="#333">・2 階（蓋の上）: Uno R4 WiFi・IMU・LiDAR（真ん中・柱 20 mm）</text>
+<text x="316" y="1016" font-size="12" fill="#333">・全体: 長さ 270 × 幅 193 × 高さ 約 231 mm・車全体 約 3.0 kg の見込み</text>
+<text x="316" y="1044" font-size="12" fill="#666">・GPS（VK-162）と HUSKYLENS 2 は不使用（予備として保管）。距離と地形は D435 が担当</text>
+<text x="316" y="1066" font-size="12" fill="#666">・配線は内側を通し、振動対策は面ファスナー ＋ 結束。LiPo とピンを繋ぐケーブル・取付ネジは同梱されません</text>
 
 </svg>
