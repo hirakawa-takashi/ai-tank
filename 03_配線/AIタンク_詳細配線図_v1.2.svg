@@ -11,7 +11,7 @@
 <!-- ===== タイトル ===== -->
 <rect x="20" y="16" width="1560" height="62" rx="8" fill="#263238"/>
 <text x="44" y="56" font-size="26" font-weight="bold" fill="#ffffff">AI-タンク 詳細配線図（1 枚版）</text>
-<text x="1556" y="42" text-anchor="end" font-size="14" fill="#b0bec5">v1.1　2026-12-31　DROK② は Uno 電源・HUSKYLENS 2 と GPS は不使用を反映</text>
+<text x="1556" y="42" text-anchor="end" font-size="14" fill="#b0bec5">v1.2　2026-12-31　DROK② を DROK① の下に配置。HUSKYLENS 2 と GPS は不使用</text>
 <text x="1556" y="64" text-anchor="end" font-size="13" fill="#b0bec5">車体: Hiwonder DPC-XGL2（2 段）／頭: ラズパイ 4／足と安全: Uno R4 WiFi</text>
 
 <!-- ===== 電源系（左列） ===== -->
@@ -47,18 +47,27 @@
 
 <!-- WAGO → DROK① -->
 <polyline points="250,470 268,470 268,452 284,452" fill="none" stroke="#c62828" stroke-width="3" marker-end="url(#aR)"/>
+<!-- WAGO → DROK② -->
+<polyline points="250,500 272,500 272,544 284,544" fill="none" stroke="#c62828" stroke-width="3" marker-end="url(#aR)"/>
+<text x="266" y="562" text-anchor="end" font-size="11" font-weight="bold" fill="#c62828">＋11.1 V</text>
 <!-- WAGO → モーター基板 -->
 <polyline points="140,530 140,652 456,652" fill="none" stroke="#c62828" stroke-width="3" marker-end="url(#aR)"/>
 <text x="160" y="600" font-size="12" font-weight="bold" fill="#c62828">＋11.1 V（VM・5〜15 V）</text>
-<!-- WAGO → DROK②（Uno 電源） -->
-<polyline points="250,516 272,516 272,1140 1150,1140 1150,732 1134,732" fill="none" stroke="#c62828" stroke-width="3" marker-end="url(#aR)"/>
-<text x="700" y="1132" text-anchor="middle" font-size="12" font-weight="bold" fill="#c62828">＋11.1 V（DROK② へ）</text>
 
 <!-- DROK① -->
 <rect x="288" y="418" width="150" height="68" rx="8" fill="#fff3e0" stroke="#e65100" stroke-width="2"/>
 <text x="363" y="440" text-anchor="middle" font-size="13" font-weight="bold" fill="#e65100">DROK ①</text>
 <text x="363" y="458" text-anchor="middle" font-size="11" fill="#333">5.2 V → 5.0 V に調整</text>
 <text x="363" y="474" text-anchor="middle" font-size="11" fill="#333">差す前に 4.75〜5.25 V を確認</text>
+
+<!-- DROK②（DROK① の下・Uno 電源） -->
+<rect x="288" y="510" width="150" height="68" rx="8" fill="#fff3e0" stroke="#e65100" stroke-width="2"/>
+<text x="363" y="532" text-anchor="middle" font-size="13" font-weight="bold" fill="#e65100">DROK ②</text>
+<text x="363" y="550" text-anchor="middle" font-size="11" fill="#333">5 V 5 A</text>
+<text x="363" y="566" text-anchor="middle" font-size="11" fill="#333">→ Uno R4 の電源</text>
+<!-- DROK② → Uno -->
+<polyline points="438,544 795,544 795,470 826,470" fill="none" stroke="#c62828" stroke-width="2.5" marker-end="url(#aR)"/>
+<text x="452" y="566" font-size="11" font-weight="bold" fill="#c62828">給電（差す前に電圧を測る）</text>
 
 <!-- DROK① → Pi（USB-C 5V） -->
 <polyline points="363,418 363,240 426,240" fill="none" stroke="#c62828" stroke-width="2.5" marker-end="url(#aR)"/>
@@ -114,8 +123,8 @@
 
 <!-- I2C バス: Uno → モーター基板・IMU -->
 <polyline points="830,462 770,462 770,640 744,640" fill="none" stroke="#1565c0" stroke-width="2.5" marker-end="url(#aB)"/>
-<text x="762" y="530" text-anchor="end" font-size="12" font-weight="bold" fill="#1565c0">I2C: SDA（青）・SCL（黄）共用</text>
-<text x="762" y="547" text-anchor="end" font-size="11" fill="#1565c0">配線 15 cm 以内</text>
+<text x="762" y="505" text-anchor="end" font-size="12" font-weight="bold" fill="#1565c0">I2C: SDA（青）・SCL（黄）共用</text>
+<text x="762" y="522" text-anchor="end" font-size="11" fill="#1565c0">配線 15 cm 以内</text>
 <polyline points="770,610 826,610" fill="none" stroke="#1565c0" stroke-width="2.5" marker-end="url(#aB)"/>
 
 <!-- IMU -->
@@ -123,13 +132,6 @@
 <text x="980" y="600" text-anchor="middle" font-size="14" font-weight="bold" fill="#880e4f">IMU GY-BNO055（2 階）</text>
 <text x="980" y="620" text-anchor="middle" font-size="11" fill="#333">I2C 番地 0x28・傾き 25° で Uno が停止</text>
 <text x="980" y="638" text-anchor="middle" font-size="11" fill="#333">3〜5 V・SDA/SCL が 3.3 V 引き上げか実測で確認</text>
-
-<!-- DROK②（Uno 電源） -->
-<rect x="830" y="700" width="300" height="64" rx="8" fill="#fff3e0" stroke="#e65100" stroke-width="2"/>
-<text x="980" y="724" text-anchor="middle" font-size="14" font-weight="bold" fill="#e65100">DROK ②（5 V 5 A）</text>
-<text x="980" y="748" text-anchor="middle" font-size="12" fill="#333">→ Uno R4 の電源（差す前に電圧を測る）</text>
-<!-- DROK② → Uno -->
-<polyline points="1130,716 1140,716 1140,455 1134,455" fill="none" stroke="#c62828" stroke-width="2.5" marker-end="url(#aR)"/>
 
 <!-- ===== モーター基板とモーター ===== -->
 <rect x="460" y="596" width="284" height="112" rx="8" fill="#fce4ec" stroke="#ad1457" stroke-width="2"/>
